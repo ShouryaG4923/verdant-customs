@@ -1,0 +1,39 @@
+# Render — Verdant Customs (free web service)
+# Runtime: Node + node:sqlite. No native build steps.
+services:
+  - type: web
+    name: verdant-customs
+    runtime: node
+    plan: free
+    # node:sqlite needs Node 22.13+; pin a modern LTS
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      # REQUIRED — must match the site's public URL (set after first deploy)
+      # e.g. https://verdant-customs.onrender.com
+      - key: BASE_URL
+        sync: false
+      # REQUIRED — Discord app credentials (Dashboard → Environment)
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      # MUST equal: <BASE_URL>/api/auth/discord/callback
+      - key: DISCORD_REDIRECT_URI
+        sync: false
+      # your Discord user id(s)
+      - key: STAFF_IDS
+        value: "1455196560357982219"
+      - key: DESIGNER_IDS
+        value: "1566490123762143243"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEV_LOGIN
+        value: "0"
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/services
