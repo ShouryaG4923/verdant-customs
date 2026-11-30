@@ -664,7 +664,12 @@ async function api(url, opts = {}) {
   const r = await fetch(url, o);
   let d = null;
   try { d = await r.json(); } catch (_) {}
-  if (!r.ok) { const e = new Error((d && d.error) || `Request failed (${r.status})`); e.status = r.status; throw e; }
+  if (!r.ok) {
+    // Session store is in-memory, so a server restart/redeploy drops every
+    // session. Clear the cached user so the UI stops claiming we're signed in.
+    if (r.status === 401 && state.me) { state.me = null; renderAuth(); }
+    const e = new Error((d && d.error) || `Request failed (${r.status})`); e.status = r.status; throw e;
+  }
   return d;
 }
 
@@ -1053,20 +1058,25 @@ function buyModal(c) {
 
 function courseRow(c, i) {
   const owned = state.owned && state.owned.has(c.slug);
+  const live = c.status === 'live';
   return `<div class="crow rv spot" style="--d:${i * .05}s">
     <div class="crow-n">${String(i + 1).padStart(2, '0')}</div>
     <div class="crow-main">
-      <b>${esc(c.title)}${c.badge ? `<span class="tag ${/pre|beta/i.test(c.badge) ? 'pre' : ''}">${esc(c.badge)}</span>` : ''}</b>
+      <b>${esc(c.title)}${c.badge ? `<span class="tag ${/pre|beta/i.test(c.badge) ? 'pre' : ''}">${esc(c.badge)}</span>` : ''}${!live && !/releas/i.test(c.badge || '') ? '<span class="tag">Releasing soon</span>' : ''}</b>
       <p>${esc(c.blurb || '')}</p>
     </div>
-    <div class="crow-price">${c.price_was ? `<span class="was">${c.price_was}</span>` : ''}${c.price}<small>R$</small></div>
-    <button class="crow-buy" data-buy="${esc(c.slug)}">${owned ? 'Enter course ↗' : 'Buy ↗'}</button>
+    ${live
+      ? `<div class="crow-price">${c.price_was ? `<span class="was">${c.price_was}</span>` : ''}${c.price}<small>R$</small></div>
+         <button class="crow-buy" data-buy="${esc(c.slug)}">${owned ? 'Enter course ↗' : 'Buy ↗'}</button>`
+      : `<div class="crow-price" style="opacity:.45">—</div>
+         <button class="crow-buy" disabled aria-disabled="true" style="opacity:.5;cursor:not-allowed">Releasing soon</button>`}
   </div>`;
 }
 function bindCourseButtons(root = document) {
   $$('[data-buy]', root).forEach(b => b.onclick = () => {
     const c = state.courses.find(x => x.slug === b.dataset.buy);
     if (!c) return;
+    if (c.status !== 'live') { toast('This course is releasing soon — check back shortly.', 'warn'); return; }
     if (state.owned && state.owned.has(c.slug)) { location.hash = '#/dashboard'; return; }
     buyModal(c);
   });
@@ -1217,14 +1227,19 @@ PAGES['/courses'] = async () => {
   ${feat ? `<div class="cspot rv spot">
     <div class="cspot-ic">${ICON.shirt}</div>
     <div class="cspot-main">
-      <div class="cspot-k">New course ${feat.badge ? `<span class="tag">${esc(feat.badge)}</span>` : ''}</div>
+      <div class="cspot-k">${feat.status === 'live' ? 'New course' : 'Coming soon'} ${feat.badge ? `<span class="tag">${esc(feat.badge)}</span>` : ''}</div>
       <h2>${esc(feat.title)}</h2>
       <p>${esc(feat.blurb || '')}</p>
-      <div class="cspot-note">Lessons are being added now. Buy at the current price and you keep access as the full course goes up.</div>
+      <div class="cspot-note">${feat.status === 'live'
+        ? 'Lessons are being added now. Buy at the current price and you keep access as the full course goes up.'
+        : 'This course is releasing soon. We start operations on the 3rd — join the Discord to be told the moment it opens.'}</div>
     </div>
     <div class="cspot-buy">
-      <div class="crow-price big">${feat.price_was ? `<span class="was">${feat.price_was}</span>` : ''}${feat.price}<small>R$</small></div>
-      <button class="btn primary" data-buy="${esc(feat.slug)}">${ICON.cart} Buy on Roblox</button>
+      ${feat.status === 'live'
+        ? `<div class="crow-price big">${feat.price_was ? `<span class="was">${feat.price_was}</span>` : ''}${feat.price}<small>R$</small></div>
+           <button class="btn primary" data-buy="${esc(feat.slug)}">${ICON.cart} Buy on Roblox</button>`
+        : `<div class="crow-price big" style="opacity:.45">—</div>
+           <button class="btn" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed">Releasing soon</button>`}
     </div>
   </div>` : ''}
 
@@ -1505,10 +1520,7 @@ async function uploadFile(file) {
 }
 /* ================= NEWS ================= */
 const NEWS = [
-  { d: '30 Nov 2026', t: 'Verdant Customs is live', b: 'The new site is up — courses, portfolios, legal documentation and Discord sign-in all in one place.' },
-  { d: '26 Nov 2026', t: 'Clothing & uniform course added', b: 'Template to upload, step by step. Pre-release pricing while lessons are still being recorded.' },
-  { d: '21 Nov 2026', t: 'Weekly giveaway pool doubled', b: 'R$ 20,000 in prizes, Nitro and course seats — every Saturday in the Discord.' },
-  { d: '14 Nov 2026', t: 'Commissions reopened', b: 'Livery and GFX slots are open again. Open a ticket in Discord to get in the queue.' },
+  { d: '30 Nov 2026', t: 'Verdant Customs launches its website', b: 'Verdant Customs launches its website — and starts operations on the 3rd of December.' },
 ];
 PAGES['/news'] = async () => {
   app.innerHTML = `

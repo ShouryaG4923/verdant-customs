@@ -128,13 +128,13 @@ setSetting('discord_invite', 'https://discord.gg/verdantcustoms');
 setSetting('legal_updated', '30 November 2026');
 
 if (!q.get('SELECT id FROM courses LIMIT 1')) {
-  [['clothing-uniform', 'Clothing & uniform course', 'Design clean clothing and uniforms for Roblox groups, from template to upload.', 599, 1089, 'New'],
+  [['clothing-uniform', 'Clothing & uniform course', 'Design clean clothing and uniforms for Roblox groups, from template to upload.', 599, 1089, 'Releasing soon'],
    ['livery', 'Livery course', 'Wrap vehicles with clean, aligned liveries that survive the upload pipeline.', 460, 0, 'Most popular'],
    ['gfx', 'GFX & render course', 'Lighting, composition and post — renders that sell the product.', 690, 0, ''],
    ['discord', 'Discord build course', 'Structure, permissions and bots for a server that runs itself.', 399, 750, 'Pre-release'],
    ['branding', 'Brand identity course', 'Marks, type and colour systems for groups that want to look established.', 540, 0, '']]
   .forEach((s, i) => q.run(
-    `INSERT INTO courses(slug,title,blurb,price,price_was,badge,status,sort) VALUES(?,?,?,?,?,?,'live',?)`,
+    `INSERT INTO courses(slug,title,blurb,price,price_was,badge,status,sort) VALUES(?,?,?,?,?,?,'draft',?)`,
     s[0], s[1], s[2], s[3], s[4], s[5], i));
 }
 
