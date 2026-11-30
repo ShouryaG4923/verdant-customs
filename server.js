@@ -211,6 +211,10 @@ const userOut = u => u && ({
 
 /* ---------------- app ---------------- */
 const app = express();
+// Render terminates TLS in front of us. Without this Express sees plain HTTP,
+// req.secure is false, and express-session silently refuses to issue the
+// `secure` session cookie — which breaks Discord OAuth (lost `state`) and login.
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '25mb' }));
 app.use(session({
   name: 'verdant.sid', secret: SECRET, resave: false, saveUninitialized: false,

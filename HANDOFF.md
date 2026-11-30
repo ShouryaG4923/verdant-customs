@@ -1,8 +1,31 @@
 # Verdant Customs — HANDOFF
 
 > Snapshot: 30 Nov 2026. Working tree **clean**, all work committed.
-> Run this first: `Set-Location "C:\Users\Administrator\OneDrive\Documents\Default Project\verdant-customs"; npm.cmd install; node server.js`
-> Local URL: **http://localhost:3000**
+
+## 🟢 LIVE IN PRODUCTION
+
+| | |
+|---|---|
+| **Site** | **https://verdant-customs.onrender.com** |
+| Plan / region | Render **free** · singapore · auto-deploy on `git push` |
+| Service | `srv-dc6rdjs0916s73935seg` |
+| Workspace | `tea-dc6qreou01pc739n42og` ("My Workspace") |
+| Repo | https://github.com/ShouryaG4923/verdant-customs (**public** — Render can't clone private repos without its GitHub integration) |
+| Local dev | http://localhost:3000 (`npm.cmd install; node server.js`) |
+
+**Verified live:** `/api/services` 200 · `/` 200 (138 KB) · OAuth `302` with exact
+`redirect_uri=https://verdant-customs.onrender.com/api/auth/discord/callback` ·
+`POST /api/auth/dev` → **403** (`DEV_LOGIN=0`) · unauth `/api/staff/*` → **401** ·
+`/api/portfolio/winter-uniform-set` → 200.
+
+**Env set on Render:** `BASE_URL` (drives `DISCORD_REDIRECT_URI` + secure cookies),
+`NODE_VERSION=24`, `DEV_LOGIN=0`, `DISCORD_CLIENT_ID/SECRET`, `STAFF_IDS`,
+`DESIGNER_IDS`, `SESSION_SECRET`. `BASE_URL` change auto-triggered a redeploy.
+
+**Render MCP is configured and authenticated** — plugin, 21 skills, 2 commands,
+agent and `render` MCP server installed to `~/.config/opencode/`. API key is embedded
+literally in `~/.config/opencode/opencode.json` (OpenCode cannot expand `{env:...}`
+for vars created after it started).
 
 ---
 
