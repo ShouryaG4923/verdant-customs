@@ -1,0 +1,30 @@
+name: Keep Verdant Customs awake
+
+# Render's free plan spins the service down after ~15 min of no traffic.
+# This hits a cheap endpoint every 5 minutes so the instance never sleeps.
+# Free + unlimited because the repository is public.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping service
+        run: |
+          url="https://verdant-customs.onrender.com/api/services"
+          for i in 1 2 3; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 "$url" || true)
+            echo "attempt $i -> HTTP ${code:-none}"
+            if [ "$code" = "200" ]; then
+              echo "service is awake"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Verdant Customs did not respond after 3 attempts"
+          exit 1
