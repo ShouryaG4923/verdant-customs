@@ -311,6 +311,53 @@ nav.top>.btn,nav.top>.auth{height:40px;padding:0 14px;font-size:14px}
 /* course video player */
 .vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .vid iframe,.vid video{display:block;width:100%;height:100%;border:0;object-fit:contain}
+/* ---------- course catalogue (pulsecourses-style) ---------- */
+.deal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px;padding:10px 16px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(61,219,93,.16),rgba(61,219,93,.04));border:1px solid rgba(61,219,93,.35);font-size:13.5px}
+.deal b{color:var(--accent-text)}
+.deal .deal-x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:20px}
+.ccard{background:linear-gradient(180deg,#0d2618,#081a11);border:1px solid var(--line-2);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--hi)}
+.ccard-top{display:flex;align-items:center;gap:12px}
+.ccard-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(61,219,93,.12);border:1px solid rgba(61,219,93,.25);color:var(--accent-text);flex:0 0 auto}
+.ccard-ic svg{width:22px;height:22px}
+.ccard-top h3{margin:0;font-family:var(--disp);font-size:19px;letter-spacing:-.02em;line-height:1.2}
+.ccard-sub{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.disc{margin-left:auto;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(61,219,93,.14);color:var(--accent-text);border:1px solid rgba(61,219,93,.3);white-space:nowrap}
+.ccard-desc{margin:0;color:var(--fg-2);font-size:14px;line-height:1.55}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--fg-2)}
+.paybox{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;margin-top:auto}
+.popt{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.popt:last-child{border-bottom:0}
+.popt .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line-2);flex:0 0 auto}
+.popt.on .dot{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--accent)}
+.popt .was{margin-left:auto;color:var(--muted);text-decoration:line-through;font-size:12.5px}
+.popt .now{font-weight:700;font-size:15px}
+.cbuy{width:100%;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#f4f6f4;color:#08150d;font-weight:600;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .15s var(--ease),filter .15s var(--ease)}
+.cbuy:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.cbuy span{font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:rgba(8,21,13,.1)}
+.cbuy[disabled]{background:rgba(61,219,93,.10);color:var(--accent-text);border:1px solid rgba(61,219,93,.32);opacity:1;cursor:not-allowed;transform:none}
+.crow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crow2 .ghost{height:42px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--fg-2);font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
+.crow2 .ghost:hover{color:var(--fg);background:rgba(255,255,255,.08)}
+.revgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rev{background:#0a1f13;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:9px}
+.rev-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rev-head b{font-size:14.5px}
+.rev-head span{font-size:12.5px;color:var(--muted)}
+.stars{color:#3DDB5D;font-size:13px;letter-spacing:2px}
+.stars .off{color:rgba(255,255,255,.18)}
+.rev p{margin:0;font-size:13.5px;color:var(--fg-2);line-height:1.6}
+.rev-meta{font-size:11.5px;color:var(--muted);margin-top:auto}
+.scgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.sc{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0a1f13}
+.sc-img{aspect-ratio:4/3;background:linear-gradient(135deg,#0e2b1a,#123a23);display:grid;place-items:center;overflow:hidden}
+.sc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-ph{font-family:var(--disp);font-size:46px;letter-spacing:-.04em;color:rgba(61,219,93,.42);text-shadow:0 0 34px rgba(61,219,93,.28)}
+.sc figcaption{padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.sc figcaption b{font-size:14px}
+.sc figcaption span{font-size:12px;color:var(--muted)}
 .empty b{display:block;color:var(--fg);font-size:16px;margin-bottom:6px}
 
 /* news */
@@ -1026,14 +1073,17 @@ $('#menuBtn').onclick = () => $('#nav').classList.toggle('open');
 /* ================= boot ================= */
 async function loadMe() { try { const d = await api('/api/me'); state.me = d.user; } catch (_) { state.me = null; } }
 async function loadCore() {
-  const [s, c, p, sv] = await Promise.all([
+  const [s, c, p, sv, rv, sc] = await Promise.all([
     api('/api/settings').catch(() => ({})),
     api('/api/courses').catch(() => ({ courses: [] })),
     api('/api/portfolios').catch(() => ({ items: [] })),
     api('/api/services').catch(() => ({ rows: [] })),
+    api('/api/reviews').catch(() => ({ rows: [] })),
+    api('/api/showcase').catch(() => ({ rows: [] })),
   ]);
   state.settings = s; state.courses = c.courses || []; state.portfolio = p.items || [];
   state.services = sv.rows || [];
+  state.reviews = rv.rows || []; state.showcase = sc.rows || [];
   if (s.tagline) $('#tagFoot').textContent = s.tagline;
 }
 async function loadServices() {
@@ -1225,9 +1275,52 @@ PAGES['/'] = async () => {
 };
 
 /* ================= COURSES ================= */
+const money = n => Number(n || 0).toLocaleString('en-US');
+const usdFmt = n => '$' + Number(n || 0).toFixed(2);
+const initials = t => String(t || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const pctOff = c => (Number(c.price_was) > Number(c.price) ? Math.round((1 - Number(c.price) / Number(c.price_was)) * 100) : 0);
+const starsHTML = n => {
+  const v = Math.max(0, Math.min(5, Number(n) || 0));
+  return Array.from({ length: 5 }, (_, i) => (i < v ? '★' : '<span class="off">★</span>')).join('');
+};
+function courseCard(c) {
+  const off = pctOff(c);
+  const live = c.status === 'live';
+  const software = String(c.software || '').split(',').map(s => s.trim()).filter(Boolean);
+  return `<article class="ccard rv">
+    <div class="ccard-top">
+      <div class="ccard-ic">${ICON.shirt}</div>
+      <div>
+        <h3>${esc(c.title)}</h3>
+        <span class="ccard-sub">${esc(c.category || 'Course')}${software.length ? ' · ' + software.map(esc).join(' / ') : ''}</span>
+      </div>
+      ${off > 0 ? `<span class="disc">-${off}%</span>` : ''}
+    </div>
+    <p class="ccard-desc">${esc(c.blurb || '')}</p>
+    ${software.length ? `<div class="chips">${software.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}
+    <div class="paybox">
+      <div class="popt on"><i class="dot"></i><b>Robux shirt</b>
+        ${c.price_was ? `<span class="was">R$${money(c.price_was)}</span>` : ''}
+        <span class="now">R$${money(c.price)}</span></div>
+      ${c.price_usd ? `<div class="popt"><i class="dot"></i><b>Card</b>
+        ${c.price_usd_was ? `<span class="was">${usdFmt(c.price_usd_was)}</span>` : ''}
+        <span class="now">${usdFmt(c.price_usd)}</span></div>` : ''}
+    </div>
+    ${live
+      ? `<button class="cbuy" data-buy="${esc(c.slug)}">Buy shirt <span>R$${money(c.price)}</span></button>`
+      : `<button class="cbuy" disabled aria-disabled="true">Releasing soon</button>`}
+    <div class="crow2">
+      <a class="ghost" href="#/access">✓ Verify</a>
+      <button class="ghost" data-gift="${esc(c.title)}">🎁 Gift</button>
+    </div>
+  </article>`;
+}
+
 PAGES['/courses'] = async () => {
   const list = publicCourses();
-  const feat = list[0];
+  const reviews = state.reviews || [];
+  const showcase = state.showcase || [];
+  const dealHidden = localStorage.getItem('vc_deal_hidden') === '1';
   app.innerHTML = `
   <header class="page-head">
     <span class="kicker"><b>●</b> ${list.length ? list.length + ' course' + (list.length === 1 ? '' : 's') : 'releasing soon'}</span>
@@ -1240,31 +1333,38 @@ PAGES['/courses'] = async () => {
     <a class="btn" href="https://discord.gg/verdantcustoms" target="_blank" rel="noopener">Open Verdant Courses ↗</a>
   </div>
 
-  ${feat ? `<div class="cspot rv spot">
-    <div class="cspot-ic">${ICON.shirt}</div>
-    <div class="cspot-main">
-      <div class="cspot-k">${feat.status === 'live' ? 'New course' : 'Coming soon'} ${feat.badge ? `<span class="tag">${esc(feat.badge)}</span>` : ''}</div>
-      <h2>${esc(feat.title)}</h2>
-      <p>${esc(feat.blurb || '')}</p>
-      <div class="cspot-note">${feat.status === 'live'
-        ? 'Lessons are being added now. Buy at the current price and you keep access as the full course goes up.'
-        : 'This course is releasing soon. We start operations on the 3rd — join the Discord to be told the moment it opens.'}</div>
-    </div>
-    <div class="cspot-buy">
-      ${feat.status === 'live'
-        ? `<div class="crow-price big">${feat.price_was ? `<span class="was">${feat.price_was}</span>` : ''}${feat.price}<small>R$</small></div>
-           <button class="btn primary" data-buy="${esc(feat.slug)}">${ICON.cart} Buy on Roblox</button>`
-        : `<div class="crow-price big" style="opacity:.45">—</div>
-           <button class="btn" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed">Releasing soon</button>`}
-    </div>
-  </div>` : ''}
+  ${dealHidden ? '' : `<div class="deal" id="deal">
+    🎄 <b>Christmas Deal</b> — up to 67% off courses until 25 December.
+    <button class="deal-x" id="dealX" aria-label="Dismiss">×</button>
+  </div>`}
 
-  <section>
-    <div class="sec-head rv"><div><span class="kicker">full catalogue</span><h2 class="h2">All courses</h2></div></div>
-    <div class="list">${list.map((c, i) => courseRow(c, i)).join('')}</div>
-    ${list.length === 0 ? `<div class="empty"><b>Courses are releasing soon</b>The clothing &amp; uniform course lands first — join the Discord and you'll be told the moment it opens.</div>` : ''}
-  </section>`;
+  <section class="ccards">${list.map(courseCard).join('')}</section>
+  ${list.length === 0 ? `<div class="empty" style="margin-top:20px"><b>Courses are releasing soon</b>The clothing &amp; uniform course lands first — join the Discord and you'll be told the moment it opens.</div>` : ''}
+
+  ${reviews.length ? `<section style="margin-top:44px">
+    <div class="sec-head rv"><div><span class="kicker">reviews</span><h2 class="h2">What students say</h2></div></div>
+    <div class="revgrid">${reviews.map(r => `<div class="rev rv">
+      <div class="rev-head"><b>${esc(r.name)}</b>${r.handle ? `<span>${esc(r.handle)}</span>` : ''}</div>
+      <div class="stars">${starsHTML(r.rating)}</div>
+      <p>${esc(r.body)}</p>
+      <span class="rev-meta">${esc(r.date || '')}</span>
+    </div>`).join('')}</div>
+  </section>` : ''}
+
+  ${showcase.length ? `<section style="margin-top:44px">
+    <div class="sec-head rv"><div><span class="kicker">student work</span><h2 class="h2">Showcase</h2>
+      <p>Made by students in the Verdant Courses Discord.</p></div></div>
+    <div class="scgrid">${showcase.map(s => `<figure class="sc rv">
+      <div class="sc-img">${s.image ? `<img src="${esc(s.image)}" alt="${esc(s.title)}" loading="lazy">` : `<span class="sc-ph">${esc(initials(s.title))}</span>`}</div>
+      <figcaption><b>${esc(s.title)}</b><span>${esc(s.author || '')}${s.category ? ' · ' + esc(s.category) : ''}</span></figcaption>
+    </figure>`).join('')}</div>
+  </section>` : ''}`;
+
   bindCourseButtons(app);
+  const dx = $('#dealX');
+  if (dx) dx.onclick = () => { localStorage.setItem('vc_deal_hidden', '1'); const d = $('#deal'); if (d) d.remove(); };
+  $$('[data-gift]').forEach(b => b.onclick = () => toast('Gifting opens on launch day — join the Discord to be ready.', 'warn'));
+  bindReveal(app);
 };
 
 /* ================= PORTFOLIOS ================= */
@@ -1769,7 +1869,7 @@ PAGES['/dashboard'] = async () => {
 };
 
 /* ================= STAFF ================= */
-const STAFF_TABS = [['overview', 'Overview'], ['access', 'Access requests'], ['orders', 'Orders'], ['orderstatus', 'Order status'], ['courses', 'Courses'], ['portfolio', 'Portfolio'], ['users', 'Users'], ['settings', 'Settings']];
+const STAFF_TABS = [['overview', 'Overview'], ['access', 'Access requests'], ['orders', 'Orders'], ['orderstatus', 'Order status'], ['courses', 'Courses'], ['content', 'Content'], ['portfolio', 'Portfolio'], ['users', 'Users'], ['settings', 'Settings']];
 let staffTab = 'overview';
 
 PAGES['/staff'] = async () => {
@@ -1937,6 +2037,79 @@ async function drawStaff() {
       $$('[data-edit]').forEach(b => b.onclick = () => courseForm(state.courses.find(c => String(c.id) === b.dataset.edit)));
       $$('[data-lessons]').forEach(b => b.onclick = () => lessonsModal(state.courses.find(c => String(c.id) === b.dataset.lessons)));
       $('#cAdd').onclick = () => courseForm(null);
+      bindReveal(body);
+    }
+
+    else if (staffTab === 'content') {
+      const [rv, sc] = await Promise.all([api('/api/staff/reviews'), api('/api/staff/showcase')]);
+      const reviews = rv.rows || [], showcase = sc.rows || [];
+      body.innerHTML = `
+        <div class="sec-head"><div><span class="kicker">courses page</span><h2 class="h2">Content</h2>
+          <p>Reviews and the student showcase shown on the public Courses page.</p></div></div>
+
+        <div class="sec-head" style="margin-top:26px"><div><span class="kicker">social proof</span><h3 class="h3">Reviews</h3></div></div>
+        <div class="list">${reviews.map(r => `
+          <div class="item rv" style="grid-template-columns:auto minmax(0,1fr) auto">
+            <div class="ava-fallback">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</div>
+            <div><b>${esc(r.name)} <span class="mono" style="color:var(--muted);font-weight:400">${esc(r.handle || '')}</span></b>
+              <span class="sub">${esc((r.body || '').slice(0, 110))}</span></div>
+            <div class="acts"><button class="btn sm danger" data-delr="${r.id}">Delete</button></div>
+          </div>`).join('') || '<div class="empty">No reviews yet.</div>'}</div>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="field"><label>Name</label><input id="rvN" placeholder="KobeTheGoat24"></div>
+          <div class="field"><label>Handle</label><input id="rvH" placeholder="@mav2789"></div>
+          <div class="field"><label>Rating (1-5)</label><input id="rvR" type="number" min="1" max="5" value="5"></div>
+          <div class="field"><label>Date label</label><input id="rvD" placeholder="Clothing Course - 01 Dec 2026"></div>
+          <div class="field full"><label>Review</label><textarea id="rvB" placeholder="What they said"></textarea></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="rvAdd">+ Add review</button></div>
+
+        <div class="sec-head" style="margin-top:36px"><div><span class="kicker">student work</span><h3 class="h3">Showcase</h3></div></div>
+        <div class="list">${showcase.map(s => `
+          <div class="item rv" style="grid-template-columns:auto minmax(0,1fr) auto">
+            <div class="ava-fallback" style="overflow:hidden">${s.image ? `<img src="${esc(s.image)}" alt="" style="width:100%;height:100%;object-fit:cover">` : ICON.shirt}</div>
+            <div><b>${esc(s.title)}</b><span class="sub">${esc(s.author || '')}${s.category ? ' · ' + esc(s.category) : ''}</span></div>
+            <div class="acts"><button class="btn sm danger" data-dels="${s.id}">Delete</button></div>
+          </div>`).join('') || '<div class="empty">No showcase items yet.</div>'}</div>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="field"><label>Title</label><input id="scT" placeholder="Beach uniform set"></div>
+          <div class="field"><label>Author</label><input id="scA" placeholder="@lucky_blade18"></div>
+          <div class="field"><label>Category</label><input id="scC" placeholder="Clothing"></div>
+          <div class="field"><label>Image</label><input type="file" id="scF" accept="image/*" style="height:auto;padding:10px 12px"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="scAdd">+ Add showcase item</button></div>`;
+
+      $$('[data-delr]').forEach(b => b.onclick = async () => {
+        if (!confirm('Delete this review?')) return;
+        try { await api('/api/staff/reviews/' + b.dataset.delr, { method: 'DELETE' });
+          await loadCore(); drawStaff(); toast('Deleted', 'ok'); } catch (e) { toast(e.message, 'err'); }
+      });
+      $('#rvAdd').onclick = async () => {
+        const btn = $('#rvAdd'); btn.disabled = true;
+        try {
+          await api('/api/staff/reviews', { method: 'POST', body: {
+            name: $('#rvN').value.trim(), handle: $('#rvH').value.trim(),
+            rating: Number($('#rvR').value) || 5, date: $('#rvD').value.trim(), body: $('#rvB').value.trim() } });
+          await loadCore(); drawStaff(); toast('Review added', 'ok');
+        } catch (e) { toast(e.message, 'err'); btn.disabled = false; }
+      };
+      $$('[data-dels]').forEach(b => b.onclick = async () => {
+        if (!confirm('Delete this showcase item?')) return;
+        try { await api('/api/staff/showcase/' + b.dataset.dels, { method: 'DELETE' });
+          await loadCore(); drawStaff(); toast('Deleted', 'ok'); } catch (e) { toast(e.message, 'err'); }
+      });
+      $('#scAdd').onclick = async () => {
+        const btn = $('#scAdd'); btn.disabled = true;
+        try {
+          let image = '';
+          const f = $('#scF').files[0];
+          if (f) image = (await uploadFile(f)).url;
+          await api('/api/staff/showcase', { method: 'POST', body: {
+            title: $('#scT').value.trim(), author: $('#scA').value.trim(),
+            category: $('#scC').value.trim(), image } });
+          await loadCore(); drawStaff(); toast('Showcase item added', 'ok');
+        } catch (e) { toast(e.message, 'err'); btn.disabled = false; }
+      };
       bindReveal(body);
     }
 

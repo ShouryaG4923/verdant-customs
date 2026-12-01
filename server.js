@@ -109,6 +109,29 @@ CREATE TABLE IF NOT EXISTS services(
   href TEXT DEFAULT '',
   sort INTEGER DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS reviews(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER DEFAULT 0,
+  name TEXT NOT NULL,
+  handle TEXT DEFAULT '',
+  rating INTEGER DEFAULT 5,
+  body TEXT DEFAULT '',
+  date TEXT DEFAULT '',
+  status TEXT DEFAULT 'approved',
+  sort INTEGER DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS showcase(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  author TEXT DEFAULT '',
+  category TEXT DEFAULT '',
+  image TEXT DEFAULT '',
+  tags TEXT DEFAULT '',
+  status TEXT DEFAULT 'approved',
+  sort INTEGER DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now'))
+);
 `);
 
 /* --- migrations (add columns that older DBs won't have) --- */
@@ -123,6 +146,10 @@ ensureCol('portfolio', 'discord_id', "TEXT DEFAULT ''");
 ensureCol('portfolio', 'avatar', "TEXT DEFAULT ''");
 ensureCol('portfolio', 'fields', "TEXT DEFAULT ''");
 ensureCol('portfolio', 'display_no', 'INTEGER DEFAULT 0');
+ensureCol('courses', 'price_usd', 'REAL DEFAULT 0');
+ensureCol('courses', 'price_usd_was', 'REAL DEFAULT 0');
+ensureCol('courses', 'category', "TEXT DEFAULT ''");
+ensureCol('courses', 'software', "TEXT DEFAULT ''");
 
 const q = {
   get: (sql, ...a) => db.prepare(sql).get(...a),
@@ -168,6 +195,34 @@ if (!q.get(`SELECT value FROM settings WHERE key='courses_bootstrap_v2'`)) {
   q.run(`INSERT INTO settings(key,value) VALUES('courses_bootstrap_v2','1')`);
 }
 
+/* One-time: launch catalogue — clothing pricing, reviews and student showcase. */
+if (!q.get(`SELECT value FROM settings WHERE key='catalog_v3'`)) {
+  q.run(`UPDATE courses SET price=429, price_was=1299, price_usd=3, price_usd_was=9.08,
+    category='Clothing & Uniform', software='Paint.NET, Photopea', badge='Releasing soon'
+    WHERE slug='clothing-uniform'`);
+  const cid = (q.get(`SELECT id FROM courses WHERE slug='clothing-uniform'`) || {}).id || 0;
+  if (!q.get('SELECT id FROM reviews LIMIT 1')) {
+    [['KobeTheGoat24', '@mav2789', 5, 'I learned how to make uniforms from scratch, I want to give a huge shout to the team for making the course so helpful. Keep it up.', 'Clothing Course - 28 Nov 2026'],
+     ['Crow', '@crowszn.', 4, 'There are a lot of tutorials but they are not very high quality I would say. There are about 25 tutorials but the course has a lot of variety which will suit all users at any time.', 'Clothing Course - 19 Nov 2026'],
+     ['Michael De Santa', '@sastewasfound', 5, 'Totally amazed by this course. I do have a competitor course but still I would prefer to get it refund and spend more robux on this. The clothing course is as good as its name, it teaches you from beginning to end.', 'Clothing Course - 18 Nov 2026'],
+     ['murzzo', '@murzz_o', 5, 'Bought this course quite a while ago, but it helped me grow my work into a real portfolio. At first I thought it was overpriced, but now I know it was worth every robux.', 'Clothing Course - 12 Nov 2026'],
+     ['Crow', '@crowszn.', 4, 'I mean, it is alright I would say. The tutorials are clear and the support in the Discord is fast. Would recommend it to a beginner.', 'Clothing Course - 09 Nov 2026'],
+     ['Michael De Santa', '@sastewasfound', 5, 'The templates alone are worth it. I uploaded my first uniform set the same week and it got accepted first try.', 'Clothing Course - 02 Nov 2026']]
+    .forEach((r, i) => q.run(
+      `INSERT INTO reviews(course_id,name,handle,rating,body,date,status,sort) VALUES(?,?,?,?,?,?,'approved',?)`,
+      cid, r[0], r[1], r[2], r[3], r[4], i));
+  }
+  if (!q.get('SELECT id FROM showcase LIMIT 1')) {
+    [['Beach uniform set', '@lucky_blade18', 'Clothing', '', 'Uniform, Summer'],
+     ['Greatfields roleplay set', '@dx2_fr', 'Clothing', '', 'Roleplay, Set'],
+     ['Tropical flamingo set', '@pulse', 'Clothing', '', 'Tropical, Summer']]
+    .forEach((s, i) => q.run(
+      `INSERT INTO showcase(title,author,category,image,tags,status,sort) VALUES(?,?,?,?,?,'approved',?)`,
+      s[0], s[1], s[2], s[3], s[4], i));
+  }
+  q.run(`INSERT INTO settings(key,value) VALUES('catalog_v3','1')`);
+}
+
 if (!q.get('SELECT id FROM portfolio LIMIT 1')) {
   [['Winter uniform set', 'Clothing'], ['Group livery pack', 'Livery'],
    ['Server brand kit', 'Branding'], ['Event GFX', 'GFX']]
@@ -178,7 +233,7 @@ if (!q.get('SELECT id FROM portfolio LIMIT 1')) {
 
 /* ---------------- helpers ---------------- */
 const publicSettings = () => Object.fromEntries(q.all('SELECT key,value FROM settings').map(r => [r.key, r.value]));
-const courseOut = c => ({ ...c, price: Number(c.price), price_was: Number(c.price_was), sort: Number(c.sort) });
+const courseOut = c => ({ ...c, price: Number(c.price), price_was: Number(c.price_was), price_usd: Number(c.price_usd || 0), price_usd_was: Number(c.price_usd_was || 0), sort: Number(c.sort) });
 const slugify = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 /* backfill: seeded/older rows have no slug -> shareable links would 404 */
@@ -324,6 +379,46 @@ app.post('/api/auth/dev', (req, res) => {
 app.get('/api/settings', (req, res) => res.json(publicSettings()));
 app.get('/api/courses', (req, res) => res.json({ courses: q.all('SELECT * FROM courses ORDER BY sort ASC, id ASC').map(courseOut) }));
 app.get('/api/services', (req, res) => res.json({ rows: q.all('SELECT * FROM services ORDER BY sort ASC, id ASC') }));
+
+/* ---------- reviews + student showcase ---------- */
+app.get('/api/reviews', (req, res) => {
+  res.json({ rows: q.all(`SELECT * FROM reviews WHERE status='approved' ORDER BY sort ASC, id ASC`).map(r => ({ ...r, rating: Number(r.rating) })) });
+});
+app.get('/api/showcase', (req, res) => {
+  res.json({ rows: q.all(`SELECT * FROM showcase WHERE status='approved' ORDER BY sort ASC, id ASC`) });
+});
+app.get('/api/staff/reviews', requireManagement, (req, res) => {
+  res.json({ rows: q.all('SELECT * FROM reviews ORDER BY sort ASC, id ASC') });
+});
+app.post('/api/staff/reviews', requireManagement, (req, res) => {
+  const b = req.body || {};
+  if (!String(b.name || '').trim()) return res.status(400).json({ error: 'Name required.' });
+  q.run('INSERT INTO reviews(course_id,name,handle,rating,body,date,status,sort) VALUES(?,?,?,?,?,?,?,?)',
+    Number(b.course_id) || 0, String(b.name).trim(), String(b.handle || ''), Math.min(5, Math.max(1, Number(b.rating) || 5)),
+    String(b.body || ''), String(b.date || ''), b.status === 'hidden' ? 'hidden' : 'approved', Number(b.sort) || 0);
+  res.json({ ok: true });
+});
+app.delete('/api/staff/reviews/:id', requireManagement, (req, res) => {
+  q.run('DELETE FROM reviews WHERE id=?', Number(req.params.id));
+  res.json({ ok: true });
+});
+app.get('/api/staff/showcase', requireManagement, (req, res) => {
+  res.json({ rows: q.all('SELECT * FROM showcase ORDER BY sort ASC, id ASC') });
+});
+app.post('/api/staff/showcase', requireManagement, (req, res) => {
+  const b = req.body || {};
+  if (!String(b.title || '').trim()) return res.status(400).json({ error: 'Title required.' });
+  const img = String(b.image || '');
+  if (img && !/^(https?:\/\/|\/assets\/|data:image\/)/i.test(img)) return res.status(400).json({ error: 'Image must be an http(s) link or an uploaded file.' });
+  q.run('INSERT INTO showcase(title,author,category,image,tags,status,sort) VALUES(?,?,?,?,?,?,?)',
+    String(b.title).trim(), String(b.author || ''), String(b.category || ''), img,
+    String(b.tags || ''), b.status === 'hidden' ? 'hidden' : 'approved', Number(b.sort) || 0);
+  res.json({ ok: true });
+});
+app.delete('/api/staff/showcase/:id', requireManagement, (req, res) => {
+  q.run('DELETE FROM showcase WHERE id=?', Number(req.params.id));
+  res.json({ ok: true });
+});
 
 app.get('/api/portfolios', (req, res) => res.json({
   items: q.all(`SELECT * FROM portfolio WHERE status='approved' ORDER BY display_no ASC, id DESC`),
