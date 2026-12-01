@@ -58,6 +58,16 @@ CREATE TABLE IF NOT EXISTS courses(
   sort INTEGER DEFAULT 0,
   created_at TEXT DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS lessons(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  video_url TEXT DEFAULT '',
+  duration TEXT DEFAULT '',
+  sort INTEGER DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS access(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   discord_id TEXT NOT NULL,
@@ -139,9 +149,23 @@ if (!q.get('SELECT id FROM courses LIMIT 1')) {
 }
 
 if (!q.get('SELECT id FROM services LIMIT 1')) {
-  [['Liveries', 'closed'], ['Clothing', 'open'], ['Graphics', 'open'],
-   ['Discord development', 'delayed'], ['Website development', 'delayed'], ['GFX', 'delayed']]
+  [['Liveries', 'open'], ['Clothing', 'open'], ['Graphics', 'open'],
+   ['Discord development', 'open'], ['Website development', 'open'], ['GFX', 'delayed']]
   .forEach((s, i) => q.run(`INSERT INTO services(name,status,sort) VALUES(?,?,?)`, s[0], s[1], i));
+}
+
+/* One-time: open every service except GFX. Runs once per database so staff
+   edits made later in the panel are never overwritten. */
+if (!q.get(`SELECT value FROM settings WHERE key='services_bootstrap_v2'`)) {
+  q.run(`UPDATE services SET status='open' WHERE name<>'GFX'`);
+  q.run(`UPDATE services SET status='delayed' WHERE name='GFX'`);
+  q.run(`INSERT INTO settings(key,value) VALUES('services_bootstrap_v2','1')`);
+}
+
+/* One-time: the clothing course is the one advertised as coming soon. */
+if (!q.get(`SELECT value FROM settings WHERE key='courses_bootstrap_v2'`)) {
+  q.run(`UPDATE courses SET badge='Releasing soon' WHERE slug='clothing-uniform'`);
+  q.run(`INSERT INTO settings(key,value) VALUES('courses_bootstrap_v2','1')`);
 }
 
 if (!q.get('SELECT id FROM portfolio LIMIT 1')) {
@@ -312,9 +336,24 @@ app.get('/api/portfolio/:slug', (req, res) => {
 
 app.get('/api/me/courses', requireAuth, (req, res) => {
   res.json({ access: q.all(`
-    SELECT c.id, c.slug, c.title, c.cover, a.status, a.created_at
+    SELECT c.id, c.slug, c.title, c.cover, a.status, a.created_at,
+      (SELECT COUNT(*) FROM lessons l WHERE l.course_id=c.id) AS lesson_count
     FROM access a JOIN courses c ON c.id=a.course_id
     WHERE a.discord_id=? ORDER BY a.id DESC`, String(req.user.discord_id)) });
+});
+
+/* Lessons for one course — approved students only (management always allowed). */
+app.get('/api/courses/:slug/lessons', requireAuth, (req, res) => {
+  const c = q.get('SELECT * FROM courses WHERE slug=?', String(req.params.slug));
+  if (!c) return res.status(404).json({ error: 'Course not found.' });
+  const approved = q.get(
+    `SELECT id FROM access WHERE discord_id=? AND course_id=? AND status='approved'`,
+    String(req.user.discord_id), c.id);
+  if (!approved && !isManagement(req.user)) return res.status(403).json({ error: 'You do not have access to this course yet.' });
+  res.json({
+    course: courseOut(c),
+    lessons: q.all('SELECT * FROM lessons WHERE course_id=? ORDER BY sort ASC, id ASC', c.id).map(lessonOut)
+  });
 });
 
 app.post('/api/access', requireAuth, (req, res) => {
@@ -517,7 +556,53 @@ app.patch('/api/staff/courses/:id', requireManagement, (req, res) => {
   res.json({ ok: true, row: q.get('SELECT * FROM courses WHERE id=?', Number(req.params.id)) });
 });
 app.delete('/api/staff/courses/:id', requireManagement, (req, res) => {
-  q.run('DELETE FROM courses WHERE id=?', Number(req.params.id));
+  const id = Number(req.params.id);
+  q.run('DELETE FROM lessons WHERE course_id=?', id);
+  q.run('DELETE FROM courses WHERE id=?', id);
+  res.json({ ok: true });
+});
+
+/* ---------- course lessons (videos) ---------- */
+/* Only http(s) links are ever stored — blocks javascript:/data: URLs. */
+function safeVideoUrl(u) {
+  const s = String(u || '').trim();
+  if (!s) return '';
+  try {
+    const url = new URL(s);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    return url.href;
+  } catch { return ''; }
+}
+const lessonOut = l => ({ ...l, course_id: Number(l.course_id), sort: Number(l.sort) });
+
+app.get('/api/staff/lessons', requireManagement, (req, res) => {
+  const cid = Number(req.query.course_id) || 0;
+  res.json({ rows: q.all('SELECT * FROM lessons WHERE course_id=? ORDER BY sort ASC, id ASC', cid).map(lessonOut) });
+});
+app.post('/api/staff/lessons', requireManagement, (req, res) => {
+  const b = req.body || {};
+  const cid = Number(b.course_id) || 0;
+  if (!q.get('SELECT id FROM courses WHERE id=?', cid)) return res.status(400).json({ error: 'Course not found.' });
+  if (!String(b.title || '').trim()) return res.status(400).json({ error: 'Lesson title required.' });
+  if (b.video_url && !safeVideoUrl(b.video_url)) return res.status(400).json({ error: 'Video URL must be an http(s) link.' });
+  q.run('INSERT INTO lessons(course_id,title,description,video_url,duration,sort) VALUES(?,?,?,?,?,?)',
+    cid, String(b.title).trim(), String(b.description || ''), safeVideoUrl(b.video_url),
+    String(b.duration || ''), Number(b.sort) || 0);
+  res.json({ ok: true, row: lessonOut(q.get('SELECT * FROM lessons ORDER BY id DESC LIMIT 1')) });
+});
+app.patch('/api/staff/lessons/:id', requireManagement, (req, res) => {
+  const id = Number(req.params.id);
+  if (!q.get('SELECT id FROM lessons WHERE id=?', id)) return res.status(404).json({ error: 'Lesson not found.' });
+  const b = req.body || {};
+  if (b.video_url !== undefined && b.video_url && !safeVideoUrl(b.video_url)) return res.status(400).json({ error: 'Video URL must be an http(s) link.' });
+  q.run(`UPDATE lessons SET title=COALESCE(?,title), description=COALESCE(?,description),
+    video_url=COALESCE(?,video_url), duration=COALESCE(?,duration), sort=COALESCE(?,sort) WHERE id=?`,
+    b.title ?? null, b.description ?? null, b.video_url === undefined ? null : safeVideoUrl(b.video_url),
+    b.duration ?? null, b.sort ?? null, id);
+  res.json({ ok: true, row: lessonOut(q.get('SELECT * FROM lessons WHERE id=?', id)) });
+});
+app.delete('/api/staff/lessons/:id', requireManagement, (req, res) => {
+  q.run('DELETE FROM lessons WHERE id=?', Number(req.params.id));
   res.json({ ok: true });
 });
 
