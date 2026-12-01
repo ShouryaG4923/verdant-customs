@@ -5,7 +5,7 @@ try {
   const p = require('path').join(__dirname, '.env');
   if (fs.existsSync(p)) fs.readFileSync(p, 'utf8').split(/\r?\n/).forEach(l => {
     const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/i.exec(l);
-    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    if (m) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
   });
 } catch (_) {}
 
@@ -747,4 +747,10 @@ app.listen(PORT, () => {
   console.log(`  OAuth: ${D_CLIENT ? 'configured' : 'not configured (dev login ON)'}`);
   console.log(`  Management ids: ${[...managementIds()].join(', ') || '(set STAFF_IDS)'}\n`);
   console.log(`  Designer ids:  ${[...DESIGNER_IDS].join(', ') || '(set DESIGNER_IDS)'}\n`);
+
+  /* Discord bot runs in-process so the site and bot share one free Render
+     service. Disabled automatically when DISCORD_TOKEN is not set. */
+  require('./bot')
+    .start()
+    .catch(err => console.error('[bot] Unexpected start failure:', err.message));
 });
