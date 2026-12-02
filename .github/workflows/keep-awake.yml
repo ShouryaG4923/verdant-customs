@@ -1,30 +1,56 @@
 name: Keep Verdant Customs awake
 
-# Render's free plan spins the service down after ~15 min of no traffic.
-# This hits a cheap endpoint every 5 minutes so the instance never sleeps.
-# Free + unlimited because the repository is public.
+# Render's free plan spins the service down after ~15 minutes without traffic.
+#
+# A plain `*/5 * * * *` cron is NOT reliable enough: GitHub treats scheduled
+# workflows as best-effort and, on low-activity repositories, it often delays
+# them by hours or skips them entirely (we measured 2 runs in 2 days, not 576).
+#
+# So instead of trusting cron, each run holds the service open itself: one job
+# pings every 4 minutes for ~5h20m (under the 6h job limit), and a new run is
+# queued every 3 hours. With `cancel-in-progress: false` the runs chain
+# back-to-back, so even a cron delay of a couple of hours leaves no gap.
+#
+# This repository is public, so Actions minutes are free and unlimited.
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '0 */3 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false
+
 jobs:
-  ping:
+  keep-alive:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
-      - name: Ping service
+      - name: Ping every 4 minutes
         run: |
+          # small JSON payload, no session, no auth
           url="https://verdant-customs.onrender.com/api/services"
-          for i in 1 2 3; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 "$url" || true)
-            echo "attempt $i -> HTTP ${code:-none}"
+          window=$(( 320 * 60 ))          # 5h20m of coverage
+          end=$(( $(date +%s) + window ))
+          ok=0
+          fail=0
+
+          while [ "$(date +%s)" -lt "$end" ]; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 90 "$url" 2>/dev/null || true)
             if [ "$code" = "200" ]; then
-              echo "service is awake"
-              exit 0
+              ok=$((ok + 1))
+              fail=0
+            else
+              fail=$((fail + 1))
+              echo "$(date -u +%H:%M:%S) ping failed (${code:-no response}) — streak $fail"
+              # a cold start can take ~60s, so retry quickly before the window moves on
+              if [ "$fail" -le 3 ]; then
+                sleep 25
+                continue
+              fi
             fi
-            sleep 20
+            sleep 240
           done
-          echo "::error::Verdant Customs did not respond after 3 attempts"
-          exit 1
+
+          echo "window finished — $ok successful pings"
