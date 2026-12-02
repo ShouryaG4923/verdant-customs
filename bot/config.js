@@ -45,6 +45,7 @@ const ROLE_SETTINGS = Object.freeze({
   admin: { key: "admin_role", label: "Admin" },
   verified: { key: "verified_role", label: "Verified" },
   unverified: { key: "unverified_role", label: "Unverified" },
+  community: { key: "community_role", label: "Community Member" },
 });
 
 function getSetting(key, fallback = null) {

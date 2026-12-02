@@ -220,6 +220,7 @@ const DEFAULT_SETTINGS = {
   admin_role: "",
   verified_role: "",
   unverified_role: "",
+  community_role: "",
 
   payment_methods: JSON.stringify([
     {
