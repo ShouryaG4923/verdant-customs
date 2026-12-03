@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The 12 Days of Winter — 1280×501 banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1280px;height:501px;overflow:hidden;background:#4a0913}
+  .banner{position:relative;width:1280px;height:501px;overflow:hidden;isolation:isolate;
+    background:
+      radial-gradient(120% 150% at 50% 38%, #b82433 0%, #a01b2a 32%, #851523 62%, #5f0e19 86%, #450811 100%)}
+  /* watercolour washes */
+  .wash{position:absolute;border-radius:50%;filter:blur(46px);mix-blend-mode:screen;pointer-events:none}
+  .w1{left:-120px;top:-160px;width:620px;height:520px;background:radial-gradient(closest-side,rgba(236,120,96,.55),transparent 72%)}
+  .w2{right:-160px;top:-140px;width:600px;height:500px;background:radial-gradient(closest-side,rgba(244,170,110,.38),transparent 72%)}
+  .w3{left:36%;bottom:-220px;width:720px;height:460px;background:radial-gradient(closest-side,rgba(120,20,36,.7),transparent 72%);mix-blend-mode:multiply}
+  .w4{left:28%;top:-120px;width:520px;height:360px;background:radial-gradient(closest-side,rgba(255,206,150,.28),transparent 70%)}
+  .glow{position:absolute;left:50%;top:46%;width:760px;height:420px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,214,160,.16),transparent 72%);filter:blur(18px);z-index:2;pointer-events:none}
+  /* paper texture */
+  .grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+  .vignette{position:absolute;inset:0;pointer-events:none;background:
+    radial-gradient(130% 120% at 50% 42%, transparent 40%, rgba(46,4,12,.35) 78%, rgba(32,2,8,.72) 100%)}
+  /* gold dust */
+  .dust{position:absolute;inset:0;pointer-events:none;opacity:.6;background-image:
+    radial-gradient(1.6px 1.6px at 12% 24%, #ffe7b8, transparent 70%),
+    radial-gradient(1.2px 1.2px at 21% 62%, #ffd79a, transparent 70%),
+    radial-gradient(1.8px 1.8px at 34% 16%, #fff1cf, transparent 70%),
+    radial-gradient(1.1px 1.1px at 44% 78%, #ffd79a, transparent 70%),
+    radial-gradient(1.7px 1.7px at 57% 30%, #ffe7b8, transparent 70%),
+    radial-gradient(1.2px 1.2px at 68% 70%, #ffd79a, transparent 70%),
+    radial-gradient(1.8px 1.8px at 79% 18%, #fff1cf, transparent 70%),
+    radial-gradient(1.1px 1.1px at 88% 58%, #ffd79a, transparent 70%),
+    radial-gradient(1.5px 1.5px at 93% 34%, #ffe7b8, transparent 70%),
+    radial-gradient(1.2px 1.2px at 7% 82%, #ffd79a, transparent 70%)}
+  /* frame */
+  .frame{position:absolute;inset:14px;border:1px solid rgba(246,214,155,.5);border-radius:3px;pointer-events:none;z-index:8}
+  .frame::after{content:"";position:absolute;inset:5px;border:1px solid rgba(246,214,155,.16);border-radius:2px}
+  .corner{position:absolute;width:44px;height:44px;border-color:rgba(250,225,170,.85);border-style:solid;z-index:9;pointer-events:none}
+  .c1{left:14px;top:14px;border-width:2px 0 0 2px;border-radius:3px 0 0 0}
+  .c2{right:14px;top:14px;border-width:2px 2px 0 0;border-radius:0 3px 0 0}
+  .c3{left:14px;bottom:14px;border-width:0 0 2px 2px;border-radius:0 0 0 3px}
+  .c4{right:14px;bottom:14px;border-width:0 2px 2px 0;border-radius:0 0 3px 0}
+  /* art */
+  .art{position:absolute;z-index:4;filter:drop-shadow(0 14px 18px rgba(35,2,8,.5));user-select:none}
+  .snowman{left:-14px;bottom:-24px;height:318px;transform:rotate(-3deg)}
+  .tree{right:-26px;bottom:-20px;height:372px}
+  .bells{right:138px;top:-16px;height:132px;transform:rotate(9deg)}
+  .holly-tl{left:6px;top:-8px;width:124px;transform:rotate(-18deg);opacity:.95}
+  .holly-br{right:22px;bottom:6px;width:96px;transform:rotate(26deg);opacity:.9}
+  .gifts{left:206px;bottom:6px;width:126px;transform:rotate(-2deg)}
+  .gifts2{left:302px;bottom:2px;width:76px;transform:rotate(4deg)}
+  .candle{left:150px;bottom:26px;height:104px;transform:rotate(3deg)}
+  .orn-l{left:286px;top:-10px;height:118px;transform:rotate(-4deg)}
+  .orn-r{right:312px;top:-14px;height:104px;transform:rotate(6deg)}
+  .flurry{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.7;background-image:
+    radial-gradient(2.4px 2.4px at 9% 18%, rgba(255,255,255,.9), transparent 70%),
+    radial-gradient(1.8px 1.8px at 17% 46%, rgba(255,255,255,.7), transparent 70%),
+    radial-gradient(2.2px 2.2px at 26% 72%, rgba(255,255,255,.6), transparent 70%),
+    radial-gradient(1.6px 1.6px at 37% 28%, rgba(255,255,255,.6), transparent 70%),
+    radial-gradient(2.4px 2.4px at 49% 12%, rgba(255,255,255,.8), transparent 70%),
+    radial-gradient(1.7px 1.7px at 61% 62%, rgba(255,255,255,.55), transparent 70%),
+    radial-gradient(2.2px 2.2px at 72% 38%, rgba(255,255,255,.65), transparent 70%),
+    radial-gradient(1.6px 1.6px at 83% 76%, rgba(255,255,255,.5), transparent 70%),
+    radial-gradient(2.4px 2.4px at 91% 22%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(1.7px 1.7px at 96% 54%, rgba(255,255,255,.55), transparent 70%)}
+  /* text */
+  .copy{position:absolute;left:50%;top:26px;width:760px;transform:translateX(-50%);text-align:center;z-index:6}
+  .brand{display:flex;align-items:center;justify-content:center;gap:14px}
+  .brand span{font-family:"Cormorant Garamond",serif;font-size:14px;font-weight:600;letter-spacing:.44em;color:#f4d8a3;text-transform:uppercase;text-shadow:0 2px 10px rgba(40,2,8,.6)}
+  .brand i{display:block;width:58px;height:1px;background:linear-gradient(90deg,transparent,rgba(244,216,163,.75))}
+  .brand i.r{background:linear-gradient(90deg,rgba(244,216,163,.75),transparent)}
+  .merry{margin-top:5px;font-family:"Great Vibes",cursive;font-size:28px;line-height:1.1;color:#f6d9a6;text-shadow:0 2px 12px rgba(40,2,8,.55)}
+  .script{font-family:"Great Vibes",cursive;font-weight:400;line-height:1.02;
+    background:linear-gradient(180deg,#fff8e6 4%,#ffe8b8 42%,#e8b96f 78%,#c9924a 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 8px rgba(40,2,8,.6))}
+  .s1{font-size:66px;margin-top:2px}
+  .s2{font-size:112px;margin-top:-4px;letter-spacing:.01em}
+  .sub{margin-top:9px;font-family:"Outfit",sans-serif;font-size:11px;font-weight:500;letter-spacing:.42em;text-transform:uppercase;color:#f3d2a0}
+  .dates{display:inline-flex;align-items:center;gap:14px;margin-top:9px;padding:5px 20px;border-top:1px solid rgba(246,214,155,.45);border-bottom:1px solid rgba(246,214,155,.45)}
+  .dates b{font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:500;letter-spacing:.16em;color:#fff3d9;text-transform:uppercase}
+  .dates span{font-family:"Outfit",sans-serif;font-size:11px;letter-spacing:.34em;color:#f0c98e;text-transform:uppercase}
+  .stats{margin-top:8px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:400;letter-spacing:.34em;text-transform:uppercase;color:#e7bf8c}
+  .stats em{font-style:normal;color:#f7dcae}
+  .merry-bottom{margin-top:12px;font-family:"Great Vibes",cursive;font-size:42px;line-height:1;color:#ffe9bd;text-shadow:0 3px 12px rgba(40,2,8,.55)}
+  .merry-bottom b{font-weight:400;color:#f6c76b}
+  .bottom{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;font-family:"Outfit",sans-serif;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(247,220,174,.8)}
+  .bottom i{width:4px;height:4px;border-radius:50%;background:rgba(247,220,174,.7);display:block}
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div>
+  <div class="glow"></div>
+  <div class="grain"></div><div class="vignette"></div><div class="dust"></div>
+  <div class="flurry"></div>
+
+  <img class="art holly-tl" src="assets/events/art/xmas_holly.svg" alt="">
+  <img class="art bells" src="assets/events/art/xmas_bells.svg" alt="">
+  <img class="art orn-l" src="assets/events/art/xmas_ornament.svg" alt="">
+  <img class="art orn-r" src="assets/events/art/xmas_bauble.svg" alt="">
+  <img class="art snowman" src="assets/events/art/xmas_snowman.svg" alt="">
+  <img class="art gifts" src="assets/events/art/xmas_gift.svg" alt="">
+  <img class="art gifts2" src="assets/events/art/xmas_gift.svg" alt="">
+  <img class="art tree" src="assets/events/art/xmas_tree.svg" alt="">
+
+  <div class="copy">
+    <div class="brand"><i></i><span>Verdant Customs</span><i class="r"></i></div>
+    <div class="script s1">The 12 Days</div>
+    <div class="script s2">of Winter</div>
+    <div class="sub">A cross-server Christmas event</div>
+    <div class="dates"><b>14 – 25 December</b><span>2026</span></div>
+    <div class="stats"><em>12</em> servers &nbsp;·&nbsp; <em>12</em> days &nbsp;·&nbsp; <em>12</em> giveaways</div>
+    <div class="merry-bottom">Merry Christmas!</div>
+  </div>
+
+  <div class="bottom"><span>One giveaway every day</span><i></i><span>Free to enter</span></div>
+
+  <div class="frame"></div>
+  <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+</div>
+<script>
+  window.bannerReady = document.fonts.ready.then(() => new Promise(r => setTimeout(r, 350)));
+</script>
+</body>
+</html>
