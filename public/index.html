@@ -311,6 +311,19 @@ nav.top>.btn,nav.top>.auth{height:40px;padding:0 14px;font-size:14px}
 /* course video player */
 .vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .vid iframe,.vid video{display:block;width:100%;height:100%;border:0;object-fit:contain}
+/* secure course player */
+.secure-vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.secure-vid video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.secure-vid video::-webkit-media-controls-download-button{display:none}
+.secure-vid video::-webkit-media-controls-enclosure{overflow:hidden}
+.vwm{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.vwm span{position:absolute;font:600 10px/1.4 var(--mono);letter-spacing:.05em;color:rgba(255,255,255,.38);text-shadow:0 1px 2px rgba(0,0,0,.85);white-space:nowrap;padding:4px 7px;border-radius:6px;background:rgba(0,0,0,.14)}
+.vwm span.a{top:9%;left:6%;animation:wmA 27s linear infinite}
+.vwm span.b{bottom:10%;right:7%;animation:wmB 34s linear infinite}
+@keyframes wmA{0%,100%{transform:translate(0,0)}25%{transform:translate(20vw,9vh)}50%{transform:translate(4vw,27vh)}75%{transform:translate(26vw,17vh)}}
+@keyframes wmB{0%,100%{transform:translate(0,0)}30%{transform:translate(-22vw,-8vh)}55%{transform:translate(-5vw,-24vh)}80%{transform:translate(-27vw,-14vh)}}
+.vnote{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--muted);font:500 11px/1.5 var(--mono)}
+.vnote b{color:var(--accent);font-weight:700}
 /* ---------- course catalogue (pulsecourses-style) ---------- */
 .deal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px;padding:10px 16px;border-radius:999px;
   background:linear-gradient(90deg,rgba(61,219,93,.16),rgba(61,219,93,.04));border:1px solid rgba(61,219,93,.35);font-size:13.5px}
@@ -545,6 +558,40 @@ main.pg{animation:pagein .5s var(--ease) both}
 .pf-fact span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
 .pf-fact b{font-weight:500;font-size:14.5px;word-break:break-word}
 .pf-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+/* multi-shot gallery + lightbox */
+.pf-gallery{display:grid;gap:10px;margin-top:22px}
+.pf-gallery-main{position:relative;display:block;width:100%;padding:0;aspect-ratio:16/9;border:1px solid var(--line-2);border-radius:24px;overflow:hidden;background:var(--deep);cursor:zoom-in;box-shadow:0 40px 80px -46px rgba(0,0,0,.9)}
+.pf-gallery-main img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.pf-gallery-main:hover img{transform:scale(1.02)}
+.pf-gallery-badge{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:rgba(4,12,8,.72);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 12px/1 var(--mono);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pf-gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.pf-gallery-thumb{flex:none;width:104px;aspect-ratio:16/10;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--deep);cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s,transform .2s}
+.pf-gallery-thumb:hover{opacity:.85;transform:translateY(-2px)}
+.pf-gallery-thumb.on{border-color:var(--accent);opacity:1}
+.pf-gallery-thumb img{width:100%;height:100%;object-fit:cover}
+.pf-shot .pf-shots{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:rgba(4,12,8,.7);border:1px solid rgba(255,255,255,.16);color:#fff;font:600 11px/1 var(--mono);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gallery-inner{width:min(980px,100%)!important;padding:16px!important;background:rgba(8,24,15,.96)!important}
+.gal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.gal-head h3{font-size:18px;letter-spacing:-.02em}
+.gal-count{font-family:var(--mono);font-size:12px;color:var(--fg-2)}
+.gal-stage{position:relative;display:grid;place-items:center;aspect-ratio:16/9;max-height:min(62svh,560px);border-radius:14px;overflow:hidden;background:#000;touch-action:pan-y}
+.gal-stage img{max-width:100%;max-height:100%;object-fit:contain}
+.gal-arrow{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(4,12,8,.6);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .15s,color .15s}
+.gal-arrow:hover{background:rgba(61,219,93,.9);color:#04120a;border-color:transparent}
+.gal-arrow.prev{left:10px}.gal-arrow.next{right:10px}
+.gal-arrow[hidden]{display:none}
+.gal-thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding:2px 2px 4px;scrollbar-width:thin}
+.gal-thumb{flex:none;width:88px;aspect-ratio:16/10;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#000;cursor:pointer;opacity:.5;transition:opacity .15s,border-color .15s}
+.gal-thumb:hover{opacity:.8}
+.gal-thumb.on{border-color:var(--accent);opacity:1}
+.gal-thumb img{width:100%;height:100%;object-fit:cover}
+@media (max-width:600px){
+  .pf-gallery-main{border-radius:18px}
+  .pf-gallery-thumb{width:82px}
+  .gallery-inner{width:calc(100% - 12px)!important;padding:10px!important}
+  .gal-stage{aspect-ratio:4/3}
+  .gal-arrow{width:36px;height:36px}
+}
 
 /* designer queue preview */
 .qcard{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;background:#0a1f13;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--hi)}
@@ -949,8 +996,9 @@ async function devLogin(role) {
   } catch (e) { toast(e.message, 'err'); }
 }
 function rankChip(u, cls = 'pill') {
-  const r = u.role || (u.is_staff ? 'management' : 'member');
-  if (r === 'management') return `<span class="rank management${cls === 'lg' ? ' lg' : ''}">${ICON.shield}Management</span>`;
+  const r = (u && u.rank) || u?.role || (u?.is_staff ? 'management' : 'member');
+  if (r === 'executive' || r === 'management') return `<span class="rank management${cls === 'lg' ? ' lg' : ''}">${ICON.shield}Executive</span>`;
+  if (r === 'staff') return `<span class="rank designer${cls === 'lg' ? ' lg' : ''}">Staff</span>`;
   if (r === 'designer') return `<span class="rank designer${cls === 'lg' ? ' lg' : ''}">Designer</span>`;
   return `<span class="rank member${cls === 'lg' ? ' lg' : ''}">Member</span>`;
 }
@@ -958,15 +1006,18 @@ function renderAuth() {
   const slot = $('#authSlot');
   const cta = $('#navCta');
   const u = state.me;
-  const rank = u && (u.role || (u.is_staff ? 'management' : 'member'));
+  const rank = u && (u.rank || (u.role === 'management' || u.is_staff ? 'executive' : u.role) || 'member');
+  const exec = rank === 'executive' || rank === 'management';
+  const staff = exec || rank === 'staff';
   // visible shortcuts so staff/designer never have to hunt for their tools
   if (cta) {
-    if (rank === 'management') cta.innerHTML = `<a class="btn primary hide-sm" href="#/staff" title="Staff panel">${ICON.shield} Staff panel</a>`;
+    if (exec) cta.innerHTML = `<a class="btn primary hide-sm" href="#/staff" title="Staff panel">${ICON.shield} Staff panel</a>`;
+    else if (staff) cta.innerHTML = `<a class="btn primary hide-sm" href="#/staff" title="Staff queue">${ICON.shield} Staff queue</a>`;
     else if (rank === 'designer') cta.innerHTML = `<a class="btn hide-sm" href="#/submit" title="Submit portfolio">Submit work</a>`;
     else cta.innerHTML = '';
   }
   const ns = $('#navStaff'), nb = $('#navSubmit');
-  if (ns) ns.hidden = rank !== 'management';
+  if (ns) ns.hidden = !staff;
   // management's CTA is the staff panel — don't also crowd the bar with "Submit work"
   if (nb) nb.hidden = rank !== 'designer';
   if (u) {
@@ -1004,22 +1055,30 @@ async function checkDev() {
 }
 function accountMenu() {
   const u = state.me;
-  const r = u.role || (u.is_staff ? 'management' : 'member');
-  const mgmt = r === 'management', dsgn = r === 'designer' || mgmt;
+  const r = u.rank || (u.role === 'management' || u.is_staff ? 'executive' : u.role) || 'member';
+  const exec = r === 'executive' || r === 'management', staff = exec || r === 'staff';
+  const dsgn = r === 'designer' || exec;
+  const blurb = exec
+    ? 'Executive — full staff panel: approvals, orders, courses, videos, roles and settings.'
+    : staff
+      ? 'Staff — sees the live order queue, claims unclaimed orders and updates the ones you hold.'
+      : dsgn
+        ? 'Designer — can submit portfolio pieces. Management approves them before they go public.'
+        : 'Member — can buy courses, watch lessons and track orders.';
   modal(`<div class="lb-head"><h3>${esc(u.username)}</h3><button class="x">${ICON.close}</button></div>
     <div class="list">
       <div class="item"><div class="ava-fallback">${esc((u.username || 'V')[0].toUpperCase())}</div>
-        <div><b>${esc(u.username)}</b><span class="sub">Discord ID ${esc(u.discord_id)}</span></div>
+        <div><b>${esc(u.username)}</b><span class="sub">Discord ID ${esc(u.discord_id)}${u.last_ip ? ' · IP ' + esc(u.last_ip) : ''}</span></div>
         <div class="acts">${rankChip(u)}${u.is_verified ? '<span class="pill ok">verified</span>' : '<span class="pill warn">unverified</span>'}</div></div>
       <div class="item" style="grid-template-columns:1fr">
-        <div><b>Rank</b><span class="sub">${mgmt ? 'Management — controls everything: staff panel, approvals, order status, roles, courses.' : (dsgn ? 'Designer — can submit portfolio pieces. Management approves them before they go public.' : 'Member — can buy courses and track orders.')}</span></div>
+        <div><b>Rank</b><span class="sub">${blurb}</span></div>
       </div>
     </div>
     <div class="row" style="margin-top:18px">
       <a class="btn" href="#/dashboard" data-close>My courses</a>
       <a class="btn" href="#/orders" data-close>Order status</a>
       ${dsgn ? '<a class="btn" href="#/submit" data-close>Submit portfolio</a>' : ''}
-      ${mgmt ? '<a class="btn primary" href="#/staff" data-close>Staff panel</a>' : ''}
+      ${staff ? '<a class="btn primary" href="#/staff" data-close>Staff panel</a>' : ''}
       <button class="btn danger" id="logout">Sign out</button>
     </div>`);
   $('#logout').onclick = async () => {
@@ -1087,7 +1146,7 @@ async function loadCore() {
   if (s.tagline) $('#tagFoot').textContent = s.tagline;
 }
 async function loadServices() {
-  try { const d = await api('/api/services'); state.services = d.rows || []; } catch (_) {}
+  try { const d = await api('/api/services'); state.services = d.rows || []; state.queue = d.queue || null; } catch (_) {}
   return state.services || [];
 }
 $('#yr').textContent = new Date().getFullYear();
@@ -1154,7 +1213,12 @@ const statusLine = st => st === 'open' ? 'Taking orders right now — open a tic
   : 'Not taking orders right now.';
 function orderRows(rows) {
   if (!rows || !rows.length) return `<div class="empty"><b>Nothing listed yet</b>Statuses are managed live from the staff panel.</div>`;
-  return `<div class="ostat-list">${rows.map((s, i) => `
+  const q = state.queue || {};
+  const banner = q.delayed ? `<div class="card-pad" style="margin-bottom:16px;border-color:rgba(255,180,60,.45);background:rgba(255,180,60,.07)">
+    <b style="color:#ffc14d">${q.unclaimed} orders in the queue</b>
+    <p style="margin:6px 0 0;color:var(--fg-2)">We are backed up, so open services are temporarily shown as delayed. Orders are still accepted — turnaround is longer.</p>
+  </div>` : '';
+  return banner + `<div class="ostat-list">${rows.map((s, i) => `
     <div class="ostat rv" style="--d:${(i * .05).toFixed(2)}s">
       <div>
         <b><span class="sdot ${esc(s.status)}"></span>${esc(s.name)}</b>
@@ -1386,6 +1450,60 @@ function bindCopy(root = document) {
   });
 }
 
+/* Full-screen shot viewer: arrows, thumbnails, keyboard and swipe. */
+function openGallery(images, start = 0, title = '') {
+  images = (images || []).filter(Boolean);
+  if (!images.length) return;
+  let i = Math.max(0, Math.min(Number(start) || 0, images.length - 1));
+  const lb = modal(`
+    <div class="gal-head">
+      <div><span class="kicker">portfolio</span><h3>${esc(title || 'Gallery')}</h3></div>
+      <div class="row" style="align-items:center;gap:12px">
+        <span class="gal-count"></span>
+        <button class="x" aria-label="Close">${ICON.close}</button>
+      </div>
+    </div>
+    <div class="gal-stage">
+      <img class="gal-img" alt="${esc(title || 'Portfolio image')}">
+      <button class="gal-arrow prev" type="button" aria-label="Previous image">‹</button>
+      <button class="gal-arrow next" type="button" aria-label="Next image">›</button>
+    </div>
+    <div class="gal-thumbs"></div>`, () => document.removeEventListener('keydown', onKey));
+  lb.querySelector('.lb-inner').classList.add('gallery-inner');
+  const img = $('.gal-img', lb), count = $('.gal-count', lb), thumbs = $('.gal-thumbs', lb);
+  const prev = $('.gal-arrow.prev', lb), next = $('.gal-arrow.next', lb);
+  thumbs.innerHTML = images.map((s, n) =>
+    `<button class="gal-thumb" type="button" data-i="${n}" aria-label="Show image ${n + 1}"><img src="${esc(s)}" alt=""></button>`).join('');
+
+  const show = n => {
+    i = (n + images.length) % images.length;
+    img.src = images[i];
+    count.textContent = `${i + 1} / ${images.length}`;
+    $$('.gal-thumb', thumbs).forEach((t, k) => t.classList.toggle('on', k === i));
+    if (thumbs.children[i]) thumbs.children[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+    prev.hidden = next.hidden = images.length < 2;
+    [images[i - 1], images[i + 1]].forEach(src => { if (src) { const pre = new Image(); pre.src = src; } });
+  };
+  const onKey = e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+  };
+  prev.onclick = () => show(i - 1);
+  next.onclick = () => show(i + 1);
+  $$('.gal-thumb', thumbs).forEach(t => t.onclick = () => show(Number(t.dataset.i)));
+  document.addEventListener('keydown', onKey);
+
+  let sx = null;
+  const stage = $('.gal-stage', lb);
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
+  stage.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 45 && images.length > 1) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+}
+
 PAGES['/portfolios'] = async () => {
   const cats = ['All', ...new Set(state.portfolio.map(p => p.category || 'Other'))];
   const u = state.me;
@@ -1415,9 +1533,10 @@ PAGES['/portfolios'] = async () => {
     $('#pfGrid').innerHTML = rows.length ? rows.map((p, i) => `
       <div class="pf rv tilt" style="--d:${Math.min(i, 8) * .05}s">
         <a class="pf-shot" href="#/portfolio/${encodeURIComponent(p.slug || p.id)}">
-          ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}">`
+          ${(p.image || (p.gallery && p.gallery[0])) ? `<img src="${esc(p.image || p.gallery[0])}" alt="${esc(p.title)}">`
             : `<div class="pf-empty"><img src="/assets/logo-square.png" alt=""><span class="mono">no image yet</span></div>`}
           <span class="tag" style="position:absolute;top:10px;left:10px;margin:0">${esc(p.category || 'Other')}</span>
+          ${p.gallery && p.gallery.length ? `<span class="pf-shots">${(p.image ? 1 : 0) + p.gallery.length} shots</span>` : ''}
         </a>
         <div class="pf-body">
           <div>
@@ -1467,6 +1586,7 @@ PAGES['/portfolio'] = async () => {
       : `<div class="pf-fact"><span>Detail</span><b>${esc(f)}</b></div>`;
   }).join('') : '';
   const url = pfShareURL(item.slug);
+  const shots = [item.image, ...(item.gallery || [])].filter(Boolean);
 
   app.innerHTML = `
   <header class="page-head" style="padding-top:clamp(32px,5vw,56px)">
@@ -1475,10 +1595,18 @@ PAGES['/portfolio'] = async () => {
     <h1>${esc(item.title)}</h1>
   </header>
 
-  <div class="pf-hero rv-s" style="margin-top:22px">
+  ${shots.length > 1 ? `<div class="pf-gallery rv-s" id="pfGallery">
+    <button class="pf-gallery-main" type="button" data-shot="0" aria-label="Open image gallery">
+      <img src="${esc(shots[0])}" alt="${esc(item.title)}">
+      <span class="pf-gallery-badge">1 / ${shots.length} · click to expand</span>
+    </button>
+    <div class="pf-gallery-thumbs">
+      ${shots.map((s, i) => `<button class="pf-gallery-thumb ${i === 0 ? 'on' : ''}" type="button" data-shot="${i}" aria-label="Open image ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join('')}
+    </div>
+  </div>` : `<div class="pf-hero rv-s" style="margin-top:22px">
     ${item.image ? `<img src="${esc(item.image)}" alt="${esc(item.title)}">`
       : `<div class="pf-empty"><img src="/assets/logo-square.png" alt=""><span class="mono">no image yet</span></div>`}
-  </div>
+  </div>`}
 
   <div class="pf-head">
     ${item.avatar ? `<img class="pf-avatar" src="${esc(item.avatar)}" alt="">`
@@ -1504,6 +1632,8 @@ PAGES['/portfolio'] = async () => {
     </div>
   </section>`;
   bindCopy(app);
+  const gal = $('#pfGallery');
+  if (gal) $$('[data-shot]', gal).forEach(b => b.onclick = () => openGallery(shots, Number(b.dataset.shot), item.title));
 };
 
 /* ================= DESIGNER SUBMIT ================= */
@@ -1537,14 +1667,14 @@ PAGES['/submit'] = async () => {
     <div class="form-grid">
       <div class="field full"><label>Title *</label><input id="sT" placeholder="Winter uniform set" maxlength="90"></div>
       <div class="field"><label>Category</label>
-        <select id="sC"><option>Clothing</option><option>Livery</option><option>Branding</option><option>GFX</option><option>Discord</option><option>Other</option></select></div>
+        <select id="sC"><option>Clothing</option><option>Livery</option><option>Branding</option><option>GFX</option><option>Discord</option><option>Development</option><option>Other</option></select></div>
       <div class="field"><label>Tags</label><input id="sG" placeholder="uniform, event, winter" maxlength="140"></div>
       <div class="field full"><label>Details — one per line, use <code>Label: value</code></label>
         <textarea id="sF" placeholder="Client: Example client
 Delivered: 3 days
 Tools: Photoshop"></textarea></div>
-      <div class="field full"><label>Image</label><input type="file" id="sImg" accept="image/*" style="height:auto;padding:10px 12px">
-        <span class="mono">Optional — PNG/JPG/WEBP, up to 12 MB.</span></div>
+      <div class="field full"><label>Images</label><input type="file" id="sImg" accept="image/*" multiple style="height:auto;padding:10px 12px">
+        <span class="mono">First image is the cover, up to 9 total — PNG/JPG/WEBP, 12 MB each.</span></div>
     </div>
     <div class="row" style="margin-top:18px">
       <button class="btn primary" id="sSend">Submit for approval</button>
@@ -1566,7 +1696,7 @@ Tools: Photoshop"></textarea></div>
       if (!rows.length) { box.innerHTML = '<div class="empty"><b>Nothing submitted yet</b>Your approved pieces will show up here.</div>'; return; }
       box.innerHTML = rows.map(p => `
         <div class="item">
-          ${p.image ? `<img src="${esc(p.image)}" alt="">` : `<div class="ava-fallback">${esc((p.title || 'V')[0].toUpperCase())}</div>`}
+          ${(p.image || (p.gallery && p.gallery[0])) ? `<img src="${esc(p.image || p.gallery[0])}" alt="">` : `<div class="ava-fallback">${esc((p.title || 'V')[0].toUpperCase())}</div>`}
           <div><b>${esc(p.title)}</b><span class="sub">${pfNo(p)} · ${esc(p.category || 'Other')}${p.tags ? ' · ' + esc(p.tags) : ''}</span></div>
           <div class="acts">
             <span class="pill ${p.status === 'approved' ? 'ok' : (p.status === 'rejected' ? 'bad' : 'warn')}">${esc(p.status)}</span>
@@ -1588,14 +1718,16 @@ Tools: Photoshop"></textarea></div>
     const btn = $('#sSend');
     const title = $('#sT').value.trim();
     if (!title) { toast('Give it a title first', 'err'); $('#sT').focus(); return; }
-    btn.disabled = true; btn.textContent = 'Submitting…';
+    btn.disabled = true; btn.textContent = 'Uploading…';
     try {
-      let url = '';
-      const f = $('#sImg').files[0];
-      if (f) { if (f.size > 12 * 1024 * 1024) throw new Error('Image is over 12 MB.'); url = (await uploadFile(f)).url; }
+      const files = [...$('#sImg').files].slice(0, 9);
+      const urls = await Promise.all(files.map(async f => {
+        if (f.size > 12 * 1024 * 1024) throw new Error(`${f.name} is over 12 MB.`);
+        return (await uploadFile(f)).url;
+      }));
       const d = await api('/api/portfolio/submit', { method: 'POST', body: {
         title, category: $('#sC').value, tags: $('#sG').value.trim(),
-        fields: $('#sF').value.trim(), image: url } });
+        fields: $('#sF').value.trim(), image: urls[0] || '', gallery: urls.slice(1) } });
       toast(d.message || 'Submitted for approval', 'ok');
       $('#sT').value = ''; $('#sG').value = ''; $('#sF').value = ''; $('#sImg').value = '';
       drawMine();
@@ -1609,22 +1741,24 @@ function portfolioForm() {
     <div class="form-grid">
       <div class="field full"><label>Title</label><input id="pT" placeholder="Winter uniform set"></div>
       <div class="field"><label>Category</label>
-        <select id="pC"><option>Clothing</option><option>Livery</option><option>Branding</option><option>GFX</option><option>Discord</option><option>Other</option></select></div>
+        <select id="pC"><option>Clothing</option><option>Livery</option><option>Branding</option><option>GFX</option><option>Discord</option><option>Development</option><option>Other</option></select></div>
       <div class="field"><label>Tags</label><input id="pG" placeholder="uniform, event"></div>
-      <div class="field full"><label>Image</label><input type="file" id="pF" accept="image/*" style="height:auto;padding:10px 12px"></div>
+      <div class="field full"><label>Images</label><input type="file" id="pF" accept="image/*" multiple style="height:auto;padding:10px 12px">
+        <span class="mono">First image is the cover, up to 9 total.</span></div>
     </div>
     <div class="row" style="margin-top:18px"><button class="btn primary" id="pS">Add piece</button></div>`);
   $('#pS').onclick = async () => {
-    const btn = $('#pS'); btn.disabled = true;
+    const btn = $('#pS'); btn.disabled = true; btn.textContent = 'Uploading…';
     try {
-      let url = '';
-      const f = $('#pF').files[0];
-      if (f) url = (await uploadFile(f)).url;
+      const files = [...$('#pF').files].slice(0, 9);
+      const urls = await Promise.all(files.map(async f => (await uploadFile(f)).url));
       const d = await api('/api/staff/portfolio', { method: 'POST', body: {
-        title: $('#pT').value.trim(), category: $('#pC').value, tags: $('#pG').value.trim(), image: url } });
-      state.portfolio.unshift({ id: d.id, title: $('#pT').value.trim(), category: $('#pC').value, tags: $('#pG').value.trim(), image: url });
+        title: $('#pT').value.trim(), category: $('#pC').value, tags: $('#pG').value.trim(),
+        image: urls[0] || '', gallery: urls.slice(1) } });
+      state.portfolio.unshift({ id: d.id, title: $('#pT').value.trim(), category: $('#pC').value,
+        tags: $('#pG').value.trim(), image: urls[0] || '', gallery: d.gallery || urls.slice(1) });
       closeModal(); render(); toast('Added', 'ok');
-    } catch (e) { toast(e.message, 'err'); btn.disabled = false; }
+    } catch (e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = 'Add piece'; }
   };
 }
 
@@ -1636,7 +1770,8 @@ async function uploadFile(file) {
 }
 /* ================= NEWS ================= */
 const NEWS = [
-  { d: '30 Nov 2026', t: 'Verdant Customs launches its website', b: 'Verdant Customs launches its website — and starts operations on the 3rd of December.' },
+  { d: '3 Dec 2026', t: 'Operations begin this Friday', b: 'Verdant Customs starts operations on Friday, 4 December 2026. Orders open this weekend, with launch freebies and discounts for the first orders — join the Discord so you do not miss it.' },
+  { d: '30 Nov 2026', t: 'Verdant Customs launches its website', b: 'Our website is live. Operations begin Friday, 4 December 2026.' },
 ];
 PAGES['/news'] = async () => {
   app.innerHTML = `
@@ -1869,8 +2004,19 @@ PAGES['/dashboard'] = async () => {
 };
 
 /* ================= STAFF ================= */
-const STAFF_TABS = [['overview', 'Overview'], ['access', 'Access requests'], ['orders', 'Orders'], ['orderstatus', 'Order status'], ['courses', 'Courses'], ['content', 'Content'], ['portfolio', 'Portfolio'], ['users', 'Users'], ['settings', 'Settings']];
+const STAFF_TABS = [
+  ['overview', 'Overview'], ['queue', 'Queue'], ['orders', 'Orders'],
+  ['access', 'Access requests'], ['orderstatus', 'Order status'], ['courses', 'Courses'],
+  ['content', 'Content'], ['portfolio', 'Portfolio'], ['users', 'Users'], ['settings', 'Settings'],
+];
 let staffTab = 'overview';
+
+const isExec = () => !!(state.me && (state.me.rank === 'executive' || state.me.rank === 'management' || state.me.is_management));
+const isStaffUser = () => !!(state.me && (isExec() || state.me.rank === 'staff'));
+function staffTabs() {
+  const exec = isExec();
+  return STAFF_TABS.filter(t => exec || ['overview', 'queue', 'orders'].includes(t[0]));
+}
 
 PAGES['/staff'] = async () => {
   if (!state.me) {
@@ -1879,16 +2025,18 @@ PAGES['/staff'] = async () => {
       <div class="row" style="margin-top:20px"><button class="btn primary" id="sLogin">${ICON.shield} Sign in with Discord</button></div>`;
     $('#sLogin').onclick = discordLogin; return;
   }
-  if (!state.me.is_management && state.me.role !== 'management') {
+  if (!isStaffUser()) {
     app.innerHTML = `<header class="page-head"><span class="kicker"><b>●</b> 403</span>
       <h1>Not a staff account</h1><p>This account doesn't have staff permissions. Ask an administrator to grant access.</p></header>
       <div class="row" style="margin-top:20px"><a class="btn" href="#/">Back home</a></div>`;
     return;
   }
+  const tabs = staffTabs();
+  if (!tabs.some(t => t[0] === staffTab)) staffTab = tabs[0][0];
   app.innerHTML = `
-  <header class="page-head"><span class="kicker"><b>●</b> staff</span>
-    <h1>Staff panel</h1><p>Approve course access, manage orders, courses, portfolio and site settings.</p></header>
-  <div class="staff-tabs" id="sTabs">${STAFF_TABS.map(t => `<button class="stab ${t[0] === staffTab ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <header class="page-head"><span class="kicker"><b>●</b> ${isExec() ? 'executive' : 'staff'}</span>
+    <h1>Staff panel</h1><p>${isExec() ? 'Approve access, run the order queue, manage courses, videos and site settings.' : 'See what is unclaimed, claim an order and keep your own work moving.'}</p></header>
+  <div class="staff-tabs" id="sTabs">${tabs.map(t => `<button class="stab ${t[0] === staffTab ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div id="sBody"><div class="empty">Loading…</div></div>`;
   $$('#sTabs .stab').forEach(b => b.onclick = () => {
     staffTab = b.dataset.t;
@@ -1904,24 +2052,73 @@ async function drawStaff() {
   try {
     if (staffTab === 'overview') {
       const d = await api('/api/staff/overview');
-      body.innerHTML = `<div class="stat-strip">
-        ${[['pending', d.pending], ['approved', d.approved], ['orders', d.orders], ['users', d.users], ['courses', d.courses], ['portfolio', d.portfolio]]
-          .map(s => `<div class="stat rv"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div>
+      const q = d.queue || {};
+      const exec = isExec();
+      body.innerHTML = `
+        ${q.delayed ? `<div class="card-pad rv" style="margin-bottom:16px;border-color:rgba(255,180,60,.45);background:rgba(255,180,60,.07)">
+          <b style="color:#ffc14d">Queue pressure: ${q.unclaimed} unclaimed orders</b>
+          <p style="margin:6px 0 0;color:var(--fg-2)">The public order status is automatically showing <b>delayed</b> until the queue drops below ${q.threshold}.</p>
+        </div>` : ''}
+        <div class="stat-strip">
+          ${[['unclaimed', q.unclaimed || 0], ['claimed', q.claimed || 0], ['in progress', q.in_progress || 0], ['total orders', q.total || 0]]
+            .map(s => `<div class="stat rv"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div>
+        ${exec ? `<div class="stat-strip" style="margin-top:14px">
+          ${[['access pending', d.pending], ['portfolio pending', d.pfPending], ['users', d.users], ['courses', d.courses]]
+            .map(s => `<div class="stat rv"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div>` : ''}
         <div class="card-pad rv" style="margin-top:16px">
           <b style="font-size:16px">Quick actions</b>
           <div class="row" style="margin-top:12px">
-            <button class="btn sm primary" data-go2="access">Review access</button>
-            <button class="btn sm" data-go2="orders">Update orders</button>
-            <button class="btn sm" data-go2="courses">Add course</button>
-            <button class="btn sm" data-go2="portfolio">Add portfolio</button>
-            <button class="btn sm" data-go2="settings">Site settings</button>
+            <button class="btn sm primary" data-go2="queue">Open queue</button>
+            <button class="btn sm" data-go2="orders">All orders</button>
+            ${exec ? '<button class="btn sm" data-go2="access">Review access</button><button class="btn sm" data-go2="courses">Courses &amp; videos</button><button class="btn sm" data-go2="settings">Site settings</button>' : ''}
           </div>
-          <div class="mono" style="margin-top:14px">Signed in as ${esc(state.me.username)} · Discord ${esc(state.me.discord_id)}</div>
+          <div class="mono" style="margin-top:14px">Signed in as ${esc(state.me.username)} · Discord ${esc(state.me.discord_id)}${state.me.last_ip ? ' · IP ' + esc(state.me.last_ip) : ''}</div>
         </div>`;
       $$('[data-go2]').forEach(b => b.onclick = () => {
         staffTab = b.dataset.go2;
         $$('#sTabs .stab').forEach(x => x.classList.toggle('on', x.dataset.t === staffTab));
         drawStaff();
+      });
+      bindReveal(body);
+    }
+
+    else if (staffTab === 'queue') {
+      const d = await api('/api/staff/queue');
+      const q = d.queue || {};
+      const mine = new Set((d.mine || []).map(o => String(o.id)));
+      const card = o => {
+        const isMine = mine.has(String(o.id));
+        return `<div class="item rv" style="grid-template-columns:auto minmax(0,1fr) auto" data-qo="${o.id}">
+          <div class="ava-fallback" style="font-family:var(--mono);font-size:11px">${esc((o.ref || 'VD').split('-')[1] || 'VD')}</div>
+          <div><b>${esc(o.item)}</b>
+            <span class="sub">${esc(o.username || o.discord_id)} · ${esc(o.ref)} · ${o.amount} ${esc(o.currency)} · ${esc(o.status)}${o.source && o.source !== 'site' ? ' · via ' + esc(o.source) : ''}</span></div>
+          <div class="acts">
+            ${isMine
+              ? `<span class="pill ok">yours</span><button class="btn sm" data-rel="${o.id}">Release</button>`
+              : `<button class="btn sm primary" data-claim="${o.id}">Claim</button>`}
+          </div></div>`;
+      };
+      body.innerHTML = `
+        ${q.delayed ? `<div class="card-pad rv" style="margin-bottom:16px;border-color:rgba(255,180,60,.45);background:rgba(255,180,60,.07)">
+          <b style="color:#ffc14d">${q.unclaimed} unclaimed orders — public status auto-delayed</b>
+          <p style="margin:6px 0 0;color:var(--fg-2)">Claim orders to bring the queue under ${q.threshold}. Claiming removes it from the public backlog immediately.</p>
+        </div>` : ''}
+        <div class="sec-head"><div><span class="kicker">unclaimed</span><h2 class="h2">Queue (${(d.unclaimed || []).length})</h2>
+          <p>Anyone on staff can claim. Once claimed, only you (or an executive) can update it.</p></div></div>
+        <div class="list">${(d.unclaimed || []).length ? d.unclaimed.map(card).join('') : '<div class="empty"><b>Queue clear</b>No unclaimed orders right now.</div>'}</div>
+        <div class="sec-head" style="margin-top:30px"><div><span class="kicker">your work</span><h2 class="h2">Claimed by you (${(d.mine || []).length})</h2></div></div>
+        <div class="list">${(d.mine || []).length ? d.mine.map(card).join('') : '<div class="empty">Nothing claimed. Pick something from the queue.</div>'}</div>
+        <div class="sec-head" style="margin-top:30px"><div><span class="kicker">recent</span><h2 class="h2">Recently closed</h2></div></div>
+        <div class="list">${(d.recent || []).length ? d.recent.map(o => `<div class="item"><div class="ava-fallback">${esc((o.ref || 'VD').split('-')[1] || 'VD')}</div>
+          <div><b>${esc(o.item)}</b><span class="sub">${esc(o.username || o.discord_id)} · ${esc(o.status)} · ${esc((o.updated_at || '').slice(0, 16))}</span></div>
+          <span class="pill ${o.status === 'delivered' ? 'ok' : 'bad'}">${esc(o.status)}</span></div>`).join('') : '<div class="empty">Nothing closed yet.</div>'}</div>`;
+      $$('[data-claim]').forEach(b => b.onclick = async () => {
+        try { await api('/api/staff/orders/' + b.dataset.claim + '/claim', { method: 'POST' }); toast('Order claimed', 'ok'); drawStaff(); }
+        catch (e) { toast(e.message, 'err'); }
+      });
+      $$('[data-rel]').forEach(b => b.onclick = async () => {
+        try { await api('/api/staff/orders/' + b.dataset.rel + '/release', { method: 'POST' }); toast('Order released', 'ok'); drawStaff(); }
+        catch (e) { toast(e.message, 'err'); }
       });
       bindReveal(body);
     }
@@ -1969,26 +2166,53 @@ async function drawStaff() {
 
     else if (staffTab === 'orders') {
       const d = await api('/api/staff/orders');
+      const q = d.queue || {};
+      const exec = isExec();
+      const sid = String(state.me.discord_id);
       const opts = ['pending', 'paid', 'in_progress', 'delivered', 'cancelled'];
-      body.innerHTML = `
-        <div class="sec-head"><div><span class="kicker">fulfilment</span><h2 class="h2">Orders (${d.rows.length})</h2></div>
-          <button class="btn sm primary" id="oAdd">+ New order</button></div>
-        <div class="list">${d.rows.length ? d.rows.map(o => `
-          <div class="item rv" style="grid-template-columns:auto minmax(0,1fr) auto auto" data-o="${o.id}">
-            <div class="ava-fallback" style="font-family:var(--mono);font-size:11px">${esc(o.ref.split('-')[1] || 'VD')}</div>
-            <div><b>${esc(o.item)}</b><span class="sub">${esc(o.username)} · ${esc(o.ref)} · ${o.amount} ${esc(o.currency)}</span></div>
-            <select class="oSt" style="height:34px;padding:0 8px;border-radius:9px;background:var(--deep);border:1px solid var(--line);font-size:13px">
+      const row = o => {
+        const mine = String(o.claimed_by || '') === sid;
+        const canEdit = exec || mine;
+        return `<div class="item rv" style="grid-template-columns:auto minmax(0,1fr) auto auto" data-o="${o.id}">
+          <div class="ava-fallback" style="font-family:var(--mono);font-size:11px">${esc((o.ref || 'VD').split('-')[1] || 'VD')}</div>
+          <div><b>${esc(o.item)}</b>
+            <span class="sub">${esc(o.username)} · ${esc(o.ref)} · ${o.amount} ${esc(o.currency)}
+              ${o.claimed_by ? (mine ? ' · <b style="color:var(--accent)">claimed by you</b>' : ' · claimed') : ' · <b style="color:#ffc14d">unclaimed</b>'}
+              ${o.source && o.source !== 'site' ? ' · via ' + esc(o.source) : ''}</span></div>
+          ${canEdit ? `<select class="oSt" style="height:34px;padding:0 8px;border-radius:9px;background:var(--deep);border:1px solid var(--line);font-size:13px">
               ${opts.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
+            </select>` : `<span class="pill ${o.claimed_by ? '' : 'warn'}">${o.claimed_by ? 'claimed' : 'open'}</span>`}
+          <div class="acts">
+            ${!o.claimed_by && !['delivered', 'cancelled'].includes(o.status) ? `<button class="btn sm primary" data-claim="${o.id}">Claim</button>` : ''}
+            ${mine || exec ? `<button class="btn sm" data-rel="${o.id}">Release</button>` : ''}
             <span class="pill ${o.status === 'delivered' ? 'ok' : o.status === 'cancelled' ? 'bad' : o.status === 'pending' ? 'warn' : ''}">${esc(o.status)}</span>
-          </div>`).join('') : '<div class="empty"><b>No orders</b>Create one to start tracking.</div>'}</div>`;
+          </div>
+        </div>`;
+      };
+      body.innerHTML = `
+        ${q.delayed ? `<div class="card-pad rv" style="margin-bottom:16px;border-color:rgba(255,180,60,.45);background:rgba(255,180,60,.07)">
+          <b style="color:#ffc14d">${q.unclaimed} unclaimed — order status is auto-delayed</b>
+          <p style="margin:6px 0 0;color:var(--fg-2)">Claiming drops the public backlog. The delay clears automatically under ${q.threshold}.</p>
+        </div>` : ''}
+        <div class="sec-head"><div><span class="kicker">fulfilment</span><h2 class="h2">Orders (${d.rows.length})</h2>
+          <p>${exec ? 'You can edit any order. Staff can only edit orders they have claimed.' : 'Claim an order to work on it. You can only update the ones you hold.'}</p></div>
+          ${exec ? '<button class="btn sm primary" id="oAdd">+ New order</button>' : ''}</div>
+        <div class="list">${d.rows.length ? d.rows.map(row).join('') : '<div class="empty"><b>No orders</b>Create one to start tracking.</div>'}</div>`;
       $$('.oSt').forEach(s => s.onchange = async () => {
         const id = s.closest('[data-o]').dataset.o;
         try { await api('/api/staff/orders/' + id, { method: 'PATCH', body: { status: s.value } });
           toast('Order updated → ' + s.value, 'ok'); drawStaff(); }
+        catch (e) { toast(e.message, 'err'); drawStaff(); }
+      });
+      $$('[data-claim]').forEach(b => b.onclick = async () => {
+        try { await api('/api/staff/orders/' + b.dataset.claim + '/claim', { method: 'POST' }); toast('Order claimed', 'ok'); drawStaff(); }
         catch (e) { toast(e.message, 'err'); }
       });
-      $('#oAdd').onclick = () => {
+      $$('[data-rel]').forEach(b => b.onclick = async () => {
+        try { await api('/api/staff/orders/' + b.dataset.rel + '/release', { method: 'POST' }); toast('Order released', 'ok'); drawStaff(); }
+        catch (e) { toast(e.message, 'err'); }
+      });
+      if ($('#oAdd')) $('#oAdd').onclick = () => {
         modal(`<div class="lb-head"><h3>New order</h3><button class="x">${ICON.close}</button></div>
           <div class="form-grid">
             <div class="field full"><label>Discord ID</label><input id="oD" placeholder="1018449614854176868"></div>
@@ -2116,17 +2340,22 @@ async function drawStaff() {
     else if (staffTab === 'orderstatus') {
       const d = await api('/api/services');
       const rows = d.rows || [];
+      const q = d.queue || {};
       const st = s => s === 'open' ? 'ok' : s === 'delayed' ? 'warn' : 'bad';
       body.innerHTML = `
+        ${q.delayed ? `<div class="card-pad rv" style="margin-bottom:16px;border-color:rgba(255,180,60,.45);background:rgba(255,180,60,.07)">
+          <b style="color:#ffc14d">Auto-delay active — ${q.unclaimed} unclaimed orders</b>
+          <p style="margin:6px 0 0;color:var(--fg-2)">Every <b>open</b> service is being shown as <b>delayed</b> on the public site. It clears itself below ${q.threshold}; closed services stay closed.</p>
+        </div>` : ''}
         <div class="sec-head"><div><span class="kicker">public page</span><h2 class="h2">Order status</h2>
           <p>These rows drive the live <a class="link" href="#/orders">Order status page</a> and the Home section.</p></div>
           <button class="btn sm primary" id="svcAdd">+ Add service</button></div>
         <div class="list">${rows.map(s => `
           <div class="item rv" style="grid-template-columns:auto minmax(0,1fr) auto auto" data-s="${s.id}">
             <div class="ava-fallback">${ICON.car}</div>
-            <div><b>${esc(s.name)}</b><span class="sub">${esc(s.href || 'link not set')}</span></div>
+            <div><b>${esc(s.name)}</b><span class="sub">${esc(s.href || 'link not set')}${s.auto_delayed ? ' · auto-delayed by queue' : ''}</span></div>
             <select class="svcSt" style="height:34px;padding:0 8px;border-radius:9px;background:var(--deep);border:1px solid var(--line);font-size:13px">
-              ${['open', 'delayed', 'closed'].map(x => `<option ${x === s.status ? 'selected' : ''}>${x}</option>`).join('')}
+              ${['open', 'delayed', 'closed'].map(x => `<option ${x === (s.manual_status || s.status) ? 'selected' : ''}>${x}</option>`).join('')}
             </select>
             <div class="acts">
               <span class="pill ${st(s.status)}"><i class="sdot ${esc(s.status)}"></i>${esc(s.status)}</span>
@@ -2147,7 +2376,7 @@ async function drawStaff() {
             <div class="field full"><label>Name</label><input id="svN" value="${esc(s.name)}"></div>
             <div class="field full"><label>Order / ticket link</label><input id="svH" value="${esc(s.href || '')}" placeholder="https://discord.gg/verdantcustoms"></div>
             <div class="field"><label>Status</label>
-              <select id="svS">${['open', 'delayed', 'closed'].map(x => `<option ${x === s.status ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+              <select id="svS">${['open', 'delayed', 'closed'].map(x => `<option ${x === (s.manual_status || s.status) ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
           </div>
           <div class="row" style="margin-top:18px"><button class="btn primary" id="svOk">Save</button></div>`);
         $('#svOk').onclick = async () => {
@@ -2233,29 +2462,20 @@ async function drawStaff() {
     else if (staffTab === 'users') {
       const d = await api('/api/staff/users');
       body.innerHTML = `
-        <div class="sec-head"><div><span class="kicker">members</span><h2 class="h2">Users (${d.rows.length})</h2></div></div>
+        <div class="sec-head"><div><span class="kicker">members</span><h2 class="h2">Users (${d.rows.length})</h2>
+          <p>Ranks are read from Discord roles and refresh automatically. Last IP is recorded at sign-in and playback.</p></div></div>
         <div class="list">${d.rows.map(u => `
-          <div class="item rv" data-u="${u.id}">
+          <div class="item rv" data-u="${u.id}" style="grid-template-columns:auto minmax(0,1fr) auto">
             ${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : `<div class="ava-fallback">${esc((u.username || '?')[0].toUpperCase())}</div>`}
-            <div><b>${esc(u.username)}</b><span class="sub">${esc(u.discord_id)}</span></div>
+            <div><b>${esc(u.username)} ${rankChip(u)}</b>
+              <span class="sub">${esc(u.discord_id)} · IP ${esc(u.last_ip || '—')} · seen ${esc((u.last_seen || '').slice(0, 16) || '—')}</span>
+              <span class="sub" style="opacity:.65">${esc((u.discord_roles || '').split(',').filter(Boolean).slice(0, 6).join(' · ') || 'no synced roles yet')}</span></div>
             <div class="acts">
-              <select class="btn sm" data-role="${u.id}" title="Set rank" style="height:36px;padding:0 10px;cursor:pointer">
-                <option value="member" ${u.role === 'member' ? 'selected' : ''}>Member</option>
-                <option value="designer" ${u.role === 'designer' ? 'selected' : ''}>Designer</option>
-                <option value="management" ${u.role === 'management' ? 'selected' : ''}>Management</option>
-              </select>
               <button class="btn sm ${u.is_verified ? '' : 'primary'}" data-v="${u.id}">${u.is_verified ? 'Unverify' : 'Verify'}</button>
             </div></div>`).join('') || '<div class="empty">No users yet.</div>'}</div>`;
       $$('[data-v]').forEach(b => b.onclick = async () => {
         try { const r = await api(`/api/staff/users/${b.dataset.v}/verify`, { method: 'POST' });
           toast(r.is_verified ? 'Verified' : 'Verification removed', 'ok'); drawStaff(); } catch (e) { toast(e.message, 'err'); }
-      });
-      $$('[data-role]').forEach(s => s.onchange = async () => {
-        try {
-          await api(`/api/staff/users/${s.dataset.role}/role`, { method: 'POST', body: { role: s.value } });
-          toast('Rank set to ' + s.value, 'ok');
-          await loadMe(); renderAuth(); drawStaff();
-        } catch (e) { toast(e.message, 'err'); drawStaff(); }
       });
       bindReveal(body);
     }
@@ -2313,35 +2533,87 @@ function videoPlayer(url) {
 }
 
 /* Staff: add / remove the videos attached to a course. */
+/* Upload a File as the raw request body, with progress. */
+function uploadBinary(url, file, headers = {}, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.withCredentials = true;
+    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+    xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else reject(new Error(data.error || ('Upload failed (' + xhr.status + ')')));
+    };
+    xhr.onerror = () => reject(new Error('Upload failed — check your connection.'));
+    xhr.send(file);
+  });
+}
+const fileSize = n => n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+/* Staff: manage lessons, uploads, attachments and viewer audit for one course. */
 async function lessonsModal(course) {
   const c = course;
-  const lb = modal(`<div class="lb-head"><h3>${esc(c.title)} — videos</h3><button class="x">${ICON.close}</button></div>
+  const lb = modal(`<div class="lb-head"><h3>${esc(c.title)} — lessons</h3><button class="x">${ICON.close}</button></div>
     <div id="lsWrap"><div class="empty">Loading…</div></div>`);
   const wrap = $('#lsWrap', lb);
+
   const draw = async () => {
     let rows = [];
     try { rows = (await api('/api/staff/lessons?course_id=' + c.id)).rows || []; }
     catch (e) { wrap.innerHTML = `<div class="empty"><b>Couldn't load</b>${esc(e.message)}</div>`; return; }
     wrap.innerHTML = `
       <div class="list">${rows.map((l, i) => `
-        <div class="item" style="grid-template-columns:auto minmax(0,1fr) auto" data-l="${l.id}">
+        <div class="item" style="grid-template-columns:auto minmax(0,1fr)" data-l="${l.id}">
           <div class="ava-fallback">${String(i + 1).padStart(2, '0')}</div>
-          <div><b>${esc(l.title)}</b><span class="sub">${esc(l.duration || 'no duration')} · ${esc(l.video_url || 'no link yet')}</span></div>
-          <div class="acts"><button class="btn sm danger" data-dell="${l.id}">Delete</button></div>
-        </div>`).join('') || '<div class="empty"><b>No videos yet</b>Add the first lesson below.</div>'}</div>
+          <div><b>${esc(l.title)}</b>
+            <span class="sub">${esc(l.duration || 'no duration')} · ${l.has_video ? `<span style="color:var(--accent)">secure video · ${fileSize(l.size)}</span>` : (l.video_url ? 'external link' : '<span style="color:#ffc14d">no video yet</span>')}</span></div>
+          <div class="acts" style="grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap;padding-left:52px">
+            <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska,video/ogg" data-vfile="${l.id}" hidden>
+            <button class="btn sm primary" data-vup="${l.id}">${l.has_video ? 'Replace video' : 'Upload video'}</button>
+            <button class="btn sm" data-assets="${l.id}">Assets</button>
+            <button class="btn sm" data-views="${l.id}">Viewers &amp; IPs</button>
+            <button class="btn sm danger" data-dell="${l.id}">Delete</button>
+          </div>
+        </div>`).join('') || '<div class="empty"><b>No lessons yet</b>Create the first one below, then upload its video.</div>'}</div>
       <div class="form-grid" style="margin-top:18px">
         <div class="field full"><label>Lesson title</label><input id="lT" placeholder="Lesson 1 — Blocking the template"></div>
-        <div class="field full"><label>Video URL <span class="mono">(YouTube, Vimeo or .mp4)</span></label><input id="lU" placeholder="https://youtu.be/…"></div>
         <div class="field"><label>Duration</label><input id="lD" placeholder="12:40"></div>
         <div class="field"><label>Order</label><input id="lS" type="number" value="${rows.length}"></div>
+        <div class="field full"><label>External video URL <span class="mono">(optional — YouTube/Vimeo)</span></label><input id="lU" placeholder="https://youtu.be/…"></div>
         <div class="field full"><label>Description <span class="mono">(optional)</span></label><textarea id="lX" placeholder="What this lesson covers"></textarea></div>
       </div>
-      <div class="row" style="margin-top:14px"><button class="btn primary" id="lAdd">+ Add video</button></div>`;
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="lAdd">+ Create lesson</button></div>
+      <p class="mono" style="margin-top:12px;color:var(--muted)">Uploads go to private storage. Students stream through an IP-bound token — the file URL cannot be copied.</p>`;
+
+    $$('[data-vup]', wrap).forEach(b => b.onclick = () => {
+      const input = $(`[data-vfile="${b.dataset.vup}"]`, wrap);
+      input.value = '';
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+        if (!confirm(`Upload ${file.name} (${fileSize(file.size)}) to this lesson?`)) return;
+        const old = b.textContent;
+        b.disabled = true;
+        try {
+          await uploadBinary('/api/staff/lessons/' + b.dataset.vup + '/video', file,
+            { 'Content-Type': file.type || 'video/mp4' },
+            p => { b.textContent = Math.round(p * 100) + '%'; });
+          toast('Video uploaded — students can watch it now', 'ok');
+          draw();
+        } catch (e) { toast(e.message, 'err'); b.textContent = old; b.disabled = false; }
+      };
+      input.click();
+    });
     $$('[data-dell]', wrap).forEach(b => b.onclick = async () => {
-      if (!confirm('Delete this video?')) return;
-      try { await api('/api/staff/lessons/' + b.dataset.dell, { method: 'DELETE' }); toast('Video deleted', 'ok'); draw(); }
+      if (!confirm('Delete this lesson, its video and its assets?')) return;
+      try { await api('/api/staff/lessons/' + b.dataset.dell, { method: 'DELETE' }); toast('Lesson deleted', 'ok'); draw(); }
       catch (e) { toast(e.message, 'err'); }
     });
+    $$('[data-views]', wrap).forEach(b => b.onclick = () => showViews(rows.find(l => String(l.id) === b.dataset.views)));
+    $$('[data-assets]', wrap).forEach(b => b.onclick = () => showAssets(rows.find(l => String(l.id) === b.dataset.assets)));
     $('#lAdd', wrap).onclick = async () => {
       const btn = $('#lAdd', wrap); btn.disabled = true;
       try {
@@ -2349,11 +2621,113 @@ async function lessonsModal(course) {
           course_id: c.id, title: $('#lT', wrap).value.trim(), video_url: $('#lU', wrap).value.trim(),
           duration: $('#lD', wrap).value.trim(), sort: Number($('#lS', wrap).value) || 0,
           description: $('#lX', wrap).value.trim() } });
-        toast('Video added', 'ok'); draw();
+        toast('Lesson created — upload its video next', 'ok'); draw();
       } catch (e) { toast(e.message, 'err'); btn.disabled = false; }
     };
   };
+
+  const showViews = async lesson => {
+    wrap.innerHTML = '<div class="empty">Loading viewers…</div>';
+    try {
+      const d = await api('/api/staff/lessons/' + lesson.id + '/views');
+      const rows = d.rows || [];
+      wrap.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn sm" id="lsBack">← Lessons</button>
+        <span class="pill">${rows.length} view${rows.length === 1 ? '' : 's'}</span></div>
+        <p class="mono" style="color:var(--muted);margin-bottom:12px">Every playback session is logged with the account, IP and user agent.</p>
+        <div class="list">${rows.length ? rows.map(v => `<div class="item" style="grid-template-columns:auto minmax(0,1fr) auto">
+          <div class="ava-fallback">${esc((v.username || '?')[0].toUpperCase())}</div>
+          <div><b>${esc(v.username)} <span class="mono" style="color:var(--muted);font-weight:400">${esc(v.discord_id)}</span></b>
+            <span class="sub">IP ${esc(v.ip || '—')} · ${Math.floor((v.seconds || 0) / 60)}m ${(v.seconds || 0) % 60}s watched · ${esc((v.created_at || '').slice(0, 16))}</span>
+            <span class="sub" style="opacity:.65">${esc((v.user_agent || '').slice(0, 90))}</span></div>
+          <span class="pill ${v.seconds > 0 ? 'ok' : 'warn'}">${v.seconds > 0 ? 'watched' : 'opened'}</span>
+        </div>`).join('') : '<div class="empty">Nobody has opened this lesson yet.</div>'}</div>`;
+      $('#lsBack').onclick = draw;
+    } catch (e) { wrap.innerHTML = `<div class="empty"><b>Couldn't load viewers</b>${esc(e.message)}</div>`; }
+  };
+
+  const showAssets = async lesson => {
+    wrap.innerHTML = '<div class="empty">Loading assets…</div>';
+    const paint = async () => {
+      const d = await api('/api/staff/lessons/' + lesson.id + '/assets');
+      const rows = d.rows || [];
+      wrap.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn sm" id="lsBack">← Lessons</button>
+        <span class="pill">${rows.length} asset${rows.length === 1 ? '' : 's'}</span></div>
+        <div class="list">${rows.length ? rows.map(a => `<div class="item">
+          <div class="ava-fallback">${ICON.book}</div>
+          <div><b>${esc(a.name)}</b><span class="sub">${fileSize(a.size)} · ${esc(a.mime || 'file')}</span></div>
+          <div class="acts"><a class="btn sm" href="/api/assets/${a.id}" target="_blank" rel="noopener">Download</a>
+            <button class="btn sm danger" data-dela="${a.id}">Delete</button></div>
+        </div>`).join('') : '<div class="empty">No attachments yet.</div>'}</div>
+        <div class="row" style="margin-top:16px;align-items:center">
+          <input type="file" id="aFile" style="height:auto;padding:10px 12px">
+          <button class="btn primary" id="aUp">Upload asset</button>
+        </div>`;
+      $('#lsBack').onclick = draw;
+      $$('[data-dela]').forEach(b => b.onclick = async () => {
+        if (!confirm('Delete this asset?')) return;
+        try { await api('/api/staff/assets/' + b.dataset.dela, { method: 'DELETE' }); toast('Asset deleted', 'ok'); paint(); }
+        catch (e) { toast(e.message, 'err'); }
+      });
+      $('#aUp').onclick = async () => {
+        const f = $('#aFile').files[0];
+        if (!f) return toast('Pick a file first', 'err');
+        const btn = $('#aUp'); btn.disabled = true;
+        try {
+          await uploadBinary('/api/staff/lessons/' + lesson.id + '/assets', f,
+            { 'Content-Type': f.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(f.name) },
+            p => { btn.textContent = Math.round(p * 100) + '%'; });
+          toast('Asset uploaded', 'ok'); paint();
+        } catch (e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = 'Upload asset'; }
+      };
+    };
+    try { await paint(); }
+    catch (e) { wrap.innerHTML = `<div class="empty"><b>Couldn't load assets</b>${esc(e.message)}</div>`; }
+  };
+
   draw();
+}
+
+/* Secure playback: ask the server for an IP-bound token, then mount the
+   player with a drifting watermark of the student's identity. */
+async function startSecureVideo(slug, lesson, box) {
+  box.innerHTML = '<div class="empty">Preparing secure stream…</div>';
+  let data;
+  try {
+    data = await api(`/api/courses/${encodeURIComponent(slug)}/lessons/${lesson.id}/token`, { method: 'POST' });
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><b>Couldn't start playback</b>${esc(e.message)}</div>`;
+    return;
+  }
+  const wm = data.watermark || {};
+  const stamp = new Date().toLocaleString();
+  box.innerHTML = `
+    <div class="secure-vid" data-sv="${lesson.id}">
+      <video src="${esc(data.stream)}" controls playsinline preload="metadata"
+        controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture
+        oncontextmenu="return false"></video>
+      <div class="vwm">
+        <span class="a">${esc(wm.brand || 'Verdant Customs')} · ${esc(wm.username || '')} · #${esc(wm.discord_id || '')} · ${esc(wm.ip || '')}</span>
+        <span class="b">${esc(stamp)} · personal copy · do not share</span>
+      </div>
+    </div>
+    <div class="vnote">${ICON.shield}<span>Licensed to <b>${esc(wm.username || '')}</b> · IP <b>${esc(wm.ip || '')}</b>. Playback is logged. This stream only works on the network it was issued to.</span></div>`;
+  const video = $('video', box);
+  let token = data.token;
+  let timer = null;
+  const beat = () => api(`/api/video/${lesson.id}/beat`, { method: 'POST', body: { token, seconds: Math.round(video.currentTime || 0) } }).catch(() => {});
+  video.addEventListener('play', () => { if (!timer) timer = setInterval(beat, 20000); });
+  video.addEventListener('pause', () => { clearInterval(timer); timer = null; beat(); });
+  video.addEventListener('ended', () => { clearInterval(timer); timer = null; beat(); });
+  video.addEventListener('error', async () => {
+    if (video.dataset.retried) return;
+    video.dataset.retried = '1';
+    try {
+      const fresh = await api(`/api/courses/${encodeURIComponent(slug)}/lessons/${lesson.id}/token`, { method: 'POST' });
+      token = fresh.token;
+      video.src = fresh.stream;
+      video.play().catch(() => {});
+    } catch (_) { /* leave the player's own error state */ }
+  });
 }
 
 /* Student: watch the lessons on a course they've unlocked. */
@@ -2365,12 +2739,19 @@ async function watchModal(slug, title) {
     const d = await api('/api/courses/' + encodeURIComponent(slug) + '/lessons');
     const rows = d.lessons || [];
     wrap.innerHTML = rows.length ? `<div style="display:grid;gap:22px">${rows.map(l => `
-      <div>
+      <div data-lesson="${l.id}">
         <b style="display:block;margin-bottom:6px">${esc(l.title)}${l.duration ? ` <span class="mono" style="color:var(--muted);font-weight:400">· ${esc(l.duration)}</span>` : ''}</b>
         ${l.description ? `<p style="color:var(--fg-2);margin:0 0 10px">${esc(l.description)}</p>` : ''}
-        ${videoPlayer(l.video_url) || '<div class="empty"><b>No video yet</b>This lesson is being uploaded.</div>'}
+        ${l.has_video
+          ? `<div data-secure-box="${l.id}"><button class="btn primary" data-play="${l.id}">${ICON.shield} Load secure video</button></div>`
+          : (videoPlayer(l.video_url) || '<div class="empty"><b>No video yet</b>This lesson is being uploaded.</div>')}
       </div>`).join('')}</div>`
       : `<div class="empty"><b>No lessons yet</b>Videos are being uploaded — check back shortly.</div>`;
+    $$('[data-play]', wrap).forEach(b => b.onclick = () => {
+      const lesson = rows.find(l => String(l.id) === b.dataset.play);
+      const box = $(`[data-secure-box="${b.dataset.play}"]`, wrap);
+      if (lesson && box) startSecureVideo(slug, lesson, box);
+    });
   } catch (e) {
     wrap.innerHTML = `<div class="empty"><b>Couldn't load lessons</b>${esc(e.message)}</div>`;
   }

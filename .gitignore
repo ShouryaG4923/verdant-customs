@@ -16,6 +16,9 @@ bot-data/
 uploads/*
 !uploads/.gitkeep
 
+# private course videos and assets (never served statically)
+private/
+
 # logs & os
 *.log
 npm-debug.log*

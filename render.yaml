@@ -30,6 +30,13 @@ services:
         value: "1455196560357982219"
       - key: DESIGNER_IDS
         value: "1566490123762143243"
+      # shared secret for the bot -> website bridge
+      - key: BOT_API_KEY
+        sync: false
+      - key: ORDER_QUEUE_LIMIT
+        value: "5"
+      - key: VIDEO_MAX_MB
+        value: "512"
       - key: SESSION_SECRET
         generateValue: true
       - key: DEV_LOGIN
