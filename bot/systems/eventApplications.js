@@ -248,7 +248,6 @@ async function startApplication(interaction) {
       }
 
       answers[item.key] = result.content;
-      if (item.key !== "confirm") await dm.send("Got it. Next question:");
     }
 
     const channel = await interaction.client.channels.fetch(REVIEW_CHANNEL_ID).catch(() => null);
@@ -267,8 +266,11 @@ async function startApplication(interaction) {
     await dm.send({ embeds: [submittedEmbed(answers)] });
   } catch (error) {
     logError("event/apply", error);
-    await dm
-      .send("Something went wrong while collecting your answers. Please try again later.")
+    await interaction
+      .editReply({
+        content:
+          "I couldn't continue the application. Make sure **Direct Messages** from server members are enabled, then click **Join the Event** again.",
+      })
       .catch(() => null);
   } finally {
     active.delete(interaction.user.id);
@@ -304,7 +306,7 @@ async function handleDecision(interaction) {
       : { name: field.name, value: field.value, inline: field.inline }
   );
 
-  const updated = EmbedBuilder.from(embed)
+  const updated = EmbedBuilder.from(embed.toJSON())
     .setColor(approved ? COLORS.brightGreen : 0xa01b2a)
     .setFields(fields);
 
