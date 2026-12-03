@@ -1,0 +1,242 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The 12 Days of Winter &mdash; banners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#020805;font-family:"Outfit",sans-serif;color:#f1f7f2;display:grid;gap:48px;padding:48px;justify-content:center}
+  body.export{display:block;padding:0;margin:0;background:#04120a;overflow:hidden}
+  body.export .label{display:none}
+  body.export .banner{display:none}
+  .banner{position:relative;width:1920px;height:1080px;overflow:hidden;background:#04120a;isolation:isolate}
+  .banner.square{width:1080px;height:1080px}
+  .scene{position:absolute;inset:0;z-index:-3;overflow:hidden;background:
+    radial-gradient(1100px 760px at 79% 38%,rgba(61,219,93,.2),transparent 62%),
+    radial-gradient(900px 600px at 88% 88%,rgba(29,163,68,.16),transparent 65%),
+    linear-gradient(180deg,#06180e 0%,#04120a 48%,#020805 100%)}
+  .aurora{position:absolute;left:38%;top:-18%;width:1200px;height:780px;background:conic-gradient(from 210deg at 50% 50%,transparent 0deg,rgba(126,242,155,.2) 60deg,rgba(61,219,93,.08) 120deg,transparent 180deg);filter:blur(70px);transform:rotate(-14deg);opacity:.9}
+  .stars{position:absolute;inset:0;opacity:.7;background-image:
+    radial-gradient(2px 2px at 12% 18%,#fff,transparent 60%),
+    radial-gradient(1.6px 1.6px at 24% 42%,#d9ffe3,transparent 60%),
+    radial-gradient(2px 2px at 41% 12%,#fff,transparent 60%),
+    radial-gradient(1.4px 1.4px at 56% 28%,#b9ffd0,transparent 60%),
+    radial-gradient(2px 2px at 68% 8%,#fff,transparent 60%),
+    radial-gradient(1.5px 1.5px at 82% 22%,#eaffef,transparent 60%),
+    radial-gradient(2px 2px at 91% 52%,#fff,transparent 60%),
+    radial-gradient(1.4px 1.4px at 73% 64%,#b9ffd0,transparent 60%),
+    radial-gradient(1.8px 1.8px at 48% 74%,#fff,transparent 60%),
+    radial-gradient(1.4px 1.4px at 18% 82%,#d9ffe3,transparent 60%)}
+  .snow{position:absolute;inset:0;background-image:
+    radial-gradient(5px 5px at 8% 24%,rgba(255,255,255,.5),transparent 70%),
+    radial-gradient(4px 4px at 16% 64%,rgba(255,255,255,.35),transparent 70%),
+    radial-gradient(6px 6px at 28% 36%,rgba(255,255,255,.28),transparent 70%),
+    radial-gradient(4px 4px at 36% 82%,rgba(255,255,255,.3),transparent 70%),
+    radial-gradient(5px 5px at 47% 18%,rgba(255,255,255,.32),transparent 70%),
+    radial-gradient(4px 4px at 58% 58%,rgba(255,255,255,.28),transparent 70%),
+    radial-gradient(6px 6px at 66% 30%,rgba(255,255,255,.3),transparent 70%),
+    radial-gradient(4px 4px at 74% 78%,rgba(255,255,255,.26),transparent 70%),
+    radial-gradient(5px 5px at 86% 14%,rgba(255,255,255,.3),transparent 70%),
+    radial-gradient(4px 4px at 94% 68%,rgba(255,255,255,.25),transparent 70%)}
+  .ground{position:absolute;left:-12%;right:-12%;bottom:-24%;height:52%;background:radial-gradient(ellipse at 50% 50%,rgba(214,255,225,.2),rgba(61,219,93,.06) 42%,transparent 72%);filter:blur(26px)}
+  .shade{position:absolute;inset:0;z-index:-2;background:
+    linear-gradient(90deg,rgba(2,10,6,.97) 0%,rgba(2,10,6,.9) 27%,rgba(2,10,6,.58) 52%,rgba(2,10,6,.1) 76%,rgba(2,10,6,.32) 100%),
+    linear-gradient(180deg,rgba(2,10,6,.6) 0%,transparent 22%,transparent 68%,rgba(2,10,6,.86) 100%)}
+  .grain{position:absolute;inset:0;z-index:-1;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .content{position:absolute;left:112px;top:96px;width:1080px;z-index:3}
+  .brand{display:flex;align-items:center;gap:18px;margin-bottom:78px}
+  .brand img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(61,219,93,.35))}
+  .brand .name{font-size:24px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+  .brand .sub{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#7ef29b;margin-top:4px}
+  .rule{width:92px;height:3px;background:linear-gradient(90deg,#7ef29b,rgba(126,242,155,0));margin-bottom:26px;border-radius:2px}
+  .kicker{font-size:21px;font-weight:500;letter-spacing:.36em;text-transform:uppercase;color:#a9e8ba;margin-bottom:20px}
+  h1{font-size:158px;line-height:.86;font-weight:700;letter-spacing:-.045em;text-transform:uppercase;
+    background:linear-gradient(180deg,#ffffff 12%,#d9ffe3 52%,#7ef29b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+  h1 .thin{display:block;font-size:74px;letter-spacing:.18em;font-weight:500;margin-bottom:18px;background:none;color:#c9f7d5;-webkit-text-fill-color:#c9f7d5}
+  .tagline{display:flex;align-items:center;gap:18px;margin-top:34px;font-size:27px;letter-spacing:.2em;text-transform:uppercase;color:#eaffef;font-weight:500}
+  .tagline i{width:7px;height:7px;border-radius:50%;background:#7ef29b;box-shadow:0 0 14px #7ef29b;display:inline-block}
+  .dates{display:inline-flex;align-items:center;gap:18px;margin-top:40px;padding:17px 30px;border:1px solid rgba(126,242,155,.45);border-radius:999px;background:rgba(4,18,10,.62);backdrop-filter:blur(8px);font-size:26px;letter-spacing:.12em;text-transform:uppercase}
+  .dates b{font-weight:600;color:#fff}
+  .dates span{color:#7ef29b;font-weight:600}
+  .cta{margin-top:18px;font-size:14px;letter-spacing:.28em;text-transform:uppercase;color:#a3bda9}
+  .bottom{position:absolute;left:112px;bottom:76px;display:flex;align-items:center;gap:26px;z-index:3}
+  .stat{display:flex;align-items:baseline;gap:12px;padding-right:26px;border-right:1px solid rgba(255,255,255,.14)}
+  .stat:last-child{border-right:0;padding-right:0}
+  .stat b{font-size:46px;font-weight:700;line-height:1;color:#fff}
+  .stat span{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#a3bda9}
+  .flake{position:absolute;color:rgba(255,255,255,.5);font-size:26px;font-weight:300;text-shadow:0 0 18px rgba(126,242,155,.45);z-index:2}
+  .f1{left:78px;top:50%;transform:translateY(-50%) rotate(12deg);font-size:34px}
+  .f2{right:72px;top:84px;font-size:30px;opacity:.7}
+  .f3{right:150px;bottom:180px;font-size:20px;opacity:.55}
+  .f4{left:58%;top:64px;font-size:18px;opacity:.45}
+
+  /* wreath */
+  .wreath{position:absolute;right:96px;top:50%;width:640px;height:640px;transform:translateY(-50%);border-radius:50%;
+    border:16px solid rgba(29,163,68,.55);box-shadow:0 0 90px rgba(61,219,93,.28),inset 0 0 90px rgba(61,219,93,.16);z-index:1}
+  .wreath::before{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid rgba(246,199,107,.35)}
+  .wreath::after{content:"";position:absolute;inset:-38px;border-radius:50%;background:radial-gradient(closest-side,rgba(61,219,93,.16),transparent 72%);filter:blur(16px);z-index:-1}
+  .orn{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#fff 0%,var(--c1) 18%,var(--c2) 62%,#04120a 100%);
+    box-shadow:0 0 22px var(--glow),inset -6px -8px 12px rgba(0,0,0,.45),inset 4px 5px 8px rgba(255,255,255,.28);
+    transform:rotate(var(--a)) translate(320px) rotate(calc(-1 * var(--a)))}
+  .orn::before{content:"";position:absolute;left:50%;top:-8px;width:14px;height:12px;margin-left:-7px;border-radius:3px;background:linear-gradient(180deg,#ffe9b0,#b98a2e);box-shadow:0 0 10px rgba(246,199,107,.5)}
+  .orn::after{content:"";position:absolute;left:50%;top:-15px;width:2px;height:9px;margin-left:-1px;background:rgba(246,199,107,.7)}
+
+  /* gifts */
+  .gift{position:absolute;bottom:58px;border-radius:10px;background:linear-gradient(160deg,#1a6b37,#0a2f18);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);z-index:1}
+  .gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:16%;transform:translateX(-50%);background:linear-gradient(180deg,#ffe9b0,#c99a3a)}
+  .gift::after{content:"";position:absolute;top:50%;left:0;right:0;height:16%;transform:translateY(-50%);background:linear-gradient(90deg,#ffe9b0,#c99a3a)}
+  .g1{right:430px;width:150px;height:120px}
+  .g2{right:310px;width:110px;height:92px;bottom:52px;opacity:.9}
+  .g3{right:555px;width:92px;height:78px;bottom:48px;opacity:.8}
+
+  /* tree */
+  .tree{position:absolute;right:118px;bottom:44px;width:620px;height:760px;z-index:1;filter:drop-shadow(0 28px 50px rgba(0,0,0,.5));display:none}
+  .tree .glow{position:absolute;left:50%;top:54%;width:560px;height:560px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(246,199,107,.22),transparent 70%);filter:blur(18px)}
+  .tree .layer{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#2aa653,#0a3d1e 78%);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:8px}
+  .tree .l1{width:420px;height:300px;bottom:300px}
+  .tree .l2{width:520px;height:330px;bottom:175px}
+  .tree .l3{width:620px;height:360px;bottom:40px}
+  .tree .trunk{position:absolute;left:50%;bottom:0;width:56px;height:96px;transform:translateX(-50%);border-radius:8px;background:linear-gradient(90deg,#5b3a1e,#2a1a0c)}
+  .tree .star{position:absolute;left:50%;top:96px;width:64px;height:64px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#fff6d6,#f6c76b);box-shadow:0 0 40px rgba(246,199,107,.75);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+  .tree .dot{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f6c76b 35%,#b4761f 100%);box-shadow:0 0 14px rgba(246,199,107,.8)}
+  .tree .d1{left:38%;top:36%}.tree .d2{left:58%;top:42%}.tree .d3{left:47%;top:55%}.tree .d4{left:32%;top:64%}.tree .d5{left:66%;top:68%}.tree .d6{left:50%;top:78%}
+  .tree .snowcap{position:absolute;left:50%;bottom:44px;width:620px;height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(235,255,240,.55),transparent 70%);filter:blur(4px)}
+
+  .xmas .kicker{color:#ffd89a}
+  .xmas .rule{background:linear-gradient(90deg,#ffd89a,rgba(255,216,154,0))}
+  .xmas h1{background:linear-gradient(180deg,#fffdf7 10%,#ffe9c4 48%,#f6c76b 100%);-webkit-background-clip:text;background-clip:text}
+  .xmas .brand .sub{color:#ffd89a}
+  .xmas .dates{border-color:rgba(255,216,154,.5)}
+  .xmas .dates span{color:#ffd89a}
+  .xmas .tagline i{background:#ffd89a;box-shadow:0 0 14px #ffd89a}
+  .xmas .tag{position:absolute;right:112px;top:96px;display:flex;align-items:center;gap:12px;padding:12px 20px;border:1px solid rgba(255,216,154,.5);border-radius:999px;background:rgba(40,10,10,.42);color:#ffe9c4;font-size:14px;letter-spacing:.28em;text-transform:uppercase;z-index:4}
+  .xmas .tag i{width:8px;height:8px;border-radius:50%;background:#e5484d;box-shadow:0 0 14px #e5484d}
+  .xmas .wreath{display:none}
+  .xmas .tree{display:block}
+  .xmas .g1,.xmas .g2,.xmas .g3{display:none}
+
+  /* square daily card */
+  .square .content{left:76px;top:70px;width:928px;text-align:center}
+  .square .brand{justify-content:center;margin-bottom:54px}
+  .square .brand img{width:58px;height:58px}
+  .square .rule{margin:0 auto 24px}
+  .square .kicker{font-size:18px;margin-bottom:14px}
+  .square .day{margin-top:40px;font-size:190px;line-height:.82;font-weight:700;letter-spacing:-.04em;background:linear-gradient(180deg,#fff 10%,#c9ffd7 55%,#7ef29b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 16px 34px rgba(0,0,0,.5))}
+  .square .day small{display:block;font-size:26px;letter-spacing:.42em;color:#a9e8ba;-webkit-text-fill-color:#a9e8ba;font-weight:500;margin-bottom:14px}
+  .square .hosted{margin-top:34px;font-size:18px;letter-spacing:.34em;text-transform:uppercase;color:#a3bda9}
+  .square .host{margin:14px auto 0;display:inline-flex;align-items:center;justify-content:center;min-width:520px;padding:18px 34px;border:1px solid rgba(126,242,155,.45);border-radius:16px;background:rgba(4,18,10,.7);font-size:34px;font-weight:600;color:#fff;letter-spacing:.02em}
+  .square .foot{position:absolute;left:0;right:0;bottom:64px;text-align:center;font-size:17px;letter-spacing:.24em;text-transform:uppercase;color:#a3bda9;z-index:3}
+  .square .foot b{color:#eaffef;font-weight:500}
+  .square .shade{background:
+    linear-gradient(180deg,rgba(2,10,6,.8) 0%,rgba(2,10,6,.52) 36%,rgba(2,10,6,.76) 70%,rgba(2,10,6,.95) 100%)}
+  .square .wreath{right:auto;left:50%;top:54%;width:780px;height:780px;transform:translate(-50%,-50%);opacity:.18;border-width:22px}
+  .square .wreath .orn{opacity:.8;transform:rotate(var(--a)) translate(390px) rotate(calc(-1 * var(--a)))}
+  .square .gift{display:none}
+  .label{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:#6d8776;text-transform:uppercase;margin-bottom:-30px}
+</style>
+</head>
+<body>
+  <div class="label">01 &mdash; Main banner / winter-neutral / 1920&times;1080</div>
+  <div class="banner" id="banner-neutral" tabindex="0" role="img" aria-label="The 12 Days of Winter main banner">
+    <div class="scene"><div class="aurora"></div><div class="stars"></div><div class="snow"></div><div class="ground"></div></div>
+    <div class="shade"></div><div class="grain"></div>
+    <div class="wreath">
+      <span class="orn" style="--a:0deg;--c1:#7ef29b;--c2:#1da344;--glow:rgba(126,242,155,.55)"></span>
+      <span class="orn" style="--a:30deg;--c1:#ffe9b0;--c2:#c99a3a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:60deg;--c1:#b9ffd0;--c2:#22b84c;--glow:rgba(126,242,155,.5)"></span>
+      <span class="orn" style="--a:90deg;--c1:#fff;--c2:#9fe8b5;--glow:rgba(255,255,255,.45)"></span>
+      <span class="orn" style="--a:120deg;--c1:#f6c76b;--c2:#a86a1a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:150deg;--c1:#7ef29b;--c2:#1da344;--glow:rgba(126,242,155,.55)"></span>
+      <span class="orn" style="--a:180deg;--c1:#d9ffe3;--c2:#3ddb5d;--glow:rgba(126,242,155,.5)"></span>
+      <span class="orn" style="--a:210deg;--c1:#ffe9b0;--c2:#c99a3a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:240deg;--c1:#b9ffd0;--c2:#22b84c;--glow:rgba(126,242,155,.5)"></span>
+      <span class="orn" style="--a:270deg;--c1:#fff;--c2:#9fe8b5;--glow:rgba(255,255,255,.45)"></span>
+      <span class="orn" style="--a:300deg;--c1:#f6c76b;--c2:#a86a1a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:330deg;--c1:#7ef29b;--c2:#1da344;--glow:rgba(126,242,155,.55)"></span>
+    </div>
+    <div class="gift g1"></div><div class="gift g2"></div><div class="gift g3"></div>
+    <div class="flake f1">&#10022;</div><div class="flake f2">&#10052;</div><div class="flake f3">&#10022;</div><div class="flake f4">&#10052;</div>
+    <div class="content">
+      <div class="brand"><img src="assets/logo-square.png" alt=""><div><div class="name">Verdant Customs</div><div class="sub">Presents</div></div></div>
+      <div class="rule"></div>
+      <div class="kicker">A cross-server winter event</div>
+      <h1><span class="thin">The 12 Days</span>Of Winter</h1>
+      <div class="tagline"><i></i> 12 servers <i></i> 12 days <i></i> 12 giveaways</div>
+      <div class="dates"><b>14 &ndash; 25 December</b> <span>2026</span></div>
+      <div class="cta">Join the host server to enter</div>
+    </div>
+    <div class="bottom"><div class="stat"><b>12</b><span>Servers</span></div><div class="stat"><b>12</b><span>Days</span></div><div class="stat"><b>12</b><span>Giveaways</span></div></div>
+  </div>
+
+  <div class="label">02 &mdash; Main banner / Christmas variant / 1920&times;1080</div>
+  <div class="banner xmas" id="banner-christmas" tabindex="0" role="img" aria-label="The 12 Days of Winter Christmas banner">
+    <div class="scene"><div class="aurora"></div><div class="stars"></div><div class="snow"></div><div class="ground"></div></div>
+    <div class="shade"></div><div class="grain"></div>
+    <div class="tag"><i></i> Merry Christmas</div>
+    <div class="tree">
+      <div class="glow"></div>
+      <div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div>
+      <div class="trunk"></div><div class="star"></div>
+      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span><span class="dot d5"></span><span class="dot d6"></span>
+      <div class="snowcap"></div>
+    </div>
+    <div class="flake f1">&#10022;</div><div class="flake f2">&#10052;</div><div class="flake f3">&#10022;</div><div class="flake f4">&#10052;</div>
+    <div class="content">
+      <div class="brand"><img src="assets/logo-square.png" alt=""><div><div class="name">Verdant Customs</div><div class="sub">Presents</div></div></div>
+      <div class="rule"></div>
+      <div class="kicker">A cross-server Christmas event</div>
+      <h1><span class="thin">The 12 Days</span>Of Winter</h1>
+      <div class="tagline"><i></i> 12 servers <i></i> 12 days <i></i> 12 giveaways</div>
+      <div class="dates"><b>14 &ndash; 25 December</b> <span>2026</span></div>
+      <div class="cta">Join the host server to enter</div>
+    </div>
+    <div class="bottom"><div class="stat"><b>12</b><span>Servers</span></div><div class="stat"><b>12</b><span>Days</span></div><div class="stat"><b>12</b><span>Giveaways</span></div></div>
+  </div>
+
+  <div class="label">03 &mdash; Daily host card / square / 1080&times;1080</div>
+  <div class="banner square" id="banner-day" tabindex="0" role="img" aria-label="The 12 Days of Winter daily host card">
+    <div class="scene"><div class="aurora"></div><div class="stars"></div><div class="snow"></div><div class="ground"></div></div>
+    <div class="shade"></div><div class="grain"></div>
+    <div class="wreath">
+      <span class="orn" style="--a:0deg;--c1:#7ef29b;--c2:#1da344;--glow:rgba(126,242,155,.55)"></span>
+      <span class="orn" style="--a:30deg;--c1:#ffe9b0;--c2:#c99a3a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:60deg;--c1:#b9ffd0;--c2:#22b84c;--glow:rgba(126,242,155,.5)"></span>
+      <span class="orn" style="--a:90deg;--c1:#fff;--c2:#9fe8b5;--glow:rgba(255,255,255,.45)"></span>
+      <span class="orn" style="--a:120deg;--c1:#f6c76b;--c2:#a86a1a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:150deg;--c1:#7ef29b;--c2:#1da344;--glow:rgba(126,242,155,.55)"></span>
+      <span class="orn" style="--a:180deg;--c1:#d9ffe3;--c2:#3ddb5d;--glow:rgba(126,242,155,.5)"></span>
+      <span class="orn" style="--a:210deg;--c1:#ffe9b0;--c2:#c99a3a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:240deg;--c1:#b9ffd0;--c2:#22b84c;--glow:rgba(126,242,155,.5)"></span>
+      <span class="orn" style="--a:270deg;--c1:#fff;--c2:#9fe8b5;--glow:rgba(255,255,255,.45)"></span>
+      <span class="orn" style="--a:300deg;--c1:#f6c76b;--c2:#a86a1a;--glow:rgba(246,199,107,.5)"></span>
+      <span class="orn" style="--a:330deg;--c1:#7ef29b;--c2:#1da344;--glow:rgba(126,242,155,.55)"></span>
+    </div>
+    <div class="content">
+      <div class="brand"><img src="assets/logo-square.png" alt=""><div><div class="name">Verdant Customs</div><div class="sub">The 12 Days of Winter</div></div></div>
+      <div class="rule"></div>
+      <div class="kicker">A cross-server winter event</div>
+      <div class="day"><small>Day</small>01</div>
+      <div class="hosted">Hosted by</div>
+      <div class="host">SERVER NAME</div>
+    </div>
+    <div class="foot"><b>14 &ndash; 25 December 2026</b> &middot; 12 servers &middot; 12 giveaways</div>
+  </div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const pick = params.get('b');
+  if (pick) {
+    document.body.classList.add('export');
+    document.querySelectorAll('.banner').forEach(el => { el.style.display = 'none'; });
+    const target = document.getElementById('banner-' + pick);
+    if (target) target.style.display = 'block';
+  }
+  window.bannersReady = document.fonts.ready.then(() => new Promise(r => setTimeout(r, 300)));
+</script>
+</body>
+</html>
