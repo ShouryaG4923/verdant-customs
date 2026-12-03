@@ -13,6 +13,7 @@ const qc = require("../systems/qc");
 const suggestions = require("../systems/suggestions");
 const feedback = require("../systems/feedback");
 const showcase = require("../systems/showcase");
+const eventApplications = require("../systems/eventApplications");
 
 async function route(interaction, client) {
   if (interaction.isChatInputCommand()) {
@@ -35,6 +36,7 @@ async function route(interaction, client) {
     if (scope === "qc") return qc.handleButton(interaction);
     if (scope === "suggest") return suggestions.handleButton(interaction);
     if (scope === "showcase") return showcase.handleButton(interaction);
+    if (scope === "event") return eventApplications.handleButton(interaction);
     return undefined;
   }
 
