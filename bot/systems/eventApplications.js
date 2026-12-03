@@ -79,8 +79,7 @@ function introEmbed(user) {
     })
     .setTitle("🎄 The 12 Days of Winter — Server Application")
     .setDescription(
-      "**جنابو وزير بَجَمـِين (🎄Roblox Community Events)**\n" +
-        "Please fill this out so our team can get back to you.\n\n" +
+      "Please fill this out so our team can get back to you.\n\n" +
         "I'll ask **six quick questions** — answer each one in this DM.\n\n" +
         "**Requirements**\n" +
         "• A prize worth **at least 500 Robux**.\n" +
