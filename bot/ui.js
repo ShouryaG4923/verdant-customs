@@ -648,16 +648,29 @@ function giveawayPanel() {
 
 /* ------------------------------------------------------- discount spin panel */
 
-function discountSpinPanel(slotsLeft, totalSlots = 5) {
+function discountSpinPanel() {
   const container = new ContainerBuilder().setAccentColor(COLORS.deepGreen);
   const divider = () => new SeparatorBuilder().setSpacing(2).setDivider(true);
+
+  const e = {
+    tree: "<:xmas_tree:1577577994052968560>",
+    gift: "<:xmas_gift:1577577812989050900>",
+    giftBullet: "<:xmas_gift_bullet:1577935375911882893>",
+    starBullet: "<:xmas_star_bullet:1577935447307591803>",
+    snowflake: "<:xmas_snowflake:1577577962755072102>",
+    snowflakeBullet: "<:xmas_snowflake_bullet:1577935438331510934>",
+    sparkle: "<:xmas_sparkle:1577577976474763264>",
+    member: "<:member:1577592952883253270>",
+    calendar: "<:xmas_calendar:1577577775144116224>",
+    wreath: "<:xmas_wreath:1577577998117507082>",
+  };
 
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       [
-        "# 🎡 Discount Spin",
-        "✨ **Spin the wheel for your order discount.**",
-        "-# 🌿 Verdant Customs",
+        `# ${e.tree} Discount Spin`,
+        `${e.sparkle} **Spin the wheel for your order discount.**`,
+        `-# ${e.wreath} Verdant Customs`,
       ].join("\n")
     )
   );
@@ -665,12 +678,12 @@ function discountSpinPanel(slotsLeft, totalSlots = 5) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       [
-        "### 🎁 Prize pool",
-        "• **5% off** · common",
-        "• **10% off** · rare",
-        "• **50% off** · legendary",
+        `### ${e.gift} Prize pool`,
+        `${e.starBullet} **5% off** · common`,
+        `${e.starBullet} **10% off** · rare`,
+        `${e.starBullet} **50% off** · legendary`,
         "",
-        "Every order also gets a **Christmas-themed freebie** picked by your designer.",
+        `${e.giftBullet} Every order also gets a **Christmas-themed freebie** picked by your designer.`,
       ].join("\n")
     )
   );
@@ -678,10 +691,10 @@ function discountSpinPanel(slotsLeft, totalSlots = 5) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       [
-        "### 📋 How it works",
-        "**01** Place an order and wait for it to be opened.",
-        "**02** Tap **Spin the Wheel** — one spin per order.",
-        "**03** Your discount is applied to the order total.",
+        `### ${e.calendar} How it works`,
+        "**01** Make sure you have the **Community Member** role.",
+        "**02** Tap **Spin the Wheel** — one try per member.",
+        "**03** Your discount is applied to your next order.",
       ].join("\n")
     )
   );
@@ -689,16 +702,23 @@ function discountSpinPanel(slotsLeft, totalSlots = 5) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       [
-        "### 🎟️ Spins left",
-        `**${Math.max(0, slotsLeft)} of ${totalSlots}** remaining for the first ${totalSlots} orders.`,
-        "-# Only real orders can spin · No fake entries",
+        `### ${e.member} Eligibility`,
+        `${e.snowflakeBullet} Community members only`,
+        `${e.snowflakeBullet} One spin per member`,
+        `${e.snowflakeBullet} Staff post this panel with \`/spin panel\``,
+        "",
+        `-# ${e.snowflake} Good luck · Verdant Customs`,
       ].join("\n")
     )
   );
   container.addActionRowComponents(
     row(
-      button("spin:start", "Spin the Wheel", ButtonStyle.Success, { emoji: "🎡" }),
-      button("spin:status", "My Spin", ButtonStyle.Secondary, { emoji: "🎟️" })
+      button("spin:start", "Spin the Wheel", ButtonStyle.Success, {
+        emoji: e.tree,
+      }),
+      button("spin:status", "My Spin", ButtonStyle.Secondary, {
+        emoji: e.gift,
+      })
     )
   );
 

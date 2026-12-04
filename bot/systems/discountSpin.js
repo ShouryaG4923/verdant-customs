@@ -1,16 +1,13 @@
 "use strict";
 
 /*
- * Discount spin for orders.
+ * Community discount spin.
  *
- * Only the first N orders (default 5) can spin. Each order gets exactly one
- * spin. Odds follow the Christmas announcement:
- *   5%  → 90%
- *   10% → 9%
- *   50% → 0.0001%
- * The remaining 0.9999% is "no discount" so the odds stay honest.
- *
- * Every order also receives a Christmas-themed freebie.
+ * - Staff post the panel with /spin panel.
+ * - Only members with the Community Member role can spin.
+ * - One try per member, enforced by a unique index in the database.
+ * - Odds: 5% → 90%, 10% → 9%, 50% → 0.0001%, no discount → 0.9999%.
+ * - Every order still gets a Christmas-themed freebie.
  */
 
 const { MessageFlags } = require("discord.js");
@@ -24,8 +21,26 @@ const {
   respondError,
   respondSuccess,
 } = require("../ui");
-const { isStaff, requireStaff } = require("../permissions");
+const { hasRole, requireStaff } = require("../permissions");
+const { resolveRole, FALLBACK } = require("./joinroles");
 const { logError } = require("../logging");
+
+const E = Object.freeze({
+  tree: "<:xmas_tree:1577577994052968560>",
+  gift: "<:xmas_gift:1577577812989050900>",
+  giftBullet: "<:xmas_gift_bullet:1577935375911882893>",
+  star: "<:xmas_star:1577577981251944508>",
+  starBullet: "<:xmas_star_bullet:1577935447307591803>",
+  candy: "<:xmas_candy:1577577784040103936>",
+  ornament: "<:xmas_ornament:1577577915749638204>",
+  snowflake: "<:xmas_snowflake:1577577962755072102>",
+  snowflakeBullet: "<:xmas_snowflake_bullet:1577935438331510934>",
+  bell: "<:xmas_bell:1577577760581353515>",
+  sparkle: "<:xmas_sparkle:1577577976474763264>",
+  member: "<:member:1577592952883253270>",
+  calendar: "<:xmas_calendar:1577577775144116224>",
+  wreath: "<:xmas_wreath:1577577998117507082>",
+});
 
 const OUTCOMES = Object.freeze([
   { discount: 5, weight: 90 },
@@ -33,11 +48,6 @@ const OUTCOMES = Object.freeze([
   { discount: 50, weight: 0.0001 },
   { discount: 0, weight: 0.9999 },
 ]);
-
-function slotLimit() {
-  const parsed = Number.parseInt(getSetting("discount_spin_slots", "5"), 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 5;
-}
 
 function freebieText() {
   return (
@@ -56,31 +66,43 @@ function rollDiscount() {
   return 5;
 }
 
-function slotsLeft(guildId) {
-  return Math.max(0, slotLimit() - db.discountSpins.count(guildId));
+function communityRole(guild) {
+  if (!guild) return null;
+  return resolveRole(guild, "community_role", FALLBACK.community);
 }
 
 function spinningEmbed(value) {
   return brandEmbed({
-    title: "🎡 Spinning the wheel…",
-    description: `The wheel is turning… **${value}%**\n\n-# Hold tight, Verdant Customs`,
+    title: `${E.tree} Spinning the wheel…`,
+    description: `${E.snowflake} The wheel is turning… **${value}%**\n\n-# ${E.sparkle} Hold tight, Verdant Customs`,
     color: COLORS.deepGreen,
     timestamp: false,
   });
 }
 
-function resultEmbed(userId, discount, order, left) {
+function resultEmbed(userId, discount) {
   const won = discount > 0;
   return brandEmbed({
-    title: won ? "🎡 Discount Unlocked!" : "🎡 No Discount This Time",
+    title: won ? `${E.tree} Discount Unlocked!` : `${E.tree} No Discount This Time`,
     description: won
-      ? `<@${userId}> spun **${discount}% off** order **${order.ref}**!`
-      : `<@${userId}>, the wheel landed on no discount this time — but your Christmas freebie still applies.`,
+      ? `<@${userId}> spun **${discount}% off**! ${E.sparkle}`
+      : `<@${userId}>, the wheel landed on no discount this time — but your Christmas freebie still applies. ${E.snowflake}`,
     fields: [
-      { name: "Discount", value: won ? `**${discount}% off**` : "No discount", inline: true },
-      { name: "Order", value: `**${order.ref}**`, inline: true },
-      { name: "Spins left", value: String(left), inline: true },
-      { name: "Christmas freebie", value: freebieText(), inline: false },
+      {
+        name: `${E.ornament} Discount`,
+        value: won ? `**${discount}% off**` : "No discount",
+        inline: true,
+      },
+      {
+        name: `${E.member} Your try`,
+        value: "Used",
+        inline: true,
+      },
+      {
+        name: `${E.gift} Christmas freebie`,
+        value: freebieText(),
+        inline: false,
+      },
     ],
     color: won ? COLORS.brightGreen : COLORS.deepGreen,
   });
@@ -94,7 +116,7 @@ async function postPanel(interaction) {
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   try {
-    await interaction.channel.send(discountSpinPanel(slotsLeft(interaction.guildId), slotLimit()));
+    await interaction.channel.send(discountSpinPanel());
   } catch (error) {
     logError("discount-spin/panel", error);
     return respondError(interaction, "The panel could not be posted. Check my channel permissions.");
@@ -107,26 +129,25 @@ async function handleSpin(interaction) {
     return respondError(interaction, "The discount spin can only be used inside the server.");
   }
 
-  const order = db.orders.latestFor(interaction.guildId, interaction.user.id);
-  if (!order) {
+  const role = communityRole(interaction.guild);
+  if (!role) {
     return respondError(
       interaction,
-      "You need an order before you can spin. Open an order first, then come back."
+      "The Community Member role could not be found. Ask an administrator to set it up."
+    );
+  }
+  if (!hasRole(interaction.member, role.id)) {
+    return respondError(
+      interaction,
+      `Only <@&${role.id}> members can spin the wheel.`
     );
   }
 
-  const already = db.discountSpins.forOrder(order.id);
+  const already = db.discountSpins.forUser(interaction.guildId, interaction.user.id);
   if (already) {
     return respondError(
       interaction,
-      `Order **${order.ref}** already used its spin and won **${already.discount}% off**. One spin per order.`
-    );
-  }
-
-  if (db.discountSpins.count(interaction.guildId) >= slotLimit()) {
-    return respondError(
-      interaction,
-      `All **${slotLimit()}** discount spins have been claimed. The Christmas freebie still applies to every order.`
+      `You already used your one spin and won **${already.discount}% off**. One try per member.`
     );
   }
 
@@ -144,19 +165,24 @@ async function handleSpin(interaction) {
       spin = db.discountSpins.create({
         guildId: interaction.guildId,
         userId: interaction.user.id,
-        orderId: order.id,
         discount,
       });
     } catch (error) {
       logError("discount-spin/save", error);
+      const existing = db.discountSpins.forUser(interaction.guildId, interaction.user.id);
+      if (existing) {
+        return respondError(
+          interaction,
+          `You already used your one spin and won **${existing.discount}% off**. One try per member.`
+        );
+      }
       return respondError(
         interaction,
         "The spin could not be saved. Please try again in a moment."
       );
     }
 
-    const left = slotsLeft(interaction.guildId);
-    await interaction.editReply({ embeds: [resultEmbed(interaction.user.id, spin.discount, order, left)] });
+    await interaction.editReply({ embeds: [resultEmbed(interaction.user.id, spin.discount)] });
   } catch (error) {
     logError("discount-spin/run", error);
     await respondError(interaction, "Something went wrong while spinning. Please try again.").catch(() => null);
@@ -173,22 +199,25 @@ async function showMySpin(interaction) {
     return respond(
       interaction,
       brandEmbed({
-        title: "🎟️ No Spin Yet",
-        description: "You have not spun the wheel yet. Place an order, then tap **Spin the Wheel**.",
+        title: `${E.star} No Spin Yet`,
+        description: `${E.snowflake} You have not spun the wheel yet. Tap **Spin the Wheel** to use your one try.`,
         color: COLORS.deepGreen,
       })
     );
   }
 
-  const order = db.orders.byId(spin.order_id);
   return respond(
     interaction,
     brandEmbed({
-      title: "🎟️ Your Spin",
-      description: `Order **${order ? order.ref : spin.order_id}** won **${spin.discount}% off**.`,
+      title: `${E.star} Your Spin`,
+      description: `You won **${spin.discount}% off**.`,
       fields: [
-        { name: "Discount", value: spin.discount > 0 ? `**${spin.discount}% off**` : "No discount", inline: true },
-        { name: "Christmas freebie", value: freebieText(), inline: false },
+        {
+          name: `${E.ornament} Discount`,
+          value: spin.discount > 0 ? `**${spin.discount}% off**` : "No discount",
+          inline: true,
+        },
+        { name: `${E.gift} Christmas freebie`, value: freebieText(), inline: false },
       ],
       color: COLORS.brightGreen,
     })
@@ -201,15 +230,13 @@ async function handleStatus(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   const used = db.discountSpins.count(interaction.guildId);
-  const limit = slotLimit();
   const recent = db.discountSpins.recent(interaction.guildId, 10);
 
   const lines = recent.length
     ? recent
         .map(spin => {
-          const order = db.orders.byId(spin.order_id);
           const label = spin.discount > 0 ? `**${spin.discount}%**` : "no discount";
-          return `• <@${spin.user_id}> · ${order ? `**${order.ref}**` : `order #${spin.order_id}`} · ${label}`;
+          return `${E.giftBullet} <@${spin.user_id}> · ${label}`;
         })
         .join("\n")
     : "No spins yet.";
@@ -217,12 +244,12 @@ async function handleStatus(interaction) {
   return respond(
     interaction,
     brandEmbed({
-      title: "🎡 Discount Spin Status",
-      description: `**${used} of ${limit}** spins used this event.`,
+      title: `${E.tree} Discount Spin Status`,
+      description: `**${used}** community spin${used === 1 ? "" : "s"} claimed.`,
       fields: [
-        { name: "Spins left", value: String(Math.max(0, limit - used)), inline: true },
-        { name: "Christmas freebie", value: freebieText(), inline: false },
-        { name: "Recent spins", value: lines, inline: false },
+        { name: `${E.member} One try per member`, value: "Enforced automatically", inline: true },
+        { name: `${E.gift} Christmas freebie`, value: freebieText(), inline: false },
+        { name: `${E.snowflake} Recent spins`, value: lines, inline: false },
       ],
       color: COLORS.deepGreen,
     })
@@ -241,5 +268,4 @@ module.exports = {
   handleButton,
   handleStatus,
   rollDiscount,
-  slotsLeft,
 };

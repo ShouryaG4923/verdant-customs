@@ -5,17 +5,17 @@ const discountSpin = require("../systems/discountSpin");
 
 const data = new SlashCommandBuilder()
   .setName("spin")
-  .setDescription("Discount spin for orders.")
+  .setDescription("Community discount spin (staff only).")
   .setContexts(InteractionContextType.Guild)
   .addSubcommand(sub =>
     sub
       .setName("panel")
-      .setDescription("Post the discount spin panel in this channel.")
+      .setDescription("Post the community discount spin panel in this channel.")
   )
   .addSubcommand(sub =>
     sub
       .setName("status")
-      .setDescription("View discount spin usage for this server.")
+      .setDescription("View community spin usage for this server.")
   );
 
 async function execute(interaction) {
