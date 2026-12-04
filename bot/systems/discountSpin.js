@@ -100,7 +100,7 @@ function resultEmbed(userId, discount) {
       },
       {
         name: `${E.gift} Christmas freebie`,
-        value: freebieText(),
+        value: `${freebieText()}\nGiven at the end of your order.`,
         inline: false,
       },
     ],
@@ -217,7 +217,11 @@ async function showMySpin(interaction) {
           value: spin.discount > 0 ? `**${spin.discount}% off**` : "No discount",
           inline: true,
         },
-        { name: `${E.gift} Christmas freebie`, value: freebieText(), inline: false },
+        {
+          name: `${E.gift} Christmas freebie`,
+          value: `${freebieText()}\nGiven at the end of your order.`,
+          inline: false,
+        },
       ],
       color: COLORS.brightGreen,
     })
@@ -248,7 +252,11 @@ async function handleStatus(interaction) {
       description: `**${used}** community spin${used === 1 ? "" : "s"} claimed.`,
       fields: [
         { name: `${E.member} One try per member`, value: "Enforced automatically", inline: true },
-        { name: `${E.gift} Christmas freebie`, value: freebieText(), inline: false },
+        {
+          name: `${E.gift} Christmas freebie`,
+          value: `${freebieText()}\nGiven at the end of the order.`,
+          inline: false,
+        },
         { name: `${E.snowflake} Recent spins`, value: lines, inline: false },
       ],
       color: COLORS.deepGreen,

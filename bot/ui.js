@@ -683,7 +683,7 @@ function discountSpinPanel() {
         `${e.starBullet} **10% off** · rare`,
         `${e.starBullet} **50% off** · legendary`,
         "",
-        `${e.giftBullet} Every order also gets a **Christmas-themed freebie** picked by your designer.`,
+        `${e.giftBullet} Every order also gets a **Christmas-themed freebie** at the end of the order, picked by your designer.`,
       ].join("\n")
     )
   );
@@ -694,7 +694,8 @@ function discountSpinPanel() {
         `### ${e.calendar} How it works`,
         "**01** Make sure you have the **Community Member** role.",
         "**02** Tap **Spin the Wheel** — one try per member.",
-        "**03** Your discount is applied to your next order.",
+        "**03** Your discount is applied to your **current order**.",
+        "**04** You will also be given a **freebie at the end of the order**.",
       ].join("\n")
     )
   );
