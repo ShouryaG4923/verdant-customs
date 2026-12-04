@@ -9,7 +9,7 @@ const {
   SlashCommandBuilder,
 } = require("discord.js");
 const { newsletterContent } = require("../newsletter");
-const { getSetting } = require("./config");
+const { getSetting } = require("../config");
 const { isExecutive } = require("../permissions");
 const { brandEmbed, COLORS, respondError, respondSuccess } = require("../ui");
 const { logError } = require("../logging");
