@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up Verdant Customs databases and media
+After=verdant.service
+
+[Service]
+Type=oneshot
+Environment=DATA_DIR=/var/lib/verdant
+Environment=BACKUP_ROOT=/var/backups/verdant
+Environment=KEEP_DAYS=7
+ExecStart=/usr/bin/bash /opt/verdant/deploy/oracle/backup.sh
+Nice=10
+IOSchedulingClass=idle

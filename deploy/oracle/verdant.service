@@ -1,0 +1,30 @@
+[Unit]
+Description=Verdant Customs (website + Discord bot)
+Documentation=https://github.com/ShouryaG4923/verdant-customs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=verdant
+Group=verdant
+WorkingDirectory=/opt/verdant
+Environment=NODE_ENV=production
+Environment=DATA_DIR=/var/lib/verdant
+Environment=PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+KillSignal=SIGTERM
+
+# Hardening: the app only needs to write its data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/verdant
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
