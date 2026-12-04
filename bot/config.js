@@ -33,6 +33,8 @@ const CHANNEL_SETTINGS = Object.freeze({
   "showcase-review": { key: "showcase_review_channel", label: "Showcase review" },
   "showcase-public": { key: "showcase_public_channel", label: "Public showcase" },
   "free-release": { key: "free_release_channel", label: "Free release" },
+  hr: { key: "hr_channel", label: "HR team" },
+  newsletter: { key: "newsletter_channel", label: "Newsletter / announcements" },
 });
 
 const CATEGORY_SETTINGS = Object.freeze({
