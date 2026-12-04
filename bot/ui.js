@@ -5,8 +5,11 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  ContainerBuilder,
+  SeparatorBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
+  TextDisplayBuilder,
   MessageFlags,
 } = require("discord.js");
 
@@ -422,8 +425,20 @@ function packagesEmbed(list) {
 
 /* --------------------------------------------------------------- giveaways */
 
+function giveawayRequirementLines(giveaway) {
+  const lines = [];
+  if (giveaway.require_verified) lines.push("Be a verified member");
+  if (Number(giveaway.require_messages) > 0) {
+    lines.push(`Have at least **${Number(giveaway.require_messages)}** messages in general chat`);
+  }
+  if (giveaway.require_roblox_group) lines.push("Be in the Verdant Customs Roblox group");
+  if (giveaway.required_role) lines.push(`Have the <@&${giveaway.required_role}> role`);
+  return lines;
+}
+
 function giveawayEmbed(giveaway, entryCount) {
   const active = giveaway.status === "active";
+  const awaiting = giveaway.status === "awaiting";
   let winners = [];
   try {
     winners = giveaway.winners ? JSON.parse(giveaway.winners) : [];
@@ -431,16 +446,27 @@ function giveawayEmbed(giveaway, entryCount) {
     winners = [];
   }
 
+  const requirements = giveawayRequirementLines(giveaway);
   const fields = [
-    { name: "Giveaway ID", value: String(giveaway.id), inline: true },
     { name: "Winners", value: String(giveaway.winners_count), inline: true },
     { name: "Entries", value: String(entryCount), inline: true },
     {
-      name: "Requirement",
-      value: giveaway.required_role ? `<@&${giveaway.required_role}>` : "Everyone can enter",
+      name: "Winner selection",
+      value:
+        giveaway.winner_mode === "manual"
+          ? "Chosen by the host from real entries"
+          : "Random draw from real entries",
       inline: true,
     },
   ];
+  if (giveaway.robux_amount) {
+    fields.push({ name: "Robux value", value: String(giveaway.robux_amount), inline: true });
+  }
+  fields.push({
+    name: "Requirements",
+    value: requirements.length ? requirements.map(line => `• ${line}`).join("\n") : "Everyone can enter",
+    inline: false,
+  });
   if (winners.length) {
     fields.push({
       name: "Winner(s)",
@@ -449,30 +475,174 @@ function giveawayEmbed(giveaway, entryCount) {
     });
   }
 
-  return {
-    embeds: [
-      brandEmbed({
-        title: `Giveaway · ${giveaway.prize}`,
-        description: [
-          `**${giveaway.prize}**`,
+  const description = active
+    ? [
+        `Ends <t:${Math.floor(giveaway.ends_at / 1000)}:R> · <t:${Math.floor(giveaway.ends_at / 1000)}:f>`,
+        "",
+        `Hosted by <@${giveaway.host_id || "0"}>`,
+        "",
+        "Tap **Join Giveaway** for your chance to win.",
+      ].join("\n")
+    : awaiting
+      ? [
+          "Entries are closed. The host is choosing the winner(s) from the real entries.",
           "",
           `Hosted by <@${giveaway.host_id || "0"}>`,
-          active
-            ? `Ends <t:${Math.floor(giveaway.ends_at / 1000)}:R> · <t:${Math.floor(giveaway.ends_at / 1000)}:f>`
-            : "This giveaway has ended.",
-        ].join("\n"),
-        fields,
-        color: active ? COLORS.brightGreen : COLORS.deepGreen,
-      }),
-    ],
+        ].join("\n")
+      : ["This giveaway has ended.", "", `Hosted by <@${giveaway.host_id || "0"}>`].join("\n");
+
+  const embed = brandEmbed({
+    title: `Giveaway · ${giveaway.prize}`,
+    description,
+    image: giveaway.banner_url || giveawayBannerUrl(),
+    fields,
+    color: active ? COLORS.brightGreen : COLORS.deepGreen,
+  });
+  if (giveaway.footer) embed.setFooter({ text: String(giveaway.footer).slice(0, 2048) });
+
+  return {
+    embeds: [embed],
     components: [
       row(
-        button(`giveaway:enter:${giveaway.id}`, active ? "Enter Giveaway" : "Giveaway Ended", ButtonStyle.Success, {
+        button(`giveaway:enter:${giveaway.id}`, active ? "Join Giveaway" : "Giveaway Ended", ButtonStyle.Success, {
           disabled: !active,
-          emoji: "🎉",
+          emoji: "🎁",
+        }),
+        button(`giveaway:requirements:${giveaway.id}`, "Requirements", ButtonStyle.Secondary, {
+          emoji: "📋",
         })
       ),
     ],
+  };
+}
+
+function giveawayRequirementsEmbed(giveaway) {
+  const requirements = giveawayRequirementLines(giveaway);
+  const lines = requirements.length ? requirements.map(line => `• ${line}`) : ["• Everyone can enter"];
+  if (giveaway.winner_mode === "manual") {
+    lines.push("• The winner is chosen by the host from the people who actually entered");
+  } else {
+    lines.push("• The winner is drawn at random from the people who actually entered");
+  }
+  const fields = [];
+  if (giveaway.requirements) {
+    fields.push({ name: "Extra notes", value: String(giveaway.requirements).slice(0, 1024), inline: false });
+  }
+  return brandEmbed({
+    title: `Requirements · ${giveaway.prize}`,
+    description: lines.join("\n"),
+    fields,
+    color: COLORS.deepGreen,
+  });
+}
+
+/* -------------------------------------------------------------- giveaways */
+
+/*
+ * Server emoji IDs are stable for this guild. If an emoji is ever re-uploaded,
+ * the fallback character keeps the panel readable instead of showing a broken
+ * <:name:0> tag.
+ */
+const GIVEAWAY_EMOJI = Object.freeze({
+  snowflake: ["xmas_snowflake", "❄️", "1577577962755072102"],
+  tree: ["xmas_tree", "🎄", "1577577994052968560"],
+  star: ["xmas_star", "⭐", "1577577981251944508"],
+  bells: ["xmas_bells", "🔔", "1577935324800229376"],
+  gift: ["xmas_gift", "🎁", "1577577812989050900"],
+  giftBullet: ["xmas_gift_bullet", "🎁", "1577935375911882893"],
+  starBullet: ["xmas_star_bullet", "⭐", "1577935447307591803"],
+  calendarBullet: ["xmas_calendar_bullet", "📅", "1577935339581079604"],
+  snowflakeBullet: ["xmas_snowflake_bullet", "❄️", "1577935438331510934"],
+  ornamentBullet: ["xmas_ornament_bullet", "🔮", "1577935404542337074"],
+  candyCaneBullet: ["xmas_candy_cane_bullet", "🍬", "1577935352818045048"],
+  holly: ["xmas_holly", "🌿", "1577577846078177321"],
+  santa: ["xmas_santa", "🎅", "1577577940462342174"],
+  snowman: ["xmas_snowman", "⛄", "1577577972104429718"],
+  snowglobe: ["xmas_snowglobe", "🔮", "1577577967129726977"],
+  party: ["xmas_party_hat", "🥳", "1577577926474338324"],
+  bauble: ["xmas_bauble", "🔴", "1577935315492929606"],
+  wreath: ["xmas_wreath", "🌿", "1577577998117507082"],
+  reindeer: ["xmas_reindeer", "🦌", "1577577936482078871"],
+  treeBullet: ["xmas_tree_bullet", "🎄", "1577935457436696618"],
+});
+
+function giveawayEmoji(key) {
+  const entry = GIVEAWAY_EMOJI[key];
+  if (!entry) return "";
+  const [name, fallback, id] = entry;
+  return id ? `<:${name}:${id}>` : fallback;
+}
+
+function giveawayStickerUrl(key) {
+  const entry = GIVEAWAY_EMOJI[key];
+  return entry && entry[2] ? `https://cdn.discordapp.com/emojis/${entry[2]}.png` : null;
+}
+
+function giveawayBannerUrl() {
+  const configured = (getSetting("giveaway_banner_url", "") || "").trim();
+  return isValidHttpUrl(configured) ? configured : "";
+}
+
+function giveawayPanel() {
+  const container = new ContainerBuilder().setAccentColor(COLORS.deepGreen);
+  const divider = () => new SeparatorBuilder().setSpacing(2).setDivider(true);
+
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "# 🎁 Giveaway Control Panel",
+        "✨ **Real giveaways for the community.**",
+        "-# 🌿 Verdant Customs",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "### 🎯 What you can set",
+        "• **Target channel** · any channel the bot can post in",
+        "• **Prize and Robux value** · what the winner gets",
+        "• **Duration and winners** · minutes, hours or days",
+        "• **Requirements** · verified, active in general, Roblox group",
+        "• **Banner and footer** · keep every post on-brand",
+        "• **Winner mode** · random draw or host pick from real entries",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "### 📋 How it works",
+        "**01** Choose the channel and fill in the prize details.",
+        "**02** The bot posts a branded giveaway with **Join Giveaway** and **Requirements** buttons.",
+        "**03** Entries are recorded. The winner is drawn at random — or picked by the host from the people who entered.",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "### ✅ Real entries only",
+        "Every entry is stored. Winners come from real entries — no fake entries and no hidden selection.",
+        "-# General giveaways · separate from The 12 Days of Winter",
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button("giveaway:panel:create", "Create Giveaway", ButtonStyle.Success, { emoji: "🎁" }),
+      button("giveaway:panel:active", "Active Giveaways", ButtonStyle.Secondary, { emoji: "📋" }),
+      button("giveaway:panel:help", "How It Works", ButtonStyle.Secondary, { emoji: "❓" })
+    )
+  );
+
+  return {
+    components: [container],
+    flags: MessageFlags.IsComponentsV2,
+    allowedMentions: { parse: [] },
   };
 }
 
@@ -706,6 +876,8 @@ module.exports = {
   paymentPanel,
   packagesEmbed,
   giveawayEmbed,
+  giveawayPanel,
+  giveawayRequirementsEmbed,
   portfolioEmbed,
   portfolioControls,
   qcReviewEmbed,

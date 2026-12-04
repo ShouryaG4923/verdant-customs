@@ -1,12 +1,33 @@
 "use strict";
 
-const { MessageFlags } = require("discord.js");
+const {
+  ActionRowBuilder,
+  ButtonStyle,
+  MessageFlags,
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder,
+} = require("discord.js");
 const db = require("../db");
-const { COLORS, brandEmbed, giveawayEmbed, formatDuration, parseDuration, respond, respondError, respondSuccess } = require("../ui");
-const { isStaff } = require("../permissions");
+const { getSetting } = require("../config");
+const {
+  COLORS,
+  brandEmbed,
+  button,
+  formatDuration,
+  giveawayEmbed,
+  giveawayRequirementsEmbed,
+  parseDuration,
+  respondError,
+  respondSuccess,
+  row,
+} = require("../ui");
+const { isExecutive, isStaff } = require("../permissions");
 const { generalLog, logError } = require("../logging");
+const activity = require("./activity");
+const roblox = require("../roblox");
 
 const MAX_TIMER_DELAY = 2_147_000_000;
+const PICK_PAGE_SIZE = 25;
 const timers = new Map();
 
 function parseWinners(giveaway) {
@@ -37,10 +58,14 @@ function clearTimer(id) {
   }
 }
 
+async function fetchChannel(client, channelId) {
+  return client.channels.fetch(channelId).catch(() => null);
+}
+
 async function refreshMessage(client, giveawayId) {
   const giveaway = db.giveaways.byId(giveawayId);
   if (!giveaway || !giveaway.message_id) return;
-  const channel = await client.channels.fetch(giveaway.channel_id).catch(() => null);
+  const channel = await fetchChannel(client, giveaway.channel_id);
   if (!channel || !channel.isTextBased()) return;
   const message = await channel.messages.fetch(giveaway.message_id).catch(() => null);
   if (!message) return;
@@ -49,8 +74,14 @@ async function refreshMessage(client, giveawayId) {
     .catch(error => logError("giveaways/refresh-message", error));
 }
 
-async function announceWinners(client, giveaway, winners, { reroll = false } = {}) {
-  const channel = await client.channels.fetch(giveaway.channel_id).catch(() => null);
+function winnerText(giveaway, winners) {
+  return winners.length
+    ? `Congratulations ${winners.map(id => `<@${id}>`).join(", ")}! You won **${giveaway.prize}**.`
+    : `No one entered **${giveaway.prize}**, so there is no winner this time.`;
+}
+
+async function announceWinners(client, giveaway, winners, { reroll = false, manual = false } = {}) {
+  const channel = await fetchChannel(client, giveaway.channel_id);
   if (!channel || !channel.isTextBased()) {
     logError(
       "giveaways/announce",
@@ -59,23 +90,25 @@ async function announceWinners(client, giveaway, winners, { reroll = false } = {
     return;
   }
 
-  const winnerText = winners.length
-    ? `🎉 Congratulations ${winners.map(id => `<@${id}>`).join(", ")}! You won **${giveaway.prize}**.`
-    : `No one entered **${giveaway.prize}**, so there is no winner this time.`;
+  const text = winnerText(giveaway, winners);
+  const fields = [
+    { name: "Hosted by", value: `<@${giveaway.host_id || "0"}>`, inline: true },
+    { name: "Entries", value: String(db.giveaways.entryCount(giveaway.id)), inline: true },
+  ];
+  if (giveaway.robux_amount) {
+    fields.push({ name: "Robux value", value: String(giveaway.robux_amount), inline: true });
+  }
+  if (manual) {
+    fields.push({ name: "Winner selection", value: "Chosen by the host from real entries", inline: false });
+  }
 
   await channel
     .send({
-      content: winnerText,
       embeds: [
         brandEmbed({
-          title: reroll ? "Giveaway Rerolled" : "Giveaway Ended",
-          description: [
-            `**Prize:** ${giveaway.prize}`,
-            `**Hosted by:** <@${giveaway.host_id || "0"}>`,
-            `**Entries:** ${db.giveaways.entryCount(giveaway.id)}`,
-            "",
-            winnerText,
-          ].join("\n"),
+          title: reroll ? "Giveaway Rerolled" : manual ? "Winners Chosen" : "Giveaway Ended",
+          description: [`**Prize:** ${giveaway.prize}`, "", text].join("\n"),
+          fields,
           color: COLORS.brightGreen,
         }),
       ],
@@ -84,11 +117,109 @@ async function announceWinners(client, giveaway, winners, { reroll = false } = {
     .catch(error => logError("giveaways/announcement", error));
 }
 
+function manualPickPayload(giveaway, entries, page, guild) {
+  const pages = Math.max(1, Math.ceil(entries.length / PICK_PAGE_SIZE));
+  const safePage = Math.min(Math.max(0, Number(page) || 0), pages - 1);
+  const slice = entries.slice(safePage * PICK_PAGE_SIZE, safePage * PICK_PAGE_SIZE + PICK_PAGE_SIZE);
+
+  const options = slice.map(id => {
+    const member = guild?.members?.cache?.get(id);
+    const name = member?.user?.username || `User ${id}`;
+    return new StringSelectMenuOptionBuilder()
+      .setLabel(name.slice(0, 100))
+      .setDescription(`User ID ${id}`)
+      .setValue(id);
+  });
+
+  const select = new StringSelectMenuBuilder()
+    .setCustomId(`giveaway:pick:${giveaway.id}:${safePage}`)
+    .setPlaceholder("Choose winner(s) from the real entries")
+    .setMinValues(1)
+    .setMaxValues(Math.min(Math.max(1, giveaway.winners_count), options.length))
+    .addOptions(options);
+
+  const components = [new ActionRowBuilder().addComponents(select)];
+  if (pages > 1) {
+    components.push(
+      row(
+        button(`giveaway:pickpage:${giveaway.id}:${safePage - 1}`, "Previous", ButtonStyle.Secondary, {
+          disabled: safePage <= 0,
+          emoji: "◀️",
+        }),
+        button(`giveaway:pickpage:${giveaway.id}:${safePage + 1}`, "Next", ButtonStyle.Secondary, {
+          disabled: safePage >= pages - 1,
+          emoji: "▶️",
+        })
+      )
+    );
+  }
+  components.push(
+    row(
+      button(`giveaway:pickrandom:${giveaway.id}`, "Draw Randomly Instead", ButtonStyle.Secondary, {
+        emoji: "🎲",
+      })
+    )
+  );
+
+  return {
+    embeds: [
+      brandEmbed({
+        title: `Choose Winner(s) · ${giveaway.prize}`,
+        description: [
+          `Entries are closed with **${entries.length}** real entrant(s).`,
+          `Choose up to **${giveaway.winners_count}** winner(s) below.`,
+          "",
+          pages > 1 ? `Page **${safePage + 1} / ${pages}**` : "All entries are shown below.",
+        ].join("\n"),
+        color: COLORS.deepGreen,
+      }),
+    ],
+    components,
+  };
+}
+
+async function announceManualPick(client, giveaway) {
+  const channel = await fetchChannel(client, giveaway.channel_id);
+  if (!channel || !channel.isTextBased()) {
+    logError(
+      "giveaways/manual-channel",
+      new Error(`Giveaway #${giveaway.id} channel ${giveaway.channel_id} is unavailable.`)
+    );
+    return;
+  }
+
+  const entries = db.giveaways.entries(giveaway.id);
+  if (!entries.length) {
+    db.giveaways.finish(giveaway.id, []);
+    await refreshMessage(client, giveaway.id);
+    await announceWinners(client, db.giveaways.byId(giveaway.id), []);
+    return;
+  }
+
+  await channel
+    .send({
+      content: `<@${giveaway.host_id}> entries are closed — choose the winner(s) from the real entries below.`,
+      allowedMentions: { users: [giveaway.host_id], parse: [] },
+      ...manualPickPayload(giveaway, entries, 0, channel.guild),
+    })
+    .catch(error => logError("giveaways/manual-pick", error));
+}
+
 async function drawGiveaway(client, giveawayId) {
   const giveaway = db.giveaways.byId(giveawayId);
   if (!giveaway || giveaway.status !== "active") return null;
 
   const entries = db.giveaways.entries(giveaway.id);
+
+  if (giveaway.winner_mode === "manual") {
+    clearTimer(giveaway.id);
+    db.giveaways.setStatus(giveaway.id, "awaiting");
+    const updated = db.giveaways.byId(giveaway.id);
+    await refreshMessage(client, giveaway.id);
+    await announceManualPick(client, updated);
+    return [];
+  }
+
   const winners = pickWinners(entries, giveaway.winners_count);
   db.giveaways.finish(giveaway.id, winners);
   clearTimer(giveaway.id);
@@ -150,6 +281,145 @@ async function restore(client) {
   if (active.length) {
     console.log(`[giveaways] Restored ${active.length} active giveaway(s).`);
   }
+}
+
+async function validateRequirementConfig(interaction, draft) {
+  const guild = interaction.guild;
+
+  if (draft.requireVerified) {
+    const roleId = getSetting("verified_role", process.env.DISCORD_VERIFIED_ROLE_ID || "");
+    if (!roleId) {
+      await respondError(
+        interaction,
+        "The verified role is not configured. Set it with `/setup` or remove the verified requirement."
+      );
+      return false;
+    }
+    const role = guild.roles.cache.get(roleId) || (await guild.roles.fetch(roleId).catch(() => null));
+    if (!role) {
+      await respondError(
+        interaction,
+        "The configured verified role no longer exists. Fix the role setting or remove the requirement."
+      );
+      return false;
+    }
+  }
+
+  if (draft.requireMessages > 0) {
+    const channel = activity.resolveGeneralChannel(guild);
+    if (!channel) {
+      await respondError(
+        interaction,
+        "I cannot find a general chat channel, so the message requirement cannot be checked yet. Set the activity channel in the bot settings first."
+      );
+      return false;
+    }
+  }
+
+  if (draft.requireRobloxGroup && !roblox.dockConfigured()) {
+    await respondError(
+      interaction,
+      "Roblox group checks need `DOCK_API_KEY` and `DOCK_PID` in the bot environment. Add them first, or remove the Roblox requirement."
+    );
+    return false;
+  }
+
+  return true;
+}
+
+async function createFromBuilder(interaction, draft) {
+  const guild = interaction.guild;
+  const channel =
+    guild.channels.cache.get(draft.channelId) ||
+    (await guild.channels.fetch(draft.channelId).catch(() => null));
+  if (!channel || !channel.isTextBased() || channel.isVoiceBased()) {
+    await respondError(interaction, "That channel is no longer available. Start the builder again.");
+    return false;
+  }
+
+  const me = guild.members.me || (await guild.members.fetchMe().catch(() => null));
+  const permissions = me ? channel.permissionsFor(me) : null;
+  if (
+    !permissions?.has("ViewChannel") ||
+    !permissions?.has("SendMessages") ||
+    !permissions?.has("EmbedLinks")
+  ) {
+    await respondError(
+      interaction,
+      `I cannot post in <#${channel.id}>. Check my **View Channel**, **Send Messages** and **Embed Links** permissions.`
+    );
+    return false;
+  }
+
+  if (!(await validateRequirementConfig(interaction, draft))) return false;
+
+  let giveaway;
+  try {
+    giveaway = db.giveaways.create({
+      guildId: interaction.guildId,
+      channelId: channel.id,
+      prize: draft.prize,
+      winnersCount: draft.winners,
+      requiredRole: null,
+      hostId: interaction.user.id,
+      endsAt: Date.now() + draft.duration,
+      robuxAmount: draft.robux || null,
+      bannerUrl: draft.banner || null,
+      footer: draft.footer || null,
+      requirements: null,
+      winnerMode: draft.winnerMode,
+      requireVerified: draft.requireVerified,
+      requireMessages: draft.requireMessages,
+      requireRobloxGroup: draft.requireRobloxGroup,
+    });
+  } catch (error) {
+    logError("giveaways/builder-create", error);
+    await respondError(interaction, "The giveaway could not be saved. Please try again.");
+    return false;
+  }
+
+  let message;
+  try {
+    message = await channel.send(giveawayEmbed(giveaway, 0));
+  } catch (error) {
+    logError("giveaways/builder-post", error);
+    db.giveaways.remove(giveaway.id);
+    await respondError(interaction, "The giveaway message could not be posted. Check my channel permissions.");
+    return false;
+  }
+
+  db.giveaways.setMessage(giveaway.id, message.id);
+  scheduleGiveaway(interaction.client, db.giveaways.byId(giveaway.id));
+
+  await generalLog(
+    guild,
+    brandEmbed({
+      title: "Giveaway Created",
+      description: `**${giveaway.prize}** was posted in <#${channel.id}>.`,
+      fields: [
+        { name: "Host", value: `<@${interaction.user.id}>`, inline: true },
+        { name: "Winners", value: String(giveaway.winners_count), inline: true },
+        { name: "Ends", value: `<t:${Math.floor(giveaway.ends_at / 1000)}:f>`, inline: true },
+        {
+          name: "Winner mode",
+          value: giveaway.winner_mode === "manual" ? "Host picks from real entries" : "Random draw",
+          inline: true,
+        },
+        {
+          name: "Requirements",
+          value: giveawayRequirementsEmbed(giveaway).data.description || "Everyone can enter",
+          inline: false,
+        },
+      ],
+      color: COLORS.deepGreen,
+    })
+  ).catch(error => logError("giveaways/audit", error));
+
+  await respondSuccess(
+    interaction,
+    `Giveaway **#${giveaway.id}** posted in <#${channel.id}>.\n[Open the giveaway](${message.url})`
+  );
+  return true;
 }
 
 async function startFromCommand(interaction, { prize, duration, winners, requiredRole }) {
@@ -231,6 +501,12 @@ async function endFromCommand(interaction, id) {
   if (winners === null) {
     return respondError(interaction, "The giveaway could not be ended. It may have just finished.");
   }
+  if (giveaway.winner_mode === "manual") {
+    return respondSuccess(
+      interaction,
+      "Entries are closed. The host can choose the winners from the picker posted in the giveaway channel."
+    );
+  }
 
   await respondSuccess(
     interaction,
@@ -260,7 +536,10 @@ async function rerollFromCommand(interaction, id) {
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const previous = parseWinners(giveaway);
-  const winners = pickWinners(entries, giveaway.winners_count, previous);
+  const winners =
+    giveaway.winner_mode === "manual"
+      ? pickWinners(entries, giveaway.winners_count, previous)
+      : pickWinners(entries, giveaway.winners_count, previous);
   db.giveaways.finish(giveaway.id, winners);
   const updated = db.giveaways.byId(giveaway.id);
 
@@ -277,40 +556,188 @@ async function handleEnter(interaction) {
   const id = Number.parseInt(interaction.customId.split(":")[2], 10);
   const giveaway = db.giveaways.byId(id);
 
-  if (
-    !giveaway ||
-    giveaway.guild_id !== interaction.guildId ||
-    giveaway.status !== "active"
-  ) {
+  if (!giveaway || giveaway.guild_id !== interaction.guildId || giveaway.status !== "active") {
     return respondError(interaction, "This giveaway has ended.");
   }
   if (giveaway.ends_at <= Date.now()) {
     return respondError(interaction, "This giveaway has just ended.");
   }
-  if (giveaway.required_role && !interaction.member.roles.cache.has(giveaway.required_role)) {
-    return respondError(interaction, `You need the <@&${giveaway.required_role}> role to enter this giveaway.`);
-  }
-  if (!db.giveaways.addEntry(giveaway.id, interaction.user.id)) {
-    return respondError(interaction, "You have already entered this giveaway.");
-  }
 
-  await interaction.reply({
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+  try {
+    if (giveaway.required_role && !interaction.member.roles.cache.has(giveaway.required_role)) {
+      return respondError(interaction, `You need the <@&${giveaway.required_role}> role to enter this giveaway.`);
+    }
+
+    if (giveaway.require_verified) {
+      const roleId = getSetting("verified_role", process.env.DISCORD_VERIFIED_ROLE_ID || "");
+      if (!roleId) {
+        return respondError(interaction, "Verification is not configured right now. Please ask a staff member.");
+      }
+      if (!interaction.member.roles.cache.has(roleId)) {
+        return respondError(interaction, "You need to be **verified** before entering this giveaway.");
+      }
+    }
+
+    if (Number(giveaway.require_messages) > 0) {
+      const result = activity.countFor(interaction.guild, interaction.user.id);
+      if (!result) {
+        return respondError(
+          interaction,
+          "I cannot check general chat activity right now. Please ask a staff member to set the activity channel."
+        );
+      }
+      if (result.count < Number(giveaway.require_messages)) {
+        const needed = Number(giveaway.require_messages) - result.count;
+        return respondError(
+          interaction,
+          `You need **${needed}** more message(s) in <#${result.channel.id}> to enter. You have **${result.count}** so far.`
+        );
+      }
+    }
+
+    if (giveaway.require_roblox_group) {
+      const check = await roblox.checkMembership(interaction.user.id, interaction.guildId);
+      if (check.reason === "unconfigured") {
+        return respondError(
+          interaction,
+          "Roblox group checks are not available right now. Please ask a staff member to configure them."
+        );
+      }
+      if (check.reason === "unlinked") {
+        return respondError(
+          interaction,
+          `I could not find a linked Roblox account. Verify with Dock first, then try again.\n${roblox.groupUrl()}`
+        );
+      }
+      if (!check.ok) {
+        return respondError(
+          interaction,
+          `You need to join the Verdant Customs Roblox group before entering.\n${roblox.groupUrl()}`
+        );
+      }
+    }
+
+    if (!db.giveaways.addEntry(giveaway.id, interaction.user.id)) {
+      return respondError(interaction, "You have already entered this giveaway.");
+    }
+
+    await interaction.editReply({
+      embeds: [
+        brandEmbed({
+          title: "You Are Entered",
+          description: [
+            `Good luck! You are now entered in **${giveaway.prize}**.`,
+            giveaway.winner_mode === "manual"
+              ? "The host will choose the winner from the real entries after it ends."
+              : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          color: COLORS.brightGreen,
+        }),
+      ],
+    });
+
+    await refreshMessage(interaction.client, giveaway.id);
+  } catch (error) {
+    logError("giveaways/enter", error);
+    await respondError(interaction, "Something went wrong while checking your entry. Please try again.");
+  }
+}
+
+async function handleRequirementsButton(interaction) {
+  const id = Number.parseInt(interaction.customId.split(":")[2], 10);
+  const giveaway = db.giveaways.byId(id);
+  if (!giveaway || giveaway.guild_id !== interaction.guildId) {
+    return respondError(interaction, "That giveaway no longer exists.");
+  }
+  return interaction.reply({
+    embeds: [giveawayRequirementsEmbed(giveaway)],
+    flags: MessageFlags.Ephemeral,
+  });
+}
+
+async function handlePickPage(interaction) {
+  if (!isExecutive(interaction.member)) {
+    return respondError(interaction, "Only **Executive+** can choose giveaway winners.");
+  }
+  const [, , idText, pageText] = interaction.customId.split(":");
+  const giveaway = db.giveaways.byId(Number.parseInt(idText, 10));
+  if (!giveaway || giveaway.status !== "awaiting") {
+    return respondError(interaction, "That giveaway is not waiting for a winner.");
+  }
+  const entries = db.giveaways.entries(giveaway.id);
+  return interaction.update(manualPickPayload(giveaway, entries, Number.parseInt(pageText, 10), interaction.guild));
+}
+
+async function finishManual(client, giveaway, winners, interaction) {
+  await interaction.deferUpdate();
+  db.giveaways.finish(giveaway.id, winners);
+  const updated = db.giveaways.byId(giveaway.id);
+  await refreshMessage(client, giveaway.id);
+  await announceWinners(client, updated, winners, { manual: true });
+  await interaction.editReply({
     embeds: [
       brandEmbed({
-        title: "You Are Entered",
-        description: `Good luck! You are now entered in **${giveaway.prize}**.`,
+        title: "Winners Chosen",
+        description: winners.length
+          ? winners.map(id => `<@${id}>`).join(", ")
+          : "No winner was chosen.",
         color: COLORS.brightGreen,
       }),
     ],
-    flags: MessageFlags.Ephemeral,
+    components: [],
   });
+}
 
-  await refreshMessage(interaction.client, giveaway.id);
+async function handleManualSelect(interaction) {
+  const [, , idText] = interaction.customId.split(":");
+  const giveaway = db.giveaways.byId(Number.parseInt(idText, 10));
+  if (!giveaway || giveaway.status !== "awaiting") {
+    return respondError(interaction, "That giveaway is not waiting for a winner.");
+  }
+  if (interaction.user.id !== giveaway.host_id && !isExecutive(interaction.member)) {
+    return respondError(interaction, "Only the host or an executive can choose the winner.");
+  }
+
+  const entries = new Set(db.giveaways.entries(giveaway.id));
+  const winners = interaction.values.filter(id => entries.has(id)).slice(0, giveaway.winners_count);
+  if (!winners.length) {
+    return respondError(interaction, "Choose at least one real entry.");
+  }
+
+  await finishManual(interaction.client, giveaway, winners, interaction);
+}
+
+async function handlePickRandom(interaction) {
+  const id = Number.parseInt(interaction.customId.split(":")[2], 10);
+  const giveaway = db.giveaways.byId(id);
+  if (!giveaway || giveaway.status !== "awaiting") {
+    return respondError(interaction, "That giveaway is not waiting for a winner.");
+  }
+  if (interaction.user.id !== giveaway.host_id && !isExecutive(interaction.member)) {
+    return respondError(interaction, "Only the host or an executive can draw the winner.");
+  }
+
+  const entries = db.giveaways.entries(giveaway.id);
+  const winners = pickWinners(entries, giveaway.winners_count);
+  await finishManual(interaction.client, giveaway, winners, interaction);
 }
 
 async function handleButton(interaction) {
-  if (interaction.customId.split(":")[1] === "enter") return handleEnter(interaction);
-  return null;
+  const action = interaction.customId.split(":")[1];
+  if (action === "enter") return handleEnter(interaction);
+  if (action === "requirements") return handleRequirementsButton(interaction);
+  if (action === "pickpage") return handlePickPage(interaction);
+  if (action === "pickrandom") return handlePickRandom(interaction);
+  return undefined;
+}
+
+async function handleSelect(interaction) {
+  if (interaction.customId.startsWith("giveaway:pick:")) return handleManualSelect(interaction);
+  return undefined;
 }
 
 module.exports = {
@@ -318,5 +745,7 @@ module.exports = {
   startFromCommand,
   endFromCommand,
   rerollFromCommand,
+  createFromBuilder,
   handleButton,
+  handleSelect,
 };

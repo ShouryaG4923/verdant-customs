@@ -5,6 +5,7 @@ const {
   SlashCommandBuilder,
 } = require("discord.js");
 const giveaways = require("../systems/giveaways");
+const giveawayBuilder = require("../systems/giveawayBuilder");
 
 const data = new SlashCommandBuilder()
   .setName("giveaway")
@@ -54,6 +55,9 @@ const data = new SlashCommandBuilder()
       .addIntegerOption(option =>
         option.setName("id").setDescription("Giveaway ID").setRequired(true).setMinValue(1)
       )
+  )
+  .addSubcommand(sub =>
+    sub.setName("panel").setDescription("Post the executive giveaway builder panel in this channel.")
   );
 
 async function execute(interaction) {
@@ -67,6 +71,8 @@ async function execute(interaction) {
       requiredRole: interaction.options.getRole("role"),
     });
   }
+
+  if (subcommand === "panel") return giveawayBuilder.postPanel(interaction);
 
   const id = interaction.options.getInteger("id", true);
   if (subcommand === "end") return giveaways.endFromCommand(interaction, id);

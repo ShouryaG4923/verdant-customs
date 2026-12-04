@@ -35,6 +35,23 @@ function isStaff(member) {
   return hasRole(member, getSetting("staff_role", ""));
 }
 
+/*
+ * Executive+ is deliberately stricter than staff. The configured role wins;
+ * otherwise we recognise the executive ranks by name so the panel works
+ * without extra setup. Executive Board counts as executive, as do the
+ * Co-/Assistant Executive ranks.
+ */
+const EXECUTIVE_ROLE_PATTERN = /^(co-|assistant )?executive( board)?$/i;
+
+function isExecutive(member) {
+  if (!member) return false;
+  if (isAdmin(member)) return true;
+  if (hasRole(member, getSetting("executive_role", ""))) return true;
+  return Boolean(
+    member.roles?.cache?.some(role => EXECUTIVE_ROLE_PATTERN.test(role.name.trim()))
+  );
+}
+
 async function requireGuild(interaction) {
   if (interaction.inGuild() && interaction.guild) return true;
   await respondError(interaction, "This command can only be used inside a server.");
@@ -59,6 +76,15 @@ async function requireStaff(interaction) {
   return true;
 }
 
+async function requireExecutive(interaction) {
+  if (!(await requireGuild(interaction))) return false;
+  if (!isExecutive(interaction.member)) {
+    await respondError(interaction, "Only **Executive+** can use the giveaway builder.");
+    return false;
+  }
+  return true;
+}
+
 function botCanManageRole(guild, role) {
   const me = guild?.members?.me;
   if (!me || !role) return false;
@@ -78,9 +104,11 @@ module.exports = {
   hasAnyRole,
   isAdmin,
   isStaff,
+  isExecutive,
   requireGuild,
   requireAdmin,
   requireStaff,
+  requireExecutive,
   botCanManageRole,
   memberCanManageRole,
 };

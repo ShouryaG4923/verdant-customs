@@ -70,7 +70,15 @@ db.exec(`
     ends_at        INTEGER NOT NULL,
     created_at     INTEGER NOT NULL,
     ended_at       INTEGER,
-    winners        TEXT
+    winners        TEXT,
+    robux_amount   TEXT,
+    banner_url     TEXT,
+    footer         TEXT,
+    requirements   TEXT,
+    winner_mode    TEXT NOT NULL DEFAULT 'random',
+    require_verified      INTEGER NOT NULL DEFAULT 0,
+    require_messages      INTEGER NOT NULL DEFAULT 0,
+    require_roblox_group  INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX IF NOT EXISTS idx_giveaways_active
     ON giveaways (status, ends_at);
@@ -81,6 +89,17 @@ db.exec(`
     created_at  INTEGER NOT NULL,
     PRIMARY KEY (giveaway_id, user_id)
   );
+
+  CREATE TABLE IF NOT EXISTS message_activity (
+    guild_id   TEXT NOT NULL,
+    user_id    TEXT NOT NULL,
+    channel_id TEXT NOT NULL,
+    count      INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id, channel_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_activity_user
+    ON message_activity (guild_id, user_id);
 
   CREATE TABLE IF NOT EXISTS portfolio (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -184,6 +203,27 @@ db.exec(`
   );
 `);
 
+/* Older databases were created before the giveaway builder existed. */
+function ensureColumn(table, column, declaration) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map(row => row.name);
+  if (!columns.includes(column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${declaration}`);
+  }
+}
+
+for (const [column, declaration] of [
+  ["robux_amount", "TEXT"],
+  ["banner_url", "TEXT"],
+  ["footer", "TEXT"],
+  ["requirements", "TEXT"],
+  ["winner_mode", "TEXT NOT NULL DEFAULT 'random'"],
+  ["require_verified", "INTEGER NOT NULL DEFAULT 0"],
+  ["require_messages", "INTEGER NOT NULL DEFAULT 0"],
+  ["require_roblox_group", "INTEGER NOT NULL DEFAULT 0"],
+]) {
+  ensureColumn("giveaways", column, declaration);
+}
+
 const DEFAULT_SETTINGS = {
   tagline: "Details That Defines Style.",
   description:
@@ -208,6 +248,7 @@ const DEFAULT_SETTINGS = {
   blacklist_log_channel: "",
   verify_log_channel: "",
   log_channel: "",
+  activity_channel: "",
   logging_enabled: "1",
   feedback_channel: "",
   suggestions_channel: "",
@@ -408,18 +449,23 @@ const orders = {
 
 const stmtInsertGiveaway = db.prepare(`
   INSERT INTO giveaways
-    (guild_id, channel_id, message_id, prize, winners_count, required_role, host_id, status, ends_at, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+    (guild_id, channel_id, message_id, prize, winners_count, required_role, host_id, status, ends_at, created_at,
+     robux_amount, banner_url, footer, requirements, winner_mode, require_verified, require_messages, require_roblox_group)
+  VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const stmtGiveawayById = db.prepare("SELECT * FROM giveaways WHERE id = ?");
 const stmtGiveawaySetMessage = db.prepare("UPDATE giveaways SET message_id = ? WHERE id = ?");
 const stmtActiveGiveaways = db.prepare(
   "SELECT * FROM giveaways WHERE status = 'active' ORDER BY ends_at ASC"
 );
+const stmtOpenGiveawaysForGuild = db.prepare(
+  "SELECT * FROM giveaways WHERE guild_id = ? AND status IN ('active', 'awaiting') ORDER BY ends_at ASC"
+);
 const stmtEndGiveaway = db.prepare(
   "UPDATE giveaways SET status = 'ended', ended_at = ?, winners = ? WHERE id = ?"
 );
 const stmtDeleteGiveaway = db.prepare("DELETE FROM giveaways WHERE id = ?");
+const stmtGiveawaySetStatus = db.prepare("UPDATE giveaways SET status = ? WHERE id = ?");
 const stmtInsertEntry = db.prepare(
   "INSERT OR IGNORE INTO giveaway_entries (giveaway_id, user_id, created_at) VALUES (?, ?, ?)"
 );
@@ -434,7 +480,23 @@ const stmtHasEntry = db.prepare(
 );
 
 const giveaways = {
-  create({ guildId, channelId, prize, winnersCount, requiredRole, hostId, endsAt }) {
+  create({
+    guildId,
+    channelId,
+    prize,
+    winnersCount,
+    requiredRole,
+    hostId,
+    endsAt,
+    robuxAmount = null,
+    bannerUrl = null,
+    footer = null,
+    requirements = null,
+    winnerMode = "random",
+    requireVerified = false,
+    requireMessages = 0,
+    requireRobloxGroup = false,
+  }) {
     const info = stmtInsertGiveaway.run(
       guildId,
       channelId,
@@ -444,7 +506,15 @@ const giveaways = {
       requiredRole || null,
       hostId,
       endsAt,
-      Date.now()
+      Date.now(),
+      robuxAmount || null,
+      bannerUrl || null,
+      footer || null,
+      requirements || null,
+      winnerMode === "manual" ? "manual" : "random",
+      requireVerified ? 1 : 0,
+      Math.max(0, Number(requireMessages) || 0),
+      requireRobloxGroup ? 1 : 0
     );
     return stmtGiveawayById.get(info.lastInsertRowid);
   },
@@ -457,8 +527,14 @@ const giveaways = {
   active() {
     return stmtActiveGiveaways.all();
   },
+  openForGuild(guildId) {
+    return stmtOpenGiveawaysForGuild.all(guildId);
+  },
   finish(id, winners) {
     stmtEndGiveaway.run(Date.now(), JSON.stringify(winners), id);
+  },
+  setStatus(id, status) {
+    stmtGiveawaySetStatus.run(status, id);
   },
   remove(id) {
     stmtDeleteGiveaway.run(id);
@@ -475,6 +551,37 @@ const giveaways = {
   },
   hasEntry(giveawayId, userId) {
     return Boolean(stmtHasEntry.get(giveawayId, userId));
+  },
+};
+
+/* ------------------------------------------------------- message activity */
+
+const stmtAddActivity = db.prepare(`
+  INSERT INTO message_activity (guild_id, user_id, channel_id, count, updated_at)
+  VALUES (?, ?, ?, ?, ?)
+  ON CONFLICT(guild_id, user_id, channel_id)
+  DO UPDATE SET count = count + excluded.count, updated_at = excluded.updated_at
+`);
+const stmtSetActivityFloor = db.prepare(`
+  INSERT INTO message_activity (guild_id, user_id, channel_id, count, updated_at)
+  VALUES (?, ?, ?, ?, ?)
+  ON CONFLICT(guild_id, user_id, channel_id)
+  DO UPDATE SET count = CASE WHEN excluded.count > count THEN excluded.count ELSE count END,
+                updated_at = excluded.updated_at
+`);
+const stmtActivityCount = db.prepare(`
+  SELECT count FROM message_activity WHERE guild_id = ? AND user_id = ? AND channel_id = ?
+`);
+
+const activity = {
+  add(guildId, userId, channelId, amount = 1) {
+    stmtAddActivity.run(guildId, userId, channelId, Math.max(0, Number(amount) || 0), Date.now());
+  },
+  setFloor(guildId, userId, channelId, amount) {
+    stmtSetActivityFloor.run(guildId, userId, channelId, Math.max(0, Number(amount) || 0), Date.now());
+  },
+  count(guildId, userId, channelId) {
+    return Number(stmtActivityCount.get(guildId, userId, channelId)?.count || 0);
   },
 };
 
@@ -788,6 +895,7 @@ module.exports = {
   tickets,
   orders,
   giveaways,
+  activity,
   portfolio,
   packages,
   infractions,

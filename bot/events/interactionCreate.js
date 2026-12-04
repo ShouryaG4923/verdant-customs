@@ -7,6 +7,7 @@ const { logError } = require("../logging");
 const tickets = require("../systems/tickets");
 const verification = require("../systems/verification");
 const giveaways = require("../systems/giveaways");
+const giveawayBuilder = require("../systems/giveawayBuilder");
 const orders = require("../systems/orders");
 const portfolio = require("../systems/portfolio");
 const qc = require("../systems/qc");
@@ -30,7 +31,15 @@ async function route(interaction, client) {
   if (interaction.isButton()) {
     if (scope === "ticket") return tickets.handleButton(interaction);
     if (scope === "verify") return verification.handleButton(interaction);
-    if (scope === "giveaway") return giveaways.handleButton(interaction);
+    if (scope === "giveaway") {
+      if (
+        interaction.customId.startsWith("giveaway:panel:") ||
+        interaction.customId.startsWith("giveaway:build:")
+      ) {
+        return giveawayBuilder.handleInteraction(interaction);
+      }
+      return giveaways.handleButton(interaction);
+    }
     if (scope === "order") return orders.handleButton(interaction);
     if (scope === "portfolio") return portfolio.handleButton(interaction);
     if (scope === "qc") return qc.handleButton(interaction);
@@ -40,8 +49,14 @@ async function route(interaction, client) {
     return undefined;
   }
 
-  if (interaction.isStringSelectMenu()) {
+  if (interaction.isAnySelectMenu()) {
     if (scope === "order") return orders.handleSelect(interaction);
+    if (scope === "giveaway") {
+      if (interaction.customId.startsWith("giveaway:build:")) {
+        return giveawayBuilder.handleInteraction(interaction);
+      }
+      if (interaction.isStringSelectMenu()) return giveaways.handleSelect(interaction);
+    }
     return undefined;
   }
 
@@ -54,6 +69,9 @@ async function route(interaction, client) {
     }
     if (scope === "showcase" && interaction.customId === "showcase:submit") {
       return showcase.handleModal(interaction);
+    }
+    if (scope === "giveaway" && interaction.customId.startsWith("giveaway:build:")) {
+      return giveawayBuilder.handleInteraction(interaction);
     }
     return undefined;
   }

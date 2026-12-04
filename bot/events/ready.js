@@ -4,6 +4,7 @@ const { Events, REST, Routes } = require("discord.js");
 const { env, BRAND } = require("../config");
 const { applyPresence } = require("../systems/customisation");
 const giveaways = require("../systems/giveaways");
+const activity = require("../systems/activity");
 const { logError } = require("../logging");
 
 async function registerCommands(client) {
@@ -54,6 +55,8 @@ async function execute(client) {
   } catch (error) {
     logError("ready/restore-giveaways", error);
   }
+
+  activity.backfill(client).catch(error => logError("ready/activity-backfill", error));
 
   console.log(`[ready] ${BRAND.name} is online. ${BRAND.tagline}`);
 }
