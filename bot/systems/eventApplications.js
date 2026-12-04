@@ -26,6 +26,8 @@ const REVIEWER_ROLE_IDS = new Set([
 
 const active = new Map();
 
+const AFFIRMATIVE = /^(y|ye|yes|yeah|yep|yup|ok|okay|k|sure|confirm|confirmed|accept|accepted|agree|agreed|✅|👍)$/i;
+
 const QUESTIONS = [
   {
     key: "server",
@@ -159,7 +161,7 @@ function decisionEmbed(approved, reviewer) {
   });
 }
 
-async function ask(dm, user, question) {
+async function ask(dm, user, question, validator = null) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await dm.send(question);
     const collected = await dm
@@ -184,6 +186,10 @@ async function ask(dm, user, question) {
       continue;
     }
     if (/^(cancel|stop|quit)$/i.test(content)) return { cancelled: true };
+    if (validator && !validator.test(content)) {
+      await dm.send(validator.message);
+      continue;
+    }
     return { content };
   }
   return { invalid: true };
@@ -223,7 +229,18 @@ async function startApplication(interaction) {
     const answers = {};
 
     for (const item of QUESTIONS) {
-      const result = await ask(dm, interaction.user, item.question);
+      const result = await ask(
+        dm,
+        interaction.user,
+        item.question,
+        item.key === "confirm"
+          ? {
+              test: value => AFFIRMATIVE.test(value),
+              message:
+                "Please reply **yes** to confirm the prize is worth at least **500 Robux**, or **cancel** to stop.",
+            }
+          : null
+      );
       if (result.cancelled) {
         await dm.send("Application cancelled. You can start again anytime.");
         return;
@@ -233,15 +250,10 @@ async function startApplication(interaction) {
         return;
       }
       if (result.invalid) {
-        await dm.send("I couldn't record that answer. Click **Join the Event** again to restart.");
-        return;
-      }
-
-      if (item.key === "confirm" && !/^(y|yes|confirm|confirmed|✅)$/i.test(result.content)) {
         await dm.send(
-          "The event requires every server to contribute a prize worth **at least 500 Robux**. " +
-            "Your application can't be submitted without that confirmation. " +
-            "Click **Join the Event** again when you're ready."
+          item.key === "confirm"
+            ? "Your application wasn't submitted because the **500+ Robux** requirement wasn't confirmed. Click **Join the Event** to start again."
+            : "I couldn't record that answer. Click **Join the Event** again to restart."
         );
         return;
       }
