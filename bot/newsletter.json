@@ -1,0 +1,62 @@
+{
+  "embeds": [
+    {
+      "title": "🎉 Verdant Customs — Official Opening Announcement",
+      "description": "We are officially open! We know the server is not yet completed, but our **order**, **support**, and **verification** systems are fully operational.\n\nWe didn't want to delay this project any longer, so we have taken this step to start with a bit of an unfinished server. We are extremely sorry for that.\n\nOur bot developer has assured us the server will be completed by this **weekend**.",
+      "color": 10354170,
+      "timestamp": "2026-12-04T00:00:00.000Z"
+    },
+    {
+      "title": "🚀 Mass Hiring — Open Now",
+      "description": "Verdant Customs is conducting a mass hiring! We are looking for talent in:\n• Supervisor\n• Client Relations\n• Quality Control\n• Creative Department\n\nApplications open **next weekend**. Submit your application via ticket.",
+      "color": 10354170
+    },
+    {
+      "title": "🎄 Christmas Events & Giveaways",
+      "description": "Once the server is ready and operational on **Monday**:\n• Giveaway: **10k Robux**\n• **5 Uniform Courses** (I'll personally train them)\n• **Nitro Premium** giveaway\n• More big events coming soon for Christmas",
+      "color": 10354170
+    },
+    {
+      "title": "🛒 Orders Until Christmas",
+      "description": "All orders placed until Christmas might get any kind of **freebie** with the order.\n• **First 5 orders** get discounts ranging from **5% up to 50%** (decided by our bot).\n• Each customer gets a random offer:\n  - 5% → 90% chance\n  - 10% → 9% chance\n  - 50% → 0.0001% chance\n• Every order also gets a **Christmas-themed freebie** (designer chooses your freebie).",
+      "color": 10354170
+    },
+    {
+      "title": "📚 Design Courses",
+      "description": "Courses are launching soon — stay tuned for announcements.",
+      "color": 10354170
+    },
+    {
+      "title": "Thank you",
+      "description": "Thank you to everyone for sticking with us. We sincerely apologise for the continued delays and inconvenience caused.\n\nKeep an eye out for upcoming announcements — we will be announcing a lot of positions once we see the order traffic.\nPaid ads are going to start soon, so expect many members to join!\n\n**Signed, Daze & SG.**",
+      "color": 12255292,
+      "timestamp": "2026-12-04T00:00:00.000Z"
+    }
+  ],
+  "footer": "🌿 Verdant Customs · Details That Defines Style",
+  "components": [
+    {
+      "type": 2,
+      "components": [
+        {
+          "type": 2,
+          "style": 1,
+          "label": "Approve & Publish",
+          "emoji": {
+            "name": "✅"
+          },
+          "custom_id": "newsletter:approve"
+        },
+        {
+          "type": 2,
+          "style": 4,
+          "label": "Reject",
+          "emoji": {
+            "name": "❌"
+          },
+          "custom_id": "newsletter:reject"
+        }
+      ]
+    }
+  ]
+}

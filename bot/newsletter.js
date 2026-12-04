@@ -37,7 +37,7 @@ function newsletterContent() {
   const banner = bannerUrl();
 
   const introEmbed = new EmbedBuilder()
-    .setTitle("🎉 Nexus Designs — Official Opening Announcement")
+    .setTitle("🎉 Verdant Customs — Official Opening Announcement")
     .setDescription(
       "We are officially open! We know the server is not yet completed, but our **order**, **support**, and **verification** systems are fully operational.\n\n" +
       "We didn't want to delay this project any longer, so we have taken this step to start with a bit of an unfinished server. We are extremely sorry for that.\n\n" +
@@ -51,7 +51,7 @@ function newsletterContent() {
   const hiringEmbed = new EmbedBuilder()
     .setTitle("🚀 Mass Hiring — Open Now")
     .setDescription(
-      "Nexus Designs is conducting a mass hiring! We are looking for talent in:\n" +
+      "Verdant Customs is conducting a mass hiring! We are looking for talent in:\n" +
       "• Supervisor\n" +
       "• Client Relations\n" +
       "• Quality Control\n" +
@@ -107,7 +107,7 @@ function newsletterContent() {
 
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `## 🎉 Nexus Designs — Official Opening Announcement\n${introEmbed.data.description}`
+      `## 🎉 Verdant Customs — Official Opening Announcement\n${introEmbed.data.description}`
     )
   );
   if (banner) {
