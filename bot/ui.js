@@ -646,6 +646,69 @@ function giveawayPanel() {
   };
 }
 
+/* ------------------------------------------------------- discount spin panel */
+
+function discountSpinPanel(slotsLeft, totalSlots = 5) {
+  const container = new ContainerBuilder().setAccentColor(COLORS.deepGreen);
+  const divider = () => new SeparatorBuilder().setSpacing(2).setDivider(true);
+
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "# 🎡 Discount Spin",
+        "✨ **Spin the wheel for your order discount.**",
+        "-# 🌿 Verdant Customs",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "### 🎁 Prize pool",
+        "• **5% off** · common",
+        "• **10% off** · rare",
+        "• **50% off** · legendary",
+        "",
+        "Every order also gets a **Christmas-themed freebie** picked by your designer.",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "### 📋 How it works",
+        "**01** Place an order and wait for it to be opened.",
+        "**02** Tap **Spin the Wheel** — one spin per order.",
+        "**03** Your discount is applied to the order total.",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      [
+        "### 🎟️ Spins left",
+        `**${Math.max(0, slotsLeft)} of ${totalSlots}** remaining for the first ${totalSlots} orders.`,
+        "-# Only real orders can spin · No fake entries",
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button("spin:start", "Spin the Wheel", ButtonStyle.Success, { emoji: "🎡" }),
+      button("spin:status", "My Spin", ButtonStyle.Secondary, { emoji: "🎟️" })
+    )
+  );
+
+  return {
+    components: [container],
+    flags: MessageFlags.IsComponentsV2,
+    allowedMentions: { parse: [] },
+  };
+}
+
 /* --------------------------------------------------------------- portfolio */
 
 function portfolioEmbed(item, { page, totalPages, category }) {
@@ -878,6 +941,7 @@ module.exports = {
   giveawayEmbed,
   giveawayPanel,
   giveawayRequirementsEmbed,
+  discountSpinPanel,
   portfolioEmbed,
   portfolioControls,
   qcReviewEmbed,

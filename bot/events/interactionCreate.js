@@ -15,6 +15,7 @@ const suggestions = require("../systems/suggestions");
 const feedback = require("../systems/feedback");
 const showcase = require("../systems/showcase");
 const eventApplications = require("../systems/eventApplications");
+const discountSpin = require("../systems/discountSpin");
 
 async function route(interaction, client) {
   if (interaction.isChatInputCommand()) {
@@ -46,6 +47,7 @@ async function route(interaction, client) {
     if (scope === "suggest") return suggestions.handleButton(interaction);
     if (scope === "showcase") return showcase.handleButton(interaction);
     if (scope === "event") return eventApplications.handleButton(interaction);
+    if (scope === "spin") return discountSpin.handleButton(interaction);
     return undefined;
   }
 

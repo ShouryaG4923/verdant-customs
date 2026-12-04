@@ -201,6 +201,19 @@ db.exec(`
     created_at        INTEGER NOT NULL,
     decided_at        INTEGER
   );
+
+  CREATE TABLE IF NOT EXISTS discount_spins (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id   TEXT NOT NULL,
+    user_id    TEXT NOT NULL,
+    order_id   INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+    discount   INTEGER NOT NULL,
+    rolled_at  INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_discount_spins_order
+    ON discount_spins (order_id);
+  CREATE INDEX IF NOT EXISTS idx_discount_spins_guild
+    ON discount_spins (guild_id);
 `);
 
 /* Older databases were created before the giveaway builder existed. */
@@ -278,6 +291,9 @@ const DEFAULT_SETTINGS = {
 
   watermark_enabled: "0",
   watermark_text: "Verdant Customs · Details That Defines Style.",
+
+  discount_spin_slots: "5",
+  discount_spin_freebie: "Christmas-themed freebie (designer's choice)",
 };
 
 const insertSetting = db.prepare(
@@ -369,6 +385,9 @@ const stmtOrderById = db.prepare("SELECT * FROM orders WHERE id = ?");
 const stmtOrderByRef = db.prepare("SELECT * FROM orders WHERE guild_id = ? AND ref = ?");
 const stmtOrderByRefAny = db.prepare("SELECT ref FROM orders WHERE ref = ?");
 const stmtOrderByChannel = db.prepare("SELECT * FROM orders WHERE channel_id = ?");
+const stmtLatestOrderFor = db.prepare(
+  "SELECT * FROM orders WHERE guild_id = ? AND user_id = ? ORDER BY id DESC LIMIT 1"
+);
 const stmtOpenOrder = db.prepare(
   "SELECT * FROM orders WHERE guild_id = ? AND user_id = ? AND closed_at IS NULL"
 );
@@ -420,6 +439,9 @@ const orders = {
   },
   byChannel(channelId) {
     return stmtOrderByChannel.get(channelId) ?? null;
+  },
+  latestFor(guildId, userId) {
+    return stmtLatestOrderFor.get(guildId, userId) ?? null;
   },
   openFor(guildId, userId) {
     return stmtOpenOrder.get(guildId, userId) ?? null;
@@ -887,6 +909,48 @@ const showcase = {
   },
 };
 
+/* --------------------------------------------------------- discount spins */
+
+const stmtInsertSpin = db.prepare(`
+  INSERT INTO discount_spins (guild_id, user_id, order_id, discount, rolled_at)
+  VALUES (?, ?, ?, ?, ?)
+`);
+const stmtSpinCount = db.prepare(
+  "SELECT COUNT(*) AS count FROM discount_spins WHERE guild_id = ?"
+);
+const stmtSpinForOrder = db.prepare("SELECT * FROM discount_spins WHERE order_id = ?");
+const stmtSpinForUser = db.prepare(`
+  SELECT * FROM discount_spins
+  WHERE guild_id = ? AND user_id = ?
+  ORDER BY rolled_at DESC LIMIT 1
+`);
+const stmtRecentSpins = db.prepare(
+  "SELECT * FROM discount_spins WHERE guild_id = ? ORDER BY rolled_at DESC LIMIT ?"
+);
+const stmtResetSpins = db.prepare("DELETE FROM discount_spins WHERE guild_id = ?");
+
+const discountSpins = {
+  create({ guildId, userId, orderId, discount }) {
+    const info = stmtInsertSpin.run(guildId, userId, orderId, discount, Date.now());
+    return db.prepare("SELECT * FROM discount_spins WHERE id = ?").get(info.lastInsertRowid);
+  },
+  count(guildId) {
+    return stmtSpinCount.get(guildId).count;
+  },
+  forOrder(orderId) {
+    return stmtSpinForOrder.get(orderId) ?? null;
+  },
+  forUser(guildId, userId) {
+    return stmtSpinForUser.get(guildId, userId) ?? null;
+  },
+  recent(guildId, limit = 10) {
+    return stmtRecentSpins.all(guildId, limit);
+  },
+  reset(guildId) {
+    return stmtResetSpins.run(guildId).changes;
+  },
+};
+
 module.exports = {
   db,
   DB_PATH,
@@ -904,4 +968,5 @@ module.exports = {
   feedback,
   qc,
   showcase,
+  discountSpins,
 };
