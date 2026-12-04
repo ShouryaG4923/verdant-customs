@@ -289,12 +289,14 @@ if (!q.get(`SELECT value FROM settings WHERE key='catalog_v3'`)) {
   q.run(`INSERT INTO settings(key,value) VALUES('catalog_v3','1')`);
 }
 
-if (!q.get('SELECT id FROM portfolio LIMIT 1')) {
-  [['Winter uniform set', 'Clothing'], ['Group livery pack', 'Livery'],
-   ['Server brand kit', 'Branding'], ['Event GFX', 'GFX']]
-  .forEach((p, i) => q.run(
-    `INSERT INTO portfolio(title,category,slug,status,display_no,fields) VALUES(?,?,'','approved',?,?)`,
-    p[0], p[1], i + 1, p[1]));
+/* One-time: remove the placeholder portfolio pieces created by the old seed. */
+if (!q.get(`SELECT value FROM settings WHERE key='portfolio_cleanup_v1'`)) {
+  q.run(
+    `DELETE FROM portfolio
+     WHERE image='' AND discord_id='' AND avatar=''
+       AND title IN ('Winter uniform set','Group livery pack','Server brand kit','Event GFX')`
+  );
+  q.run(`INSERT INTO settings(key,value) VALUES('portfolio_cleanup_v1','1')`);
 }
 
 /* ---------------- helpers ---------------- */

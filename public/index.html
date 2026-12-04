@@ -380,6 +380,14 @@ nav.top>.btn,nav.top>.auth{height:40px;padding:0 14px;font-size:14px}
 .post .date{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .post h3{font-size:19px;letter-spacing:-.02em}
 .post p{color:var(--fg-2);margin-top:8px;font-size:14.5px}
+.post .link{display:inline-block;margin-top:10px}
+.news-article{max-width:820px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,38px);box-shadow:var(--hi);display:grid;gap:16px}
+.news-article h2{font-family:var(--disp);font-size:clamp(22px,3vw,30px);letter-spacing:-.03em;margin-top:10px}
+.news-article p{color:var(--fg-2);font-size:15.5px;line-height:1.75}
+.news-article ul{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--fg-2);font-size:15.5px;line-height:1.7}
+.news-article li::marker{color:var(--accent-text)}
+.news-article li b{color:var(--fg)}
+.news-article .signoff{margin-top:8px;padding-top:18px;border-top:1px solid var(--line);color:var(--fg);font-weight:500}
 @media (max-width:640px){.post{grid-template-columns:1fr;gap:8px}}
 
 /* footer */
@@ -759,7 +767,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app');
 
-const state = { me: null, settings: {}, courses: [], portfolio: [], route: '/' };
+const state = { me: null, settings: {}, courses: [], portfolio: [], route: '/', newsSlug: '' };
 
 async function api(url, opts = {}) {
   const o = { method: opts.method || 'GET', headers: {} };
@@ -1097,7 +1105,9 @@ async function render() {
   const r = currentRoute();
   state.route = r;
   $$('#navlinks a').forEach(a => a.classList.toggle('on',
-    a.dataset.r === r || (r.startsWith('/staff') && a.dataset.r === '/access')));
+    a.dataset.r === r
+    || (r.startsWith('/staff') && a.dataset.r === '/access')
+    || (r.startsWith('/news/') && a.dataset.r === '/news')));
   $('#nav').classList.remove('open');
   let key = PAGES[r] ? r : null;
   if (!key) {
@@ -1106,9 +1116,11 @@ async function render() {
     else if (r.startsWith('/orders')) key = '/orders';
     else if (r === '/submit') key = '/submit';
     else if (r.startsWith('/portfolio/')) key = '/portfolio';
+    else if (r.startsWith('/news/')) key = '/news-article';
     else key = '/404';
   }
   state.pfSlug = r.startsWith('/portfolio/') ? decodeURIComponent(r.slice('/portfolio/'.length)) : '';
+  state.newsSlug = r.startsWith('/news/') ? decodeURIComponent(r.slice('/news/'.length)) : '';
   app.style.opacity = '0';
   app.style.transform = 'translateY(10px)';
   try {
@@ -1770,16 +1782,85 @@ async function uploadFile(file) {
 }
 /* ================= NEWS ================= */
 const NEWS = [
+  { d: '4 Dec 2026', t: "🎉 We're Officially Opening!", b: "After quite some time of planning, development and delays, we're finally ready to open our doors. Read the full opening announcement for what's next, Christmas orders and launch discounts.", slug: 'opening' },
   { d: '3 Dec 2026', t: 'The 12 Days of Winter — 14 to 25 December', b: 'Twelve servers. Twelve days. Twelve giveaways. Verdant Customs presents The 12 Days of Winter, running 14–25 December 2026. One giveaway every day, hosted by a different community — the full schedule is live in the Discord.' },
   { d: '3 Dec 2026', t: 'Operations begin this Friday', b: 'Verdant Customs starts operations on Friday, 4 December 2026. Orders open this weekend, with launch freebies and discounts for the first orders — join the Discord so you do not miss it.' },
   { d: '30 Nov 2026', t: 'Verdant Customs launches its website', b: 'Our website is live. Operations begin Friday, 4 December 2026.' },
 ];
+
+const NEWS_ARTICLES = {
+  opening: {
+    kicker: 'Opening announcement',
+    blocks: [
+      { p: "After quite some time of planning, development and delays, we're finally ready to open our doors!" },
+      { p: "Before anything else, I want to be honest with everyone. The server is not completely finished yet, and there are still a few things we're working on. However, our order system, support system and verification system are all operational, and we didn't want to delay this project any further." },
+      { p: "We decided it was better to start with a few unfinished parts rather than keep everyone waiting. We're genuinely sorry for the delays and any inconvenience this has caused." },
+      { p: "We've also been assured by our bot developer that the remaining work will be completed by this weekend. Hopefully, we'll have everything running as planned very soon." },
+      { h: "📢 What's coming next?" },
+      { p: "We're planning quite a lot for the upcoming weeks!" },
+      { ul: [
+        { b: 'Staff Hiring:', t: "Recruitment is expected to begin next weekend. We'll be announcing several positions once we have a better idea of our order traffic. Keep an eye on upcoming announcements!" },
+        { b: 'Paid Advertisements:', t: "We'll be starting paid advertisements soon, so expect quite a few new members to join." },
+        { b: 'Giveaways:', t: "Once the server is fully ready, we'll be hosting our planned giveaways on Monday, including 10,000 ROBUX, 5 uniform design course slots and Discord Nitro Premium." },
+        { b: 'Courses:', t: "We're currently working on our design courses. I'll personally be training the selected 5 participants in our upcoming uniform design course." },
+      ] },
+      { h: '🎅 Secret Santa — Christmas Orders!' },
+      { p: 'Since Christmas is around the corner, we wanted to do something special for our customers.' },
+      { p: 'Every order placed between now and Christmas will receive a FREE Christmas-themed gift!' },
+      { p: "The gift will be selected by our designers, but you're welcome to request something you'd like to receive. We'll try our best to accommodate your request!" },
+      { p: "And that's not all..." },
+      { h: '🎁 First 5 Orders — Special Discounts!' },
+      { p: 'Our first 5 orders will receive a randomly generated discount ranging from 5% up to 50% OFF!' },
+      { p: "The discount will be automatically decided by our bot, so you won't know what offer you're getting until your order is placed." },
+      { p: "It's completely random, and you might just get lucky!" },
+      { h: '🚀 What else?' },
+      { p: "This is only the beginning. We're still working on several things behind the scenes, including our upcoming courses, more community events and some bigger giveaways for Christmas." },
+      { p: "We have quite a few things planned, and we're genuinely excited to finally get everything started." },
+      { h: '❤️ A quick thank you' },
+      { p: 'Thank you to everyone who has stuck with us throughout the delays and development. We sincerely apologise for the continued waiting and inconvenience caused.' },
+      { p: "We really appreciate your patience and support. We hope this opening marks the beginning of something great, and we're looking forward to working with all of you!" },
+      { p: 'See you around!' },
+      { signoff: 'Signed,\nDaze & SG.' },
+    ],
+  },
+};
+
+function newsBlocks(blocks) {
+  return blocks.map(block => {
+    if (block.h) return `<h2>${esc(block.h)}</h2>`;
+    if (block.p) return `<p>${esc(block.p)}</p>`;
+    if (block.ul) return `<ul>${block.ul.map(item => typeof item === 'string'
+      ? `<li>${esc(item)}</li>`
+      : `<li><b>${esc(item.b)}</b> ${esc(item.t)}</li>`).join('')}</ul>`;
+    if (block.signoff) return `<p class="signoff">${esc(block.signoff).replace(/\n/g, '<br>')}</p>`;
+    return '';
+  }).join('');
+}
+
 PAGES['/news'] = async () => {
   app.innerHTML = `
   <header class="page-head"><span class="kicker"><b>●</b> updates</span>
     <h1>News</h1><p>Updates from Verdant Customs: new courses, launches and what we're working on.</p></header>
   <div class="news">${NEWS.map((p, i) => `<article class="post rv" style="--d:${i * .06}s">
-    <div class="date">${p.d}</div><div><h3>${esc(p.t)}</h3><p>${esc(p.b)}</p></div></article>`).join('')}</div>`;
+    <div class="date">${p.d}</div><div><h3>${esc(p.t)}</h3><p>${esc(p.b)}</p>
+    ${p.slug ? `<a class="link" href="#/news/${p.slug}">Read full announcement →</a>` : ''}
+    </div></article>`).join('')}</div>`;
+};
+
+PAGES['/news-article'] = async () => {
+  const item = NEWS.find(n => n.slug === state.newsSlug);
+  const article = NEWS_ARTICLES[state.newsSlug];
+  if (!item || !article) {
+    app.innerHTML = `<header class="page-head"><span class="kicker">404</span>
+      <h1>Article not found</h1><p>That news post does not exist.</p></header>
+      <div class="row" style="margin-top:20px"><a class="btn primary" href="#/news">Back to news</a></div>`;
+    return;
+  }
+  app.innerHTML = `
+  <header class="page-head"><span class="kicker"><b>●</b> ${esc(article.kicker || 'news')}</span>
+    <h1>${esc(item.t)}</h1><p>${esc(item.d)} · Verdant Customs</p></header>
+  <article class="news-article rv">${newsBlocks(article.blocks)}</article>
+  <div class="row" style="margin-top:24px"><a class="btn" href="#/news">← All news</a></div>`;
 };
 
 /* ================= LEGAL ================= */

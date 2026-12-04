@@ -302,6 +302,10 @@ async function showStepOne(interaction) {
 }
 
 async function handlePanelButton(interaction) {
+  if (!isExecutive(interaction.member)) {
+    return respondError(interaction, "Only **Executive+** can use the giveaway builder.");
+  }
+
   const action = interaction.customId.split(":")[2];
   if (action === "help") {
     return interaction.reply({
@@ -350,9 +354,6 @@ async function handlePanelButton(interaction) {
   }
 
   if (action === "create") {
-    if (!isExecutive(interaction.member)) {
-      return respondError(interaction, "Only **Executive+** can use the giveaway builder.");
-    }
     saveDraft(interaction, newDraft());
     return showStepOne(interaction);
   }
