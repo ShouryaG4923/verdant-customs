@@ -35,13 +35,17 @@ const BOT_KEY = env('BOT_API_KEY', '');
 /* Once this many orders are sitting unclaimed, every open service is shown as delayed. */
 const ORDER_QUEUE_LIMIT = Math.max(1, Number(env('ORDER_QUEUE_LIMIT', '5')) || 5);
 const VIDEO_MAX_BYTES = Math.max(1, Number(env('VIDEO_MAX_MB', '512')) || 512) * 1024 * 1024;
-const VIDEO_DIR = path.join(__dirname, 'private', 'videos');
-const ASSET_DIR = path.join(__dirname, 'private', 'assets');
+/* Persistent data root. Set DATA_DIR to a mounted disk path on the host. */
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : ROOT;
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
+const VIDEO_DIR = path.join(DATA_DIR, 'private', 'videos');
+const ASSET_DIR = path.join(DATA_DIR, 'private', 'assets');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(VIDEO_DIR, { recursive: true });
 fs.mkdirSync(ASSET_DIR, { recursive: true });
 
 /* ---------------- db ---------------- */
-const db = new DatabaseSync(path.join(ROOT, 'data.db'));
+const db = new DatabaseSync(path.join(DATA_DIR, 'data.db'));
 db.exec(`
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(
@@ -733,7 +737,7 @@ function saveDataImage(dataUrl) {
   if (buf.length > 12 * 1024 * 1024) return null;
   const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
   const file = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-  fs.writeFileSync(path.join(ROOT, 'uploads', file), buf);
+  fs.writeFileSync(path.join(UPLOAD_DIR, file), buf);
   return `/uploads/${file}`;
 }
 
@@ -1317,7 +1321,7 @@ app.post('/api/upload', requireDesigner, (req, res) => {
 });
 
 /* ---------- static ---------- */
-app.use('/uploads', express.static(path.join(ROOT, 'uploads'), { maxAge: '30d' }));
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d' }));
 app.use(express.static(path.join(ROOT, 'public')));
 app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error.' }); });
