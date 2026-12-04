@@ -63,6 +63,7 @@ jobs:
           }
 
           dispatch_next
+          next_dispatch=$(( $(date +%s) + 3600 ))
           while [ "$(date +%s)" -lt "$end" ]; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 120 "$HEALTH_URL" 2>/dev/null || true)
             if [ "$code" = "200" ]; then
