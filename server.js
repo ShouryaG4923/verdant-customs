@@ -503,6 +503,12 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', secure: BASE_URL.startsWith('https'), maxAge: 1000 * 60 * 60 * 24 * 30 },
 }));
 
+/* Inbound traffic tracker. Render's free plan spins the service down after 15
+   minutes without inbound traffic, so the keep-alive below checks this before
+   pinging our own URL. */
+let lastInboundAt = Date.now();
+app.use((req, res, next) => { lastInboundAt = Date.now(); next(); });
+
 const requireAuth = (req, res, next) => {
   if (!req.session.uid) return res.status(401).json({ error: 'Sign in with Discord first.' });
   req.user = q.get('SELECT * FROM users WHERE discord_id=?', String(req.session.uid));
@@ -623,6 +629,7 @@ function serviceRows() {
   }));
 }
 
+app.get('/api/health', (req, res) => res.json({ ok: true, uptime: Math.round(process.uptime()), ts: Date.now() }));
 app.get('/api/courses', (req, res) => res.json({ courses: q.all('SELECT * FROM courses ORDER BY sort ASC, id ASC').map(courseOut) }));
 app.get('/api/services', (req, res) => res.json({ rows: serviceRows(), queue: queueStats() }));
 app.get('/api/queue', (req, res) => res.json(queueStats()));
@@ -1341,11 +1348,34 @@ function startDiscordBot() {
     .catch(err => console.error('[bot] Unexpected start failure:', err.message));
 }
 
+/* ---------- keep-alive ----------
+   Render's free plan spins a web service down after 15 minutes without inbound
+   traffic. While the process is awake, ping our own public URL every ~10 minutes
+   so a single visit keeps the site (and the SQLite data on its ephemeral disk)
+   alive until the next deploy/restart. The GitHub Actions workflow wakes it from
+   the outside after a spin-down. Set KEEPALIVE=off to disable. */
+function startKeepAlive() {
+  if (env('KEEPALIVE', 'on') === 'off') return;
+  if (!/^https:\/\//i.test(BASE_URL) || /localhost|127\.0\.0\.1/i.test(BASE_URL)) return;
+  const url = `${BASE_URL.replace(/\/+$/, '')}/api/health`;
+  setInterval(async () => {
+    if (Date.now() - lastInboundAt < 9 * 60 * 1000) return;
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      if (!res.ok) console.warn(`[keepalive] ping returned ${res.status}`);
+    } catch (err) {
+      console.warn(`[keepalive] ping failed: ${err.message}`);
+    }
+  }, 5 * 60 * 1000);
+  console.log(`[keepalive] self-ping enabled -> ${url}`);
+}
+
 app.listen(PORT, () => {
   console.log(`\n  Verdant Customs -> ${BASE_URL}`);
   console.log(`  OAuth: ${D_CLIENT ? 'configured' : 'not configured (dev login ON)'}`);
   console.log(`  Management ids: ${[...managementIds()].join(', ') || '(set STAFF_IDS)'}\n`);
   console.log(`  Designer ids:  ${[...DESIGNER_IDS].join(', ') || '(set DESIGNER_IDS)'}\n`);
 
+  startKeepAlive();
   startDiscordBot();
 });

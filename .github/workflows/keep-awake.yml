@@ -1,22 +1,31 @@
 name: Keep Verdant Customs awake
 
-# Render's free plan spins the service down after ~15 minutes without traffic.
+# Render's free plan spins the service down after 15 minutes without inbound
+# traffic. GitHub's scheduled workflows are best-effort and can be delayed by
+# many hours on low-activity repositories, so this workflow does NOT rely on
+# cron alone:
 #
-# A plain `*/5 * * * *` cron is NOT reliable enough: GitHub treats scheduled
-# workflows as best-effort and, on low-activity repositories, it often delays
-# them by hours or skips them entirely (we measured 2 runs in 2 days, not 576).
+# 1. Each run pings /api/health every 4 minutes for ~5h35m (under the 6h job
+#    limit).
+# 2. At the start, every hour, and at the end, it dispatches the next run of
+#    this same workflow. The concurrency group keeps exactly one run pending,
+#    so a new run starts as soon as the current one ends. The chain is
+#    self-sustaining and does not need the scheduler.
+# 3. A scheduled run every 2 hours is a backup in case a dispatch ever fails.
 #
-# So instead of trusting cron, each run holds the service open itself: one job
-# pings every 4 minutes for ~5h20m (under the 6h job limit), and a new run is
-# queued every 3 hours. With `cancel-in-progress: false` the runs chain
-# back-to-back, so even a cron delay of a couple of hours leaves no gap.
+# The site also self-pings every ~10 minutes while awake (server.js), so one
+# successful wake-up keeps it up until Render restarts it.
 #
-# This repository is public, so Actions minutes are free and unlimited.
+# This repository is public, so Actions minutes are free.
 
 on:
   schedule:
-    - cron: '0 */3 * * *'
+    - cron: '0 */2 * * *'
   workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
 
 concurrency:
   group: keep-awake
@@ -25,32 +34,55 @@ concurrency:
 jobs:
   keep-alive:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
+    env:
+      HEALTH_URL: https://verdant-customs.onrender.com/api/health
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      REF: ${{ github.ref_name }}
     steps:
-      - name: Ping every 4 minutes
+      - name: Hold the service open
         run: |
-          # small JSON payload, no session, no auth
-          url="https://verdant-customs.onrender.com/api/services"
-          window=$(( 320 * 60 ))          # 5h20m of coverage
+          set -u
+
+          window=$(( 335 * 60 ))          # 5h35m of pings
           end=$(( $(date +%s) + window ))
+          next_dispatch=0
           ok=0
           fail=0
 
+          dispatch_next() {
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+              -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/$REPO/actions/workflows/keep-awake.yml/dispatches" \
+              -d "{\"ref\":\"$REF\"}" 2>/dev/null || true)
+            echo "$(date -u +%H:%M:%S) dispatch next run -> ${code:-no response}"
+          }
+
+          dispatch_next
           while [ "$(date +%s)" -lt "$end" ]; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 90 "$url" 2>/dev/null || true)
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 120 "$HEALTH_URL" 2>/dev/null || true)
             if [ "$code" = "200" ]; then
               ok=$((ok + 1))
               fail=0
             else
               fail=$((fail + 1))
-              echo "$(date -u +%H:%M:%S) ping failed (${code:-no response}) — streak $fail"
-              # a cold start can take ~60s, so retry quickly before the window moves on
+              echo "$(date -u +%H:%M:%S) ping failed (${code:-no response}) - streak $fail"
+              # a cold start can take ~60s, so retry quickly before moving on
               if [ "$fail" -le 3 ]; then
-                sleep 25
+                sleep 20
                 continue
               fi
+            fi
+            if [ "$(date +%s)" -ge "$next_dispatch" ]; then
+              dispatch_next
+              next_dispatch=$(( $(date +%s) + 3600 ))
             fi
             sleep 240
           done
 
-          echo "window finished — $ok successful pings"
+          echo "window finished - $ok successful pings"
+          dispatch_next
