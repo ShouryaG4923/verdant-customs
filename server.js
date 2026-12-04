@@ -263,7 +263,7 @@ if (!q.get(`SELECT value FROM settings WHERE key='courses_bootstrap_v2'`)) {
 
 /* One-time: launch catalogue — clothing pricing, reviews and student showcase. */
 if (!q.get(`SELECT value FROM settings WHERE key='catalog_v3'`)) {
-  q.run(`UPDATE courses SET price=429, price_was=1299, price_usd=3, price_usd_was=9.08,
+  q.run(`UPDATE courses SET price=520, price_was=1299, price_usd=3.63, price_usd_was=9.08,
     category='Clothing & Uniform', software='Paint.NET, Photopea', badge='Releasing soon'
     WHERE slug='clothing-uniform'`);
   const cid = (q.get(`SELECT id FROM courses WHERE slug='clothing-uniform'`) || {}).id || 0;
@@ -287,6 +287,13 @@ if (!q.get(`SELECT value FROM settings WHERE key='catalog_v3'`)) {
       s[0], s[1], s[2], s[3], s[4], i));
   }
   q.run(`INSERT INTO settings(key,value) VALUES('catalog_v3','1')`);
+}
+
+/* One-time: set the clothing course to exactly 60% off (R$520 from R$1,299). */
+if (!q.get(`SELECT value FROM settings WHERE key='catalog_v4'`)) {
+  q.run(`UPDATE courses SET price=520, price_was=1299, price_usd=3.63, price_usd_was=9.08
+    WHERE slug='clothing-uniform'`);
+  q.run(`INSERT INTO settings(key,value) VALUES('catalog_v4','1')`);
 }
 
 /* One-time: remove the placeholder portfolio pieces created by the old seed. */
