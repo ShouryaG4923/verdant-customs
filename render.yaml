@@ -1,46 +1,39 @@
-# Render — Verdant Customs (free web service)
-# Runtime: Node + node:sqlite. No native build steps.
+# Render — SG's Studios Bot (free web service)
+# Bot + SPA lives in sg-bot/. Using rootDir to point to that subfolder.
 services:
   - type: web
-    name: verdant-customs
+    name: sg-bot
     runtime: node
     plan: free
-    # node:sqlite needs Node 22.13+; pin a modern LTS
+    rootDir: sg-bot
+    # Node version from sg-bot's package.json engines field
     envVars:
       - key: NODE_VERSION
-        value: "24"
+        value: "20"
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: "10000"
-      # REQUIRED — must match the site's public URL (set after first deploy)
-      # e.g. https://verdant-customs.onrender.com
-      - key: BASE_URL
+        value: "12238"
+      # Base URL for website/API links
+      - key: SG_SITE_URL
         sync: false
-      # REQUIRED — Discord app credentials (Dashboard → Environment)
-      - key: DISCORD_CLIENT_ID
+      # Discord credentials
+      - key: DISCORD_TOKEN
         sync: false
-      - key: DISCORD_CLIENT_SECRET
+      - key: SG_GUILD_ID
+        value: "1578369138731122719"
+      - key: SG_OWNER_ID
+        value: "1018449614854176868"
+      # Dock Systems verification
+      - key: DOCK_API_KEY
         sync: false
-      # MUST equal: <BASE_URL>/api/auth/discord/callback
-      - key: DISCORD_REDIRECT_URI
-        sync: false
-      # your Discord user id(s)
-      - key: STAFF_IDS
-        value: "1455196560357982219"
-      - key: DESIGNER_IDS
-        value: "1566490123762143243"
-      # shared secret for the bot -> website bridge
-      - key: BOT_API_KEY
-        sync: false
-      - key: ORDER_QUEUE_LIMIT
-        value: "5"
-      - key: VIDEO_MAX_MB
-        value: "512"
-      - key: SESSION_SECRET
-        generateValue: true
-      - key: DEV_LOGIN
-        value: "0"
+      # Bot config
+      - key: SG_DEFAULT_TAX
+        value: "30"
+      - key: SG_REQUIRE_VERIFIED
+        value: "true"
+      - key: SG_DATA_FILE
+        value: "./data/store.json"
     buildCommand: npm install
     startCommand: npm start
-    healthCheckPath: /api/services
+    healthCheckPath: /api/health
