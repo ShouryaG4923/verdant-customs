@@ -493,14 +493,15 @@ async function handlePreview(interaction) {
   const payload = giveawayEmbed(previewShape(interaction, draft), 0);
   return interaction.reply({
     content: "**Preview only.** Nothing has been posted yet — press **Post Giveaway** when you are happy with it.",
-    embeds: payload.embeds,
+    ...payload,
     components: [
+      ...payload.components,
       row(
         button("giveaway:build:post", "Post Giveaway", ButtonStyle.Success, { emoji: "🎁" }),
         button("giveaway:build:cancel", "Cancel", ButtonStyle.Danger, { emoji: "✖️" })
       ),
     ],
-    flags: MessageFlags.Ephemeral,
+    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
   });
 }
 

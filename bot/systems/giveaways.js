@@ -407,7 +407,10 @@ async function createFromBuilder(interaction, draft) {
         },
         {
           name: "Requirements",
-          value: giveawayRequirementsEmbed(giveaway).data.description || "Everyone can enter",
+          value: (() => {
+            const req = giveawayRequirementLines(giveaway);
+            return req.length ? req.map(line => `• ${line}`).join("\n") : "Everyone can enter";
+          })(),
           inline: false,
         },
       ],
@@ -654,8 +657,8 @@ async function handleRequirementsButton(interaction) {
     return respondError(interaction, "That giveaway no longer exists.");
   }
   return interaction.reply({
-    embeds: [giveawayRequirementsEmbed(giveaway)],
-    flags: MessageFlags.Ephemeral,
+    ...giveawayRequirementsEmbed(giveaway),
+    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
   });
 }
 

@@ -6,6 +6,8 @@ const {
   ButtonBuilder,
   ButtonStyle,
   ContainerBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   SeparatorBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
@@ -429,10 +431,11 @@ function giveawayRequirementLines(giveaway) {
   const lines = [];
   if (giveaway.require_verified) lines.push("Be a verified member");
   if (Number(giveaway.require_messages) > 0) {
-    lines.push(`Have at least **${Number(giveaway.require_messages)}** messages in general chat`);
+    lines.push(`Have sent **${Number(giveaway.require_messages)}+ valid messages** (not spam) in the whole server`);
   }
-  if (giveaway.require_roblox_group) lines.push("Be in the Verdant Customs Roblox group");
+  if (giveaway.require_roblox_group) lines.push("Be part of the Verdant Customs Roblox group (https://www.roblox.com/communities/44727467/Verdant-Customs#!/about)");
   if (giveaway.required_role) lines.push(`Have the <@&${giveaway.required_role}> role`);
+  lines.push("Have invited **3+ friends** to the server (manual verification)");
   return lines;
 }
 
@@ -447,93 +450,134 @@ function giveawayEmbed(giveaway, entryCount) {
   }
 
   const requirements = giveawayRequirementLines(giveaway);
-  const fields = [
-    { name: "Winners", value: String(giveaway.winners_count), inline: true },
-    { name: "Entries", value: String(entryCount), inline: true },
-    {
-      name: "Winner selection",
-      value:
-        giveaway.winner_mode === "manual"
-          ? "Chosen by the host from real entries"
-          : "Random draw from real entries",
-      inline: true,
-    },
-  ];
-  if (giveaway.robux_amount) {
-    fields.push({ name: "Robux value", value: String(giveaway.robux_amount), inline: true });
-  }
-  fields.push({
-    name: "Requirements",
-    value: requirements.length ? requirements.map(line => `• ${line}`).join("\n") : "Everyone can enter",
-    inline: false,
-  });
-  if (winners.length) {
-    fields.push({
-      name: "Winner(s)",
-      value: winners.map(id => `<@${id}>`).join(", "),
-      inline: false,
-    });
+  const winnerMode = giveaway.winner_mode === "manual"
+    ? "Chosen by the host from real entries"
+    : "Random draw from real entries";
+
+  const container = new ContainerBuilder().setAccentColor(active ? COLORS.brightGreen : COLORS.deepGreen);
+  const divider = () => new SeparatorBuilder().setSpacing(2).setDivider(true);
+
+  // Banner image at top
+  const bannerUrl = giveaway.banner_url || giveawayBannerUrl();
+  if (bannerUrl) {
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(bannerUrl))
+    );
   }
 
-  const description = active
+  // Title section
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# 🎁 ${giveaway.prize}`)
+  );
+
+  // Status & timing
+  const statusLines = active
     ? [
-        `Ends <t:${Math.floor(giveaway.ends_at / 1000)}:R> · <t:${Math.floor(giveaway.ends_at / 1000)}:f>`,
-        "",
-        `Hosted by <@${giveaway.host_id || "0"}>`,
-        "",
-        "Tap **Join Giveaway** for your chance to win.",
-      ].join("\n")
+        `⏳ Ends <t:${Math.floor(giveaway.ends_at / 1000)}:R> · <t:${Math.floor(giveaway.ends_at / 1000)}:f>`,
+        `👤 Hosted by <@${giveaway.host_id || "0"}>`,
+      ]
     : awaiting
       ? [
-          "Entries are closed. The host is choosing the winner(s) from the real entries.",
-          "",
-          `Hosted by <@${giveaway.host_id || "0"}>`,
-        ].join("\n")
-      : ["This giveaway has ended.", "", `Hosted by <@${giveaway.host_id || "0"}>`].join("\n");
+          "⏳ Entries closed — host is choosing winner(s) from real entries",
+          `👤 Hosted by <@${giveaway.host_id || "0"}>`,
+        ]
+      : [
+          "✅ Giveaway ended",
+          `👤 Hosted by <@${giveaway.host_id || "0"}>`,
+        ];
 
-  const embed = brandEmbed({
-    title: `Giveaway · ${giveaway.prize}`,
-    description,
-    image: giveaway.banner_url || giveawayBannerUrl(),
-    fields,
-    color: active ? COLORS.brightGreen : COLORS.deepGreen,
-  });
-  if (giveaway.footer) embed.setFooter({ text: String(giveaway.footer).slice(0, 2048) });
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(statusLines.join("\n"))
+  );
+
+  container.addSeparatorComponents(divider());
+
+  // Stats section
+  const statsLines = [
+    `🏆 **Winners:** ${giveaway.winners_count}`,
+    `🎫 **Entries:** ${entryCount}`,
+    `🎲 **Selection:** ${winnerMode}`,
+  ];
+  if (giveaway.robux_amount) {
+    statsLines.push(`💰 **Robux Value:** ${giveaway.robux_amount}`);
+  }
+
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(statsLines.join("\n"))
+  );
+
+  container.addSeparatorComponents(divider());
+
+  // Requirements section
+  const reqLines = requirements.length
+    ? requirements.map(line => `• ${line}`).join("\n")
+    : "Everyone can enter";
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`**Requirements:**\n${reqLines}`)
+  );
+
+  // Winners (if ended)
+  if (winners.length) {
+    container.addSeparatorComponents(divider());
+    container.addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(
+        `🏆 **Winner(s):** ${winners.map(id => `<@${id}>`).join(", ")}`
+      )
+    );
+  }
+
+  // Footer
+  const footerText = giveaway.footer || brandFooter();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`-# ${footerText}`)
+  );
+
+  // Buttons
+  container.addActionRowComponents(
+    row(
+      button(`giveaway:enter:${giveaway.id}`, active ? "Join Giveaway" : "Giveaway Ended", ButtonStyle.Success, {
+        disabled: !active,
+        emoji: "🎁",
+      }),
+      button(`giveaway:requirements:${giveaway.id}`, "Requirements", ButtonStyle.Secondary, {
+        emoji: "📋",
+      })
+    )
+  );
 
   return {
-    embeds: [embed],
-    components: [
-      row(
-        button(`giveaway:enter:${giveaway.id}`, active ? "Join Giveaway" : "Giveaway Ended", ButtonStyle.Success, {
-          disabled: !active,
-          emoji: "🎁",
-        }),
-        button(`giveaway:requirements:${giveaway.id}`, "Requirements", ButtonStyle.Secondary, {
-          emoji: "📋",
-        })
-      ),
-    ],
+    components: [container],
+    flags: MessageFlags.IsComponentsV2,
+    allowedMentions: { parse: [] },
   };
 }
 
 function giveawayRequirementsEmbed(giveaway) {
   const requirements = giveawayRequirementLines(giveaway);
-  const lines = requirements.length ? requirements.map(line => `• ${line}`) : ["• Everyone can enter"];
-  if (giveaway.winner_mode === "manual") {
-    lines.push("• The winner is chosen by the host from the people who actually entered");
-  } else {
-    lines.push("• The winner is drawn at random from the people who actually entered");
-  }
-  const fields = [];
-  if (giveaway.requirements) {
-    fields.push({ name: "Extra notes", value: String(giveaway.requirements).slice(0, 1024), inline: false });
-  }
-  return brandEmbed({
-    title: `Requirements · ${giveaway.prize}`,
-    description: lines.join("\n"),
-    fields,
-    color: COLORS.deepGreen,
-  });
+  const lines = requirements.length ? requirements.map(line => `• ${line}`).join("\n") : "Everyone can enter";
+
+  const container = new ContainerBuilder().setAccentColor(COLORS.deepGreen);
+  const divider = () => new SeparatorBuilder().setSpacing(2).setDivider(true);
+
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`**Requirements · ${giveaway.prize}**\n${lines}`)
+  );
+
+  container.addSeparatorComponents(divider());
+
+  container.addActionRowComponents(
+    row(
+      button(`giveaway:requirements:${giveaway.id}`, "View Requirements", ButtonStyle.Secondary, {
+        emoji: "📋",
+      })
+    )
+  );
+
+  return {
+    components: [container],
+    flags: MessageFlags.IsComponentsV2,
+    allowedMentions: { parse: [] },
+  };
 }
 
 /* -------------------------------------------------------------- giveaways */
