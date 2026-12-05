@@ -277,8 +277,7 @@ function storePanel() {
   container.addActionRowComponents(
     row(
       button("sg:order:start", "Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
-      linkButton(BRAND.name, SITE, EMOJI.designer),
-      button("sg:pay:info", "Payments", ButtonStyle.Secondary, { emoji: EMOJI.info })
+      button("sg:portfolio:view", "Portfolio", ButtonStyle.Secondary, { emoji: EMOJI.designer })
     )
   );
   container.addTextDisplayComponents(text(footer()));

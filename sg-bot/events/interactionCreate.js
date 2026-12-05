@@ -10,6 +10,7 @@ const reviews = require("../systems/reviews");
 const info = require("../systems/info");
 const payments = require("../systems/payments");
 const support = require("../systems/support");
+const portfolio = require("../systems/portfolio");
 
 async function route(interaction, client) {
   if (interaction.isChatInputCommand()) {
@@ -31,6 +32,7 @@ async function route(interaction, client) {
     if (scope === "review") return reviews.handleButton(interaction);
     if (scope === "pay") return payments.handleButton(interaction);
     if (scope === "support") return support.handleButton(interaction);
+    if (scope === "portfolio") return portfolio.handleButton(interaction);
     if (["help", "terms", "guidelines", "howto", "services"].includes(scope)) {
       return info.handleButton(interaction);
     }
