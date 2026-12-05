@@ -236,9 +236,7 @@ function dashboardPanel(layout, statusMap) {
     row(
       button("sg:help", "Help", ButtonStyle.Primary, { emoji: EMOJI.support }),
       button("sg:support:start", "Support", ButtonStyle.Secondary, { emoji: EMOJI.support }),
-      servicesChannel
-        ? linkButton("Services", channelUrl(GUILD_ID, servicesChannel), EMOJI.designer)
-        : button("sg:services", "Services", ButtonStyle.Secondary, { emoji: EMOJI.designer })
+      linkButton(BRAND.name, SITE, EMOJI.designer)
     )
   );
   container.addTextDisplayComponents(text(footer()));
@@ -279,8 +277,8 @@ function storePanel() {
   container.addActionRowComponents(
     row(
       button("sg:order:start", "Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
-      button("sg:pay:info", "Payments", ButtonStyle.Secondary, { emoji: EMOJI.info }),
-      button("sg:terms", "Purchase Terms", ButtonStyle.Secondary, { emoji: EMOJI.info })
+      linkButton(BRAND.name, SITE, EMOJI.designer),
+      button("sg:pay:info", "Payments", ButtonStyle.Secondary, { emoji: EMOJI.info })
     )
   );
   container.addTextDisplayComponents(text(footer()));
@@ -295,8 +293,7 @@ function orderPanel(layout, statusMap) {
     text(
       [
         `## ${EMOJI.designer} Services`,
-        "Welcome to our Services Hub. We're glad you decided to order with us.",
-        "You can order using the button below. By placing an order you automatically agree to the purchase terms linked below.",
+        "You can place your high-quality commission right here! We tailor our products to your standards, the right way. Below you can see the availability of the current product.",
         "",
         `**Clothing sets · ${PRICE}**`,
         `**Single shirt or pants · ${PRICE_SINGLE}**`,
@@ -308,20 +305,17 @@ function orderPanel(layout, statusMap) {
   container.addTextDisplayComponents(
     text(
       [
-        `### ${EMOJI.designer} What we design`,
-        ...SERVICES.map(service => `${EMOJI.arrow} **${service.label}** · ${service.price}`),
+        `### ${EMOJI.orderstatus} Availability`,
+        statusLines(statusMap),
       ].join("\n")
     )
   );
   container.addSeparatorComponents(divider());
-  container.addTextDisplayComponents(
-    text(`### ${EMOJI.orderstatus} Order status\n${statusLines(statusMap)}`)
-  );
   container.addActionRowComponents(
     row(
-      button("sg:order:start", "Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
-      button("sg:status", "Status", ButtonStyle.Secondary, { emoji: EMOJI.activity }),
-      button("sg:terms", "Purchase Terms", ButtonStyle.Secondary, { emoji: EMOJI.info })
+      button("sg:order:start", "Begin Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
+      linkButton(BRAND.name, SITE, EMOJI.designer),
+      button("sg:support:start", "Support", ButtonStyle.Secondary, { emoji: EMOJI.support })
     )
   );
   container.addTextDisplayComponents(text(footer()));
