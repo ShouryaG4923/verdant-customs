@@ -301,11 +301,13 @@ function orderPanel(layout, statusMap) {
     )
   );
   container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(`✅ **Services are Open** — place your order below.`)
+  );
   container.addActionRowComponents(
     row(
       button("sg:order:start", "Begin Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
-      linkButton(BRAND.name, SITE, EMOJI.designer),
-      button("sg:support:start", "Support", ButtonStyle.Secondary, { emoji: EMOJI.support })
+      button("sg:order:queue", "View Queue", ButtonStyle.Secondary, { emoji: EMOJI.orderstatus })
     )
   );
   container.addTextDisplayComponents(text(footer()));
