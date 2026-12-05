@@ -28,9 +28,34 @@ async function lookupUsername(username) {
 }
 
 async function lookupDock(discordId, guildId) {
-  const key = (process.env.DOCK_API_KEY || "").trim();
+  const key = (process.env.DOCK_API_KEY || process.env.DOCKSYS_API_KEY || "").trim();
   if (!key) return null;
 
+  // Try the v1 user endpoint first (matches verify-system zip)
+  try {
+    const v1Res = await fetch(`https://api.docksys.xyz/v1/user?id=${discordId}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+
+    if (v1Res && v1Res.ok) {
+      const v1Data = await v1Res.json().catch(() => null);
+      if (v1Data?.robloxId) {
+        const user = await getUser(v1Data.robloxId);
+        if (user) {
+          return {
+            id: String(v1Data.robloxId),
+            username: v1Data.username || user.name,
+            displayName: user.displayName || v1Data.username || user.name,
+          };
+        }
+      }
+    }
+  } catch (err) {
+    // fall through to legacy endpoint
+  }
+
+  // Fallback: public discord-to-roblox endpoint
   const url = new URL("https://api.docksys.xyz/api/v1/public/discord-to-roblox");
   url.searchParams.set("discordId", String(discordId));
   url.searchParams.set("guildId", String(guildId));

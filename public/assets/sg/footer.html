@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SG's Studios — Footer 2000×120</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:2000px;height:120px;overflow:hidden;background:#070203}
+  .footer{
+    position:relative;width:2000px;height:120px;overflow:hidden;
+    display:flex;align-items:center;gap:24px;padding:0 56px;
+    background:
+      radial-gradient(900px 180px at 18% 50%, rgba(232,29,30,.24), transparent 70%),
+      linear-gradient(90deg,#120305 0%,#1a0407 45%,#070203 100%);
+    font-family:"Outfit",sans-serif;color:#fff;
+  }
+  .topline{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#e81d1e 35%,#ff8a8c 50%,#e81d1e 65%,transparent)}
+  .grid{position:absolute;inset:0;opacity:.08;background-image:linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px);background-size:80px 100%}
+  .logo{position:relative;width:74px;height:74px;border-radius:18px;object-fit:cover;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);flex:none}
+  .brand{position:relative;display:flex;flex-direction:column;gap:6px}
+  .name{font-size:26px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;line-height:1}
+  .tag{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.48);font-weight:500}
+  .right{position:relative;margin-left:auto;text-align:right;display:flex;flex-direction:column;gap:7px}
+  .line1{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+  .line2{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#ff8a8c}
+  .spark{position:absolute;color:rgba(255,255,255,.5);text-shadow:0 0 16px rgba(255,80,84,.6)}
+  .s1{right:300px;top:22px;font-size:18px;opacity:.6}
+  .s2{right:150px;bottom:18px;font-size:14px;opacity:.4}
+</style>
+</head>
+<body>
+<div class="footer">
+  <div class="grid"></div>
+  <div class="topline"></div>
+  <img class="logo" src="logo.png" alt="SG's Studios">
+  <div class="brand">
+    <div class="name">SG's Studios</div>
+    <div class="tag">Design that defines you</div>
+  </div>
+  <div class="right">
+    <div class="line1">Custom clothing orders</div>
+    <div class="line2">discord.gg/MaTeSVhjtZ</div>
+  </div>
+  <div class="spark s1">✦</div>
+  <div class="spark s2">✦</div>
+</div>
+<script>window.footerReady = document.fonts.ready.then(() => new Promise(r => setTimeout(r, 300)));</script>
+</body>
+</html>

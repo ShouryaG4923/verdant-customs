@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SG's Studios — Banner 2000×600</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:2000px;height:600px;overflow:hidden;background:#050203}
+  .banner{
+    position:relative;width:2000px;height:600px;overflow:hidden;
+    background:
+      radial-gradient(1100px 620px at 16% 50%, rgba(232,29,30,.38), transparent 65%),
+      radial-gradient(950px 600px at 90% 18%, rgba(60,120,255,.16), transparent 60%),
+      linear-gradient(115deg,#120305 0%,#1a0407 45%,#070203 100%);
+    font-family:"Outfit",sans-serif;color:#fff;
+  }
+  .grid{
+    position:absolute;inset:0;opacity:.14;
+    background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);
+    background-size:92px 92px;
+    mask-image:radial-gradient(ellipse at 35% 50%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(ellipse at 35% 50%,#000 0%,transparent 72%);
+  }
+  .glow{position:absolute;left:70px;top:50%;width:520px;height:520px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(232,29,30,.42),rgba(232,29,30,.08) 55%,transparent 75%);filter:blur(20px)}
+  .logo{position:absolute;left:130px;top:50%;width:380px;height:380px;transform:translateY(-50%);border-radius:78px;box-shadow:0 34px 90px rgba(0,0,0,.62),0 0 0 2px rgba(255,255,255,.1);object-fit:cover}
+  .divider{position:absolute;left:590px;top:118px;bottom:118px;width:1px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.28),transparent)}
+  .copy{position:absolute;left:660px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:18px}
+  .eyebrow{font-size:20px;letter-spacing:.44em;text-transform:uppercase;color:#ff8a8c;font-weight:600}
+  h1{font-size:112px;line-height:.92;font-weight:800;letter-spacing:-.03em;text-shadow:0 22px 66px rgba(0,0,0,.5)}
+  h1 em{font-style:normal;color:#ff3b3e}
+  .sub{font-size:24px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.68);font-weight:500}
+  .select{display:inline-flex;align-items:center;gap:16px;margin-top:8px;padding:14px 24px;border:2px solid rgba(90,160,255,.85);background:rgba(42,92,190,.35);width:max-content;box-shadow:0 0 36px rgba(60,120,255,.18)}
+  .select .dot{width:11px;height:11px;border-radius:50%;background:#5aa0ff;box-shadow:0 0 16px #5aa0ff}
+  .select span{font-size:34px;font-weight:500;letter-spacing:.01em;color:#dbe9ff}
+  .select b{font-weight:700;color:#fff}
+  .footer{position:absolute;right:72px;bottom:46px;font-size:16px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.38)}
+  .spark{position:absolute;color:rgba(255,255,255,.6);font-size:34px;text-shadow:0 0 20px rgba(255,80,84,.6)}
+  .s1{right:150px;top:86px;font-size:24px;opacity:.7}
+  .s2{right:320px;top:350px;font-size:20px;opacity:.5}
+  .s3{left:540px;bottom:92px;font-size:18px;opacity:.4}
+</style>
+</head>
+<body>
+<div class="banner" id="banner">
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <img class="logo" src="logo.png" alt="SG's Studios">
+  <div class="divider"></div>
+  <div class="copy">
+    <div class="eyebrow">Sɢ'ꜱ Sᴛᴜᴅɪᴏꜱ</div>
+    <h1>Design <em>that</em><br>defines you.</h1>
+    <div class="sub">Custom clothing orders</div>
+    <div class="select"><i class="dot"></i><span>browse <b>SG's studio</b></span></div>
+  </div>
+  <div class="footer">SG'S STUDIOS · 2026</div>
+  <div class="spark s1">✦</div>
+  <div class="spark s2">✦</div>
+  <div class="spark s3">✦</div>
+</div>
+<script>window.bannerReady = document.fonts.ready.then(() => new Promise(r => setTimeout(r, 400)));</script>
+</body>
+</html>

@@ -590,22 +590,25 @@ function statusBoard(statusMap) {
 function verifyPanel() {
   const container = new ContainerBuilder().setAccentColor(BRAND.color);
   container.addMediaGalleryComponents(bannerGallery());
-  container.addSectionComponents(
-    section(
-      [
-        `## ${EMOJI.verified} Verification`,
-        `Welcome to **${BRAND.name}**.`,
-        "",
-        `To access our full range of resources and services, all members must complete verification through Dock.`,
-        "",
-        `This securely links your Discord and Roblox accounts, helping us keep the **${BRAND.name}** community organized and connected.`,
-      ].join("\n"),
-      BRAND.logo
+  container.addTextDisplayComponents(
+    text(`## ${EMOJI.verified} Verification Panel`)
+  );
+  container.addTextDisplayComponents(
+    text(
+      `Welcome to **${BRAND.name}**. To access our full range of resources and services, all members must verify their Roblox account through **Dock Systems**.\n\nThis securely links your Discord and Roblox accounts, helping us keep the community organized and connected.`
     )
   );
   container.addSeparatorComponents(divider());
-  container.addActionRowComponents(
-    row(button("sg:verify:start", "Verify", ButtonStyle.Primary, { emoji: EMOJI.verified }))
+  container.addSectionComponents(
+    section(
+      [`Verify using the button here:`],
+      BRAND.logo
+    ),
+    new ButtonBuilder()
+      .setCustomId("sg:verify:start")
+      .setLabel("Begin Verification")
+      .setStyle(ButtonStyle.Secondary)
+      .setEmoji(EMOJI.verified)
   );
   container.addTextDisplayComponents(text(footer()));
   container.addMediaGalleryComponents(footerGallery());
@@ -629,8 +632,8 @@ function verificationConfirm(user) {
   );
   container.addActionRowComponents(
     row(
-      button(`sg:verify:continue:${user.id}`, "Continue", ButtonStyle.Primary),
-      button("sg:cancel", "Cancel", ButtonStyle.Secondary)
+      linkButton("Change Account", "https://docksys.xyz/account", EMOJI.activity),
+      button(`sg:verify:continue:${user.id}`, "Continue", ButtonStyle.Success)
     )
   );
   return ephemeral(container);

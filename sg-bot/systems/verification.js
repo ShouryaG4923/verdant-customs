@@ -95,7 +95,7 @@ async function start(interaction) {
     return interaction.reply(ui.errorPanel("Verification is only available inside the server."));
   }
 
-  const dockKey = (process.env.DOCK_API_KEY || "").trim();
+  const dockKey = (process.env.DOCK_API_KEY || process.env.DOCKSYS_API_KEY || "").trim();
   if (!dockKey) {
     return showModal(interaction);
   }

@@ -134,6 +134,7 @@ const LAYOUT = Object.freeze({
     marketplace: "🛍️・Marketplace",
     community: "💬・Community",
     orders: "🧾・Order Tickets",
+    support: "🎫・Support Tickets",
   },
   channels: {
     home: "home",
@@ -149,6 +150,7 @@ const LAYOUT = Object.freeze({
     chat: "chat",
     media: "media",
     commands: "commands",
+    support: "support",
   },
   // Existing channels from the first layout are renamed and moved instead of duplicated.
   legacy: {

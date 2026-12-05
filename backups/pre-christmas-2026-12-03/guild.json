@@ -1,0 +1,3553 @@
+{
+  "id": "1454796096223318103",
+  "name": "✦ Verdant Customs ✦",
+  "icon": "faea2ca8d1744e7c1e5dfffde00ca182",
+  "description": "Welcome to Verdant Customs, a cheap, high quality design server bringing people multi-purpose designs for a reasonable price, we host active events and giveaways, come join us to help us grow as a community!",
+  "home_header": "504b6573aeb1126d9fe74150499459df",
+  "splash": "ba8c1924121dff5f5922f861735cc66e",
+  "discovery_splash": null,
+  "features": [
+    "AUDIO_BITRATE_384_KBPS",
+    "ROLE_ICONS",
+    "VANITY_URL",
+    "VIDEO_QUALITY_720_60FPS",
+    "TIERLESS_BOOSTING",
+    "ANIMATED_BANNER",
+    "GUILD_SERVER_GUIDE",
+    "AUDIO_BITRATE_256_KBPS",
+    "VIDEO_QUALITY_1080_60FPS",
+    "STAGE_CHANNEL_VIEWERS_300",
+    "STAGE_CHANNEL_VIEWERS_150",
+    "ENHANCED_ROLE_COLORS",
+    "MAX_FILE_SIZE_50_MB",
+    "GUILD_ONBOARDING_HAS_PROMPTS",
+    "GUILD_TAGS",
+    "VIDEO_BITRATE_ENHANCED",
+    "ANIMATED_ICON",
+    "COMMUNITY",
+    "NEWS",
+    "GUILD_ONBOARDING",
+    "PIN_PERMISSION_MIGRATION_COMPLETE",
+    "STAGE_CHANNEL_VIEWERS_50",
+    "BANNER",
+    "AUTO_MODERATION",
+    "GUILD_TAGS_BADGE_PACK_CREEPY_CRAWLIES",
+    "AUDIO_BITRATE_128_KBPS",
+    "INVITE_SPLASH",
+    "GUILD_ONBOARDING_EVER_ENABLED",
+    "MAX_FILE_SIZE_100_MB",
+    "SOUNDBOARD",
+    "BYPASS_SLOWMODE_PERMISSION_MIGRATION_COMPLETE"
+  ],
+  "banner": "6cec6ec61e30439e614a7f6e9a4b897e",
+  "owner_id": "1018449614854176868",
+  "application_id": null,
+  "region": "us-central",
+  "afk_channel_id": null,
+  "afk_timeout": 300,
+  "system_channel_id": null,
+  "system_channel_flags": 13,
+  "widget_enabled": true,
+  "widget_channel_id": null,
+  "verification_level": 2,
+  "verification_role_id": null,
+  "roles": [
+    {
+      "id": "1454796096223318103",
+      "name": "@everyone",
+      "description": null,
+      "permissions": "2222085186637377",
+      "position": 0,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1454824376812834950",
+      "name": "🔒",
+      "description": null,
+      "permissions": "8",
+      "position": 96,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1454855485642641654",
+      "name": "Server Booster",
+      "description": null,
+      "permissions": "2177726764387905",
+      "position": 47,
+      "color": 59498,
+      "colors": {
+        "primary_color": 59498,
+        "secondary_color": 47182,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": true,
+      "mentionable": false,
+      "icon": "5bc6236d573017882da2aaffccfe683a",
+      "unicode_emoji": null,
+      "tags": {
+        "premium_subscriber": null
+      },
+      "flags": 0
+    },
+    {
+      "id": "1454858682641682544",
+      "name": "Giveaway",
+      "description": null,
+      "permissions": "0",
+      "position": 25,
+      "color": 65458,
+      "colors": {
+        "primary_color": 65458,
+        "secondary_color": 53632,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "9f3ccac66a42dd0455cec6f3987147f8",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1454858805186920560",
+      "name": "Events",
+      "description": null,
+      "permissions": "0",
+      "position": 24,
+      "color": 13958989,
+      "colors": {
+        "primary_color": 13958989,
+        "secondary_color": 11589888,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "3236eda0cdbe10337fdc9435ff7a2b6e",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1454858895775236246",
+      "name": "Announcements",
+      "description": null,
+      "permissions": "0",
+      "position": 26,
+      "color": 58879,
+      "colors": {
+        "primary_color": 58879,
+        "secondary_color": 45311,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "8c3a99ab2535b2f0e0c96fc34340529b",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1454859761240641607",
+      "name": "Notable",
+      "description": null,
+      "permissions": "4535522526785",
+      "position": 45,
+      "color": 4063086,
+      "colors": {
+        "primary_color": 4063086,
+        "secondary_color": 51283,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "c331b9018a7179658f7818eb7e535116",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1454859978275033162",
+      "name": "Content Creator",
+      "description": null,
+      "permissions": "4535522545217",
+      "position": 28,
+      "color": 41522,
+      "colors": {
+        "primary_color": 41522,
+        "secondary_color": 29206,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "36966e48b88f4ab21a3830db64bc8792",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1454860186203324426",
+      "name": "PRC Official",
+      "description": null,
+      "permissions": "0",
+      "position": 30,
+      "color": 46658,
+      "colors": {
+        "primary_color": 46658,
+        "secondary_color": 34342,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "bced4f3c17512a83274d8610707ad5c4",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1454860272924623084",
+      "name": "Helper",
+      "description": null,
+      "permissions": "40819473370689",
+      "position": 29,
+      "color": 44090,
+      "colors": {
+        "primary_color": 44090,
+        "secondary_color": 31774,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "6fc0e071faf30b72a4d8da4db74e831b",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1454875526899433533",
+      "name": "Verified",
+      "description": null,
+      "permissions": "0",
+      "position": 41,
+      "color": 3014498,
+      "colors": {
+        "primary_color": 3014498,
+        "secondary_color": 48204,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "7e5f1b804835a96f7f164c6690eb050e",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1455196560357982219",
+      "name": "Executive Board",
+      "description": null,
+      "permissions": "0",
+      "position": 92,
+      "color": 57718,
+      "colors": {
+        "primary_color": 57718,
+        "secondary_color": 46660,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "7643ae5647bf7b264e6d0a1e9e96eff9",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1455607562027274240",
+      "name": "Community Member",
+      "description": null,
+      "permissions": "0",
+      "position": 42,
+      "color": 773446,
+      "colors": {
+        "primary_color": 773446,
+        "secondary_color": 38458,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "bdbe918a9d9a51761762232a9b7033d4",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1455748203688497267",
+      "name": "Staff Blacklist",
+      "description": null,
+      "permissions": "0",
+      "position": 16,
+      "color": 16732754,
+      "colors": {
+        "primary_color": 16732754,
+        "secondary_color": 13840175,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "22f225967bca13ac07269038b67c71eb",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1455773998964150437",
+      "name": "Discohook Utils",
+      "description": null,
+      "permissions": "6755675191733312",
+      "position": 8,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": true,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "tags": {
+        "bot_id": "792842038332358656"
+      },
+      "flags": 0
+    },
+    {
+      "id": "1461929106097832051",
+      "name": "Dyno",
+      "description": null,
+      "permissions": "6756913403751615",
+      "position": 7,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": true,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "tags": {
+        "bot_id": "155149108183695360"
+      },
+      "flags": 0
+    },
+    {
+      "id": "1464749775046836365",
+      "name": "Notable+",
+      "description": null,
+      "permissions": "0",
+      "position": 46,
+      "color": 5111674,
+      "colors": {
+        "primary_color": 5111674,
+        "secondary_color": 54362,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "c29fcc944bc195f7bf91e3c4a495a4f2",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1518975023530901597",
+      "name": "Executive",
+      "description": null,
+      "permissions": "0",
+      "position": 95,
+      "color": 65416,
+      "colors": {
+        "primary_color": 65416,
+        "secondary_color": 51283,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "3733fa1dfd74bc0767348be56d1fb7e8",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1518975164463972465",
+      "name": "Co-Executive",
+      "description": null,
+      "permissions": "0",
+      "position": 94,
+      "color": 62850,
+      "colors": {
+        "primary_color": 62850,
+        "secondary_color": 49742,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "2f91e2e95e666e2dd004045703dcf7fb",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1518975213101121597",
+      "name": "Supervisor",
+      "description": null,
+      "permissions": "0",
+      "position": 88,
+      "color": 53739,
+      "colors": {
+        "primary_color": 53739,
+        "secondary_color": 42177,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "a98669fd2aa46b14b9a30cdd7dd53655",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1518975218402721843",
+      "name": "Manager",
+      "description": null,
+      "permissions": "0",
+      "position": 89,
+      "color": 56309,
+      "colors": {
+        "primary_color": 56309,
+        "secondary_color": 44747,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "53c794cc1181c0d1ef9e9087d5261913",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1519809466449789131",
+      "name": "▬▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 91,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1519810202566787234",
+      "name": "▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 3,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1519811092438581368",
+      "name": "▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 2,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1519813020761591809",
+      "name": "Bots",
+      "description": null,
+      "permissions": "0",
+      "position": 27,
+      "color": 55807,
+      "colors": {
+        "primary_color": 55807,
+        "secondary_color": 37354,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "aeccaa95a54020a78c4f6205f24f4f93",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1519815250336022691",
+      "name": "Activity",
+      "description": null,
+      "permissions": "0",
+      "position": 23,
+      "color": 12123955,
+      "colors": {
+        "primary_color": 12123955,
+        "secondary_color": 9425920,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "8a2ecd32f67a6736fd43eed6ad44c6b0",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1519818096729129011",
+      "name": "▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 1,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1519879348952240228",
+      "name": "new role",
+      "description": null,
+      "permissions": "0",
+      "position": 17,
+      "color": 13934615,
+      "colors": {
+        "primary_color": 13934615,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": "🎁",
+      "flags": 0
+    },
+    {
+      "id": "1541494497782009928",
+      "name": "The Secretary™",
+      "description": null,
+      "permissions": "1394656931071",
+      "position": 6,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": true,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "tags": {
+        "bot_id": "1382221868869746739"
+      },
+      "flags": 0
+    },
+    {
+      "id": "1566490123762143243",
+      "name": "Creative Team",
+      "description": null,
+      "permissions": "1720707884371521",
+      "position": 69,
+      "color": 12645632,
+      "colors": {
+        "primary_color": 12645632,
+        "secondary_color": 9622528,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "1dd9e58ffdd6fc2095ab3ee21f280daf",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1566490174593044621",
+      "name": "Junior Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 64,
+      "color": 59296,
+      "colors": {
+        "primary_color": 59296,
+        "secondary_color": 47480,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "57820f3a7ab9bbf4259f635696c6c9e8",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1566490225419620382",
+      "name": "Senior Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 66,
+      "color": 63408,
+      "colors": {
+        "primary_color": 63408,
+        "secondary_color": 51592,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "e5e558a7bac404e01c98d75143367367",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1566490259481428148",
+      "name": "Lead Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 67,
+      "color": 65464,
+      "colors": {
+        "primary_color": 65464,
+        "secondary_color": 53648,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "7d240ea101a56510a772a514a1e8a238",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1576319263525048472",
+      "name": "▬▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 84,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1576319389718806609",
+      "name": "Livery Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 60,
+      "color": 9759488,
+      "colors": {
+        "primary_color": 9759488,
+        "secondary_color": 6994944,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "cc362dc4bafd517d547ba0a704f62c3c",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1576319745085669456",
+      "name": "Graphic Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 61,
+      "color": 10417408,
+      "colors": {
+        "primary_color": 10417408,
+        "secondary_color": 7521280,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "1d71c4ec9d12b0d9dbed68cb6739dbf5",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1576319997582643605",
+      "name": "Uniform Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 59,
+      "color": 9101568,
+      "colors": {
+        "primary_color": 9101568,
+        "secondary_color": 6468608,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "ecc91d0a3933bddb56fc233066ea0731",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1576320623406350386",
+      "name": "Discord Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 62,
+      "color": 11075328,
+      "colors": {
+        "primary_color": 11075328,
+        "secondary_color": 8047616,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "5fc7090a05cef12b52b67317c97f8d25",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1576985494321889292",
+      "name": "Verdant Customs",
+      "description": null,
+      "permissions": "8",
+      "position": 5,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": true,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "tags": {
+        "bot_id": "1576918320744235111"
+      },
+      "flags": 0
+    },
+    {
+      "id": "1577021640468987904",
+      "name": "Assistant Executive",
+      "description": null,
+      "permissions": "1721826619162615",
+      "position": 93,
+      "color": 60284,
+      "colors": {
+        "primary_color": 60284,
+        "secondary_color": 48201,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "bb5a8b3c899125617e3534ce6dca4e92",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577022397045936138",
+      "name": "Quality Assurance Team",
+      "description": null,
+      "permissions": "1721807559716807",
+      "position": 71,
+      "color": 13434624,
+      "colors": {
+        "primary_color": 13434624,
+        "secondary_color": 10412032,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "270473d8b310f31b03f2bc0212d7b3a1",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577124830518710432",
+      "name": "Developer",
+      "description": null,
+      "permissions": "1721826619162623",
+      "position": 90,
+      "color": 58879,
+      "colors": {
+        "primary_color": 58879,
+        "secondary_color": 47316,
+        "tertiary_color": null
+      },
+      "hoist": true,
+      "managed": false,
+      "mentionable": false,
+      "icon": "985d938532d89fe584dcc4323f169d40",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577573330335309927",
+      "name": "Verdant Customs",
+      "description": null,
+      "permissions": "8",
+      "position": 12,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": true,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "tags": {
+        "bot_id": "1577573094430744576"
+      },
+      "flags": 0
+    },
+    {
+      "id": "1577577644311191577",
+      "name": "Dock",
+      "description": null,
+      "permissions": "8",
+      "position": 4,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": true,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "tags": {
+        "bot_id": "1417331513791348858"
+      },
+      "flags": 0
+    },
+    {
+      "id": "1577585584707473499",
+      "name": "High Rank",
+      "description": null,
+      "permissions": "0",
+      "position": 87,
+      "color": 51169,
+      "colors": {
+        "primary_color": 51169,
+        "secondary_color": 39617,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "5cda73df7a9a5aab17fb4e896628f7a7",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585588515639408",
+      "name": "Oversight Team",
+      "description": null,
+      "permissions": "0",
+      "position": 86,
+      "color": 48613,
+      "colors": {
+        "primary_color": 48613,
+        "secondary_color": 37048,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "9fc96429cbda6a7011fb2439dc6b5fa0",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585592978505758",
+      "name": "Oversight",
+      "description": null,
+      "permissions": "0",
+      "position": 85,
+      "color": 46041,
+      "colors": {
+        "primary_color": 46041,
+        "secondary_color": 34478,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "f5bd2879dcf85a3779d20836bbd346e2",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585596862570647",
+      "name": "Staff Team",
+      "description": null,
+      "permissions": "0",
+      "position": 83,
+      "color": 65480,
+      "colors": {
+        "primary_color": 65480,
+        "secondary_color": 53664,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "11f42937c0eac8f6e8dfc21e364d3b1c",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585600515538970",
+      "name": "Staff of the Month",
+      "description": null,
+      "permissions": "0",
+      "position": 82,
+      "color": 63424,
+      "colors": {
+        "primary_color": 63424,
+        "secondary_color": 51608,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "322b3c8f9fcec73dea19b1a85a6006b7",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585604974219405",
+      "name": "On Leave",
+      "description": null,
+      "permissions": "0",
+      "position": 81,
+      "color": 61368,
+      "colors": {
+        "primary_color": 61368,
+        "secondary_color": 49552,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "57c8f50270a3a5b7876172533412d31d",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585608602157077",
+      "name": "Reduced Activity",
+      "description": null,
+      "permissions": "0",
+      "position": 80,
+      "color": 59312,
+      "colors": {
+        "primary_color": 59312,
+        "secondary_color": 47496,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "508b1ffbb2932599b88c2a13d1d0007e",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585612251336774",
+      "name": "Leave of Absence",
+      "description": null,
+      "permissions": "0",
+      "position": 79,
+      "color": 57256,
+      "colors": {
+        "primary_color": 57256,
+        "secondary_color": 45440,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "9e9ff2014c5c328e8135c0245e6c470f",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585615908642949",
+      "name": "Support Specialist",
+      "description": null,
+      "permissions": "0",
+      "position": 77,
+      "color": 57599,
+      "colors": {
+        "primary_color": 57599,
+        "secondary_color": 45311,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "f5a9a427574fa58ac6af4d40e4966abb",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585619696095307",
+      "name": "Senior Support",
+      "description": null,
+      "permissions": "0",
+      "position": 76,
+      "color": 55033,
+      "colors": {
+        "primary_color": 55033,
+        "secondary_color": 42741,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "d597e05d63f740ce627fd8beb0a5f656",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585623496392724",
+      "name": "Support",
+      "description": null,
+      "permissions": "0",
+      "position": 75,
+      "color": 52467,
+      "colors": {
+        "primary_color": 52467,
+        "secondary_color": 40171,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "c6690613190a9a441ffe20fd22866ae8",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585627254489258",
+      "name": "Junior Support",
+      "description": null,
+      "permissions": "0",
+      "position": 74,
+      "color": 49901,
+      "colors": {
+        "primary_color": 49901,
+        "secondary_color": 37601,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "502c5d6ba5f670d8e1b8cdf9ed664408",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585630714531950",
+      "name": "Support Intern",
+      "description": null,
+      "permissions": "0",
+      "position": 73,
+      "color": 47335,
+      "colors": {
+        "primary_color": 47335,
+        "secondary_color": 35031,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "76effc75eab17f19e571a224905940d6",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585634644856922",
+      "name": "Client Relations",
+      "description": null,
+      "permissions": "0",
+      "position": 72,
+      "color": 65438,
+      "colors": {
+        "primary_color": 65438,
+        "secondary_color": 53624,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "b92f1fac1e9c895a0efcc81d89688283",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585638239379496",
+      "name": "Client",
+      "description": null,
+      "permissions": "0",
+      "position": 44,
+      "color": 63383,
+      "colors": {
+        "primary_color": 63383,
+        "secondary_color": 51568,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "713c772ea6632cd2f791e4740e325fe0",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585641850535936",
+      "name": "Customer",
+      "description": null,
+      "permissions": "0",
+      "position": 43,
+      "color": 61328,
+      "colors": {
+        "primary_color": 61328,
+        "secondary_color": 49512,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "21649a7c9543707aaf9d82b506c5434b",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585645973409802",
+      "name": "Veteran Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 68,
+      "color": 11987712,
+      "colors": {
+        "primary_color": 11987712,
+        "secondary_color": 8965120,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "41ce87da03c14501892d2d5a711b8d82",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585649467400324",
+      "name": "Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 65,
+      "color": 61352,
+      "colors": {
+        "primary_color": 61352,
+        "secondary_color": 49536,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "fdd5987a89d944a0ff257e0a632fd9a6",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585653326159892",
+      "name": "Design Intern",
+      "description": null,
+      "permissions": "0",
+      "position": 63,
+      "color": 57240,
+      "colors": {
+        "primary_color": 57240,
+        "secondary_color": 45424,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "5bc9845387b9be99ac2959cb6ae5f59d",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585657046368327",
+      "name": "GFX Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 58,
+      "color": 8443648,
+      "colors": {
+        "primary_color": 8443648,
+        "secondary_color": 5942272,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "6c60b35e93be232dc6e1e36fbea4c586",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585660808658986",
+      "name": "Logo Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 57,
+      "color": 7785728,
+      "colors": {
+        "primary_color": 7785728,
+        "secondary_color": 5415936,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "8b911aafea34cad745e87752d0cb0c2c",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585664713560084",
+      "name": "Banner Designer",
+      "description": null,
+      "permissions": "0",
+      "position": 56,
+      "color": 7127808,
+      "colors": {
+        "primary_color": 7127808,
+        "secondary_color": 4889600,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "3ddbdc6f725da4bc5e25bb0d0746b7d9",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585668694220881",
+      "name": "Web Developer",
+      "description": null,
+      "permissions": "0",
+      "position": 55,
+      "color": 6469888,
+      "colors": {
+        "primary_color": 6469888,
+        "secondary_color": 4363264,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "9ab4eeb76213a759814476623bf8248f",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585672477483020",
+      "name": "Bot Developer",
+      "description": null,
+      "permissions": "0",
+      "position": 54,
+      "color": 5811968,
+      "colors": {
+        "primary_color": 5811968,
+        "secondary_color": 3836928,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "44d413d57cfa00dd08cf14deff662c75",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585676264800351",
+      "name": "Photographer",
+      "description": null,
+      "permissions": "0",
+      "position": 53,
+      "color": 5154048,
+      "colors": {
+        "primary_color": 5154048,
+        "secondary_color": 3310592,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "bb56a853af30db7c2ed2403718697f08",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585679964315788",
+      "name": "Package Team",
+      "description": null,
+      "permissions": "0",
+      "position": 52,
+      "color": 13958989,
+      "colors": {
+        "primary_color": 13958989,
+        "secondary_color": 11589888,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "c19da57e8baf4636f76c3cbac7565b0a",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585683655037090",
+      "name": "Packer",
+      "description": null,
+      "permissions": "0",
+      "position": 51,
+      "color": 13169981,
+      "colors": {
+        "primary_color": 13169981,
+        "secondary_color": 10800384,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "dd9564e118143bf902ab50e213b0e584",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585687396614184",
+      "name": "Clothing Teacher",
+      "description": null,
+      "permissions": "0",
+      "position": 50,
+      "color": 12380973,
+      "colors": {
+        "primary_color": 12380973,
+        "secondary_color": 10010880,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "8b2add3f346f29e7216d1895f3e85004",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585691234144286",
+      "name": "Bot Development Teacher",
+      "description": null,
+      "permissions": "0",
+      "position": 49,
+      "color": 11591965,
+      "colors": {
+        "primary_color": 11591965,
+        "secondary_color": 9221376,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "dbf98a2b20abd10e2123cf15100c50fc",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585694489059451",
+      "name": "Unverified",
+      "description": null,
+      "permissions": "0",
+      "position": 40,
+      "color": 1965910,
+      "colors": {
+        "primary_color": 1965910,
+        "secondary_color": 45125,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "18657723bebe97bb891b4517ff960945",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585698389762068",
+      "name": "Donator",
+      "description": null,
+      "permissions": "0",
+      "position": 34,
+      "color": 56930,
+      "colors": {
+        "primary_color": 56930,
+        "secondary_color": 44614,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "b6c8d2fd594e94e331a7f21c7a2fa448",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585703330521088",
+      "name": "Contributor",
+      "description": null,
+      "permissions": "0",
+      "position": 33,
+      "color": 54362,
+      "colors": {
+        "primary_color": 54362,
+        "secondary_color": 42046,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "dc80c4df76e8dc24ccf55b16c8bd5d40",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585707042611281",
+      "name": "Former Staff",
+      "description": null,
+      "permissions": "0",
+      "position": 32,
+      "color": 51794,
+      "colors": {
+        "primary_color": 51794,
+        "secondary_color": 39478,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "8c29f84635743311c20651aefe493cd6",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585710716690543",
+      "name": "Partner",
+      "description": null,
+      "permissions": "0",
+      "position": 31,
+      "color": 49226,
+      "colors": {
+        "primary_color": 49226,
+        "secondary_color": 36910,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "06e07f3c1538abf281b7afc5342ad251",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585714432835669",
+      "name": "News",
+      "description": null,
+      "permissions": "0",
+      "position": 22,
+      "color": 55797,
+      "colors": {
+        "primary_color": 55797,
+        "secondary_color": 43253,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "daa57a095de9ed8fe5b8861becbf8fea",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585718253985824",
+      "name": "Order Status",
+      "description": null,
+      "permissions": "0",
+      "position": 21,
+      "color": 52715,
+      "colors": {
+        "primary_color": 52715,
+        "secondary_color": 41195,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "b18e4bc01a0ab22dae61d433cb9eb7b2",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1577585721680732231",
+      "name": "Free Releases",
+      "description": null,
+      "permissions": "0",
+      "position": 20,
+      "color": 49633,
+      "colors": {
+        "primary_color": 49633,
+        "secondary_color": 39137,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "d148b52f78d9e3c33210e8d59e5b0127",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585725468057814",
+      "name": "Opportunities",
+      "description": null,
+      "permissions": "0",
+      "position": 19,
+      "color": 46551,
+      "colors": {
+        "primary_color": 46551,
+        "secondary_color": 37079,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "be5010d1d574a3b97e8e477a12926eaa",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1577585730010751077",
+      "name": "Suspended",
+      "description": null,
+      "permissions": "0",
+      "position": 15,
+      "color": 16740419,
+      "colors": {
+        "primary_color": 16740419,
+        "secondary_color": 15092249,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "8addb193b437a476a3fa6f30d7806baf",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585734624485507",
+      "name": "Under Investigation",
+      "description": null,
+      "permissions": "0",
+      "position": 14,
+      "color": 16747109,
+      "colors": {
+        "primary_color": 16747109,
+        "secondary_color": 16011550,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "fc7300f60138f23302227aaf95e751db",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577585738000765031",
+      "name": "Quarantined",
+      "description": null,
+      "permissions": "0",
+      "position": 13,
+      "color": 16735324,
+      "colors": {
+        "primary_color": 16735324,
+        "secondary_color": 12986408,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "13829fa31ee243d48612f9aab66199cb",
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577591734269902858",
+      "name": "Bot",
+      "description": null,
+      "permissions": "0",
+      "position": 97,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577591780608581728",
+      "name": "▬▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 78,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577591782898667652",
+      "name": "▬▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 70,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577591784912195614",
+      "name": "▬▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 48,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577591786996760616",
+      "name": "▬▬▬▬▬▬▬▬▬▬▬",
+      "description": null,
+      "permissions": "0",
+      "position": 18,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
+      "id": "1577599442301747341",
+      "name": "Clothing",
+      "description": null,
+      "permissions": "0",
+      "position": 39,
+      "color": 8191922,
+      "colors": {
+        "primary_color": 8191922,
+        "secondary_color": 51283,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "d8263c9a0208877b049f881d279ae99d",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1577599446731194459",
+      "name": "Liveries",
+      "description": null,
+      "permissions": "0",
+      "position": 38,
+      "color": 7143336,
+      "colors": {
+        "primary_color": 7143336,
+        "secondary_color": 49230,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "639005e5502817e46c7a21b48b022559",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1577599450954858628",
+      "name": "Graphics",
+      "description": null,
+      "permissions": "0",
+      "position": 37,
+      "color": 6094750,
+      "colors": {
+        "primary_color": 6094750,
+        "secondary_color": 47177,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "4cbdab3c8248e0efd27db0b96fcd957c",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1577599455086256140",
+      "name": "Development",
+      "description": null,
+      "permissions": "0",
+      "position": 36,
+      "color": 5046164,
+      "colors": {
+        "primary_color": 5046164,
+        "secondary_color": 45124,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "6d6648e3e7354b0fa87834424d700578",
+      "unicode_emoji": null,
+      "flags": 1
+    },
+    {
+      "id": "1577599459922018364",
+      "name": "Packages",
+      "description": null,
+      "permissions": "0",
+      "position": 35,
+      "color": 3997578,
+      "colors": {
+        "primary_color": 3997578,
+        "secondary_color": 43071,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": "f488d47e99223618c5b554068b27c881",
+      "unicode_emoji": null,
+      "flags": 1
+    }
+  ],
+  "default_message_notifications": 1,
+  "mfa_level": 0,
+  "explicit_content_filter": 2,
+  "max_presences": null,
+  "max_members": 25000000,
+  "max_stage_video_channel_users": 540,
+  "max_video_channel_users": 25,
+  "vanity_url_code": "verdantcustoms",
+  "premium_tier": 3,
+  "premium_subscription_count": 22,
+  "preferred_locale": "en-US",
+  "rules_channel_id": "1577603596466262041",
+  "safety_alerts_channel_id": "1566878765743738931",
+  "public_updates_channel_id": "1566878765743738931",
+  "hub_type": null,
+  "premium_progress_bar_enabled": true,
+  "premium_progress_bar_enabled_user_updated_at": null,
+  "latest_onboarding_question_id": "1577608171319463984",
+  "nsfw": false,
+  "nsfw_level": 0,
+  "owner_configured_content_level": 0,
+  "emojis": [
+    {
+      "id": "1577577756924051496",
+      "name": "xmas_beanie",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577760581353515",
+      "name": "xmas_bell",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577764721266740",
+      "name": "xmas_bow",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577769808961606",
+      "name": "xmas_bulb",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577775144116224",
+      "name": "xmas_calendar",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577780139266098",
+      "name": "xmas_candle",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577784040103936",
+      "name": "xmas_candy",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577787944996904",
+      "name": "xmas_candy_cane",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577792118194317",
+      "name": "xmas_chimney",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577796140540035",
+      "name": "xmas_cookie",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577800037040209",
+      "name": "xmas_elf_hat",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577804558635210",
+      "name": "xmas_fireplace",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577808811663360",
+      "name": "xmas_fireworks",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577812989050900",
+      "name": "xmas_gift",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577816956870687",
+      "name": "xmas_gifts",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577821109358733",
+      "name": "xmas_gingerbread",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577825949585479",
+      "name": "xmas_gingerbread_house",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577830294749316",
+      "name": "xmas_heart",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577846078177321",
+      "name": "xmas_holly",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577851719385128",
+      "name": "xmas_hot_cocoa",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577855792054385",
+      "name": "xmas_house",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577859969458206",
+      "name": "xmas_ice_skate",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577863631077487",
+      "name": "xmas_icicles",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577871214387320",
+      "name": "xmas_jingle_bells",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577875379589191",
+      "name": "xmas_letter",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577887727362098",
+      "name": "xmas_lights",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577892496285726",
+      "name": "xmas_lollipop",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577896929792151",
+      "name": "xmas_mistletoe",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577901698715648",
+      "name": "xmas_mitten",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577906148737174",
+      "name": "xmas_moon",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577910263611443",
+      "name": "xmas_north_pole",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577915749638204",
+      "name": "xmas_ornament",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577921428725830",
+      "name": "xmas_ornament_drop",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577926474338324",
+      "name": "xmas_party_hat",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577932203892776",
+      "name": "xmas_pinecone",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577936482078871",
+      "name": "xmas_reindeer",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577940462342174",
+      "name": "xmas_santa",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577944207986710",
+      "name": "xmas_santa_hat",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577948884762634",
+      "name": "xmas_sled",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577952831479968",
+      "name": "xmas_sleigh",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577958237937704",
+      "name": "xmas_snow_cloud",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577962755072102",
+      "name": "xmas_snowflake",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577967129726977",
+      "name": "xmas_snowglobe",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577972104429718",
+      "name": "xmas_snowman",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577976474763264",
+      "name": "xmas_sparkle",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577981251944508",
+      "name": "xmas_star",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577985094057984",
+      "name": "xmas_stars",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577989766647890",
+      "name": "xmas_stocking",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577994052968560",
+      "name": "xmas_tree",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577577998117507082",
+      "name": "xmas_wreath",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592870255468726",
+      "name": "active",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592874147651604",
+      "name": "admin",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592877389713508",
+      "name": "announcements",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592880539902033",
+      "name": "arrow",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592883505004577",
+      "name": "bell",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592886923628615",
+      "name": "booster",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592890060832962",
+      "name": "bot",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592893332258826",
+      "name": "check",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592896528457758",
+      "name": "civilian",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592899657269248",
+      "name": "content_creator",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592902861717606",
+      "name": "criminal",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592906007584959",
+      "name": "cross",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592909572874390",
+      "name": "designer",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592912949280828",
+      "name": "detective",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592916291883160",
+      "name": "developer",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592919441805405",
+      "name": "dispatch",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592922692522034",
+      "name": "dot",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592926572126268",
+      "name": "ems",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592930120761406",
+      "name": "events",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592934616797254",
+      "name": "fire",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592938291138601",
+      "name": "founder",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592941432672319",
+      "name": "giveaway",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592945551613955",
+      "name": "helper",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592949913682031",
+      "name": "info",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592952883253270",
+      "name": "member",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592956318130291",
+      "name": "moderator",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592959703191703",
+      "name": "muted",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592963108700360",
+      "name": "owner",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592966518931476",
+      "name": "partner",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592970159587328",
+      "name": "plus",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592973284352141",
+      "name": "police",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592976735998024",
+      "name": "sheriff",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592980330512384",
+      "name": "staff",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592983614787644",
+      "name": "supervisor",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592986735218698",
+      "name": "swat",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592990061305926",
+      "name": "ticket",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592993383456880",
+      "name": "trial_mod",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592996189180068",
+      "name": "verified",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577592999616184320",
+      "name": "vip",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593003042676796",
+      "name": "warning",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593006737850429",
+      "name": "ui_chevron_right",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593010818916515",
+      "name": "ui_inbox",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593013688082503",
+      "name": "ui_camera",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593016431157379",
+      "name": "ui_cart",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593019010654258",
+      "name": "ui_car",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593021640478800",
+      "name": "ui_check",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593024404529233",
+      "name": "ui_checkbox",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593027172769874",
+      "name": "ui_info",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593029710315693",
+      "name": "ui_alert",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577593032742670467",
+      "name": "ui_user",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607976468873226",
+      "name": "verdant_clothing",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607982429114458",
+      "name": "ui_clock",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607984509489193",
+      "name": "verdant_liveries",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607985146888192",
+      "name": "ui_chevron_left",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607988280164443",
+      "name": "ui_clipboard",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607991606378496",
+      "name": "ui_coins",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607992180744242",
+      "name": "verdant_graphics",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607994143809629",
+      "name": "ui_card",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577607997130022912",
+      "name": "ui_mail",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608000284397628",
+      "name": "ui_mail_open",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608002977140756",
+      "name": "ui_gear",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608005820878878",
+      "name": "ui_gift",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608008907759728",
+      "name": "ui_graduation",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608011583725679",
+      "name": "verdant_development",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608011587915858",
+      "name": "ui_image",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608014209228913",
+      "name": "ui_home",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608017187184752",
+      "name": "ui_cursor",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608019821207572",
+      "name": "verdant_packages",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608019972325406",
+      "name": "ui_link",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608022912405534",
+      "name": "ui_search",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608025643028550",
+      "name": "ui_ticket",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608029698789396",
+      "name": "ui_pen",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608032765091841",
+      "name": "ui_shirt",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608042696941578",
+      "name": "ui_wrench",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608045330956328",
+      "name": "ui_discord",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608048048996402",
+      "name": "ui_undo",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608050687221941",
+      "name": "ui_redo",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608053455323256",
+      "name": "ui_external",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608056181629028",
+      "name": "ui_upload",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608059046330448",
+      "name": "ui_book",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608061617573948",
+      "name": "ui_archive",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608064473768037",
+      "name": "ui_headset",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608067225354281",
+      "name": "ui_star",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608070098583632",
+      "name": "ui_wrench_alt",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608072908771368",
+      "name": "ui_brush",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608076046114929",
+      "name": "ui_palette",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608078759559230",
+      "name": "ui_folder",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608082341625907",
+      "name": "ui_wifi_good",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608086644854824",
+      "name": "ui_wifi_bad",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608090168066181",
+      "name": "ui_wifi_online",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608093083238511",
+      "name": "ui_wifi",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608096581157006",
+      "name": "ui_people",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608099953377442",
+      "name": "ui_box",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608103241715823",
+      "name": "ui_gem",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608106316271647",
+      "name": "ui_gem_pink",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577608109122265153",
+      "name": "ui_cross",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577618765657538640",
+      "name": "online",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577619087360528514",
+      "name": "limited",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577619189680840825",
+      "name": "delayed",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577619272715206767",
+      "name": "closed",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935315492929606",
+      "name": "xmas_bauble",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935320060792943",
+      "name": "xmas_beanie_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935324800229376",
+      "name": "xmas_bells",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935330613403709",
+      "name": "xmas_bow_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935335013482569",
+      "name": "xmas_bulb_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935339581079604",
+      "name": "xmas_calendar_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935343938969601",
+      "name": "xmas_candle_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935348661489815",
+      "name": "xmas_candy_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935352818045048",
+      "name": "xmas_candy_cane_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935356655833130",
+      "name": "xmas_candy_house",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935362234257498",
+      "name": "xmas_cocoa",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935366994796706",
+      "name": "xmas_cookie_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935371176644758",
+      "name": "xmas_elf_hat_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935375911882893",
+      "name": "xmas_gift_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935380928528475",
+      "name": "xmas_gingerbread_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935385953173545",
+      "name": "xmas_holly_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935390344745040",
+      "name": "xmas_letter_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935395235041362",
+      "name": "xmas_lollipop_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935399337205790",
+      "name": "xmas_mitten_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935404542337074",
+      "name": "xmas_ornament_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935409479032852",
+      "name": "xmas_penguin",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935414298288148",
+      "name": "xmas_reindeer_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935420107264060",
+      "name": "xmas_santa_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935424964272168",
+      "name": "xmas_santa_hat_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935429083209851",
+      "name": "xmas_snow_cloud_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935433407406110",
+      "name": "xmas_snow_globe",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935438331510934",
+      "name": "xmas_snowflake_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935442748252240",
+      "name": "xmas_snowman_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935447307591803",
+      "name": "xmas_star_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935452550463552",
+      "name": "xmas_stocking_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935457436696618",
+      "name": "xmas_tree_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    },
+    {
+      "id": "1577935462381781082",
+      "name": "xmas_wreath_bullet",
+      "roles": [],
+      "require_colons": true,
+      "managed": false,
+      "animated": false,
+      "available": true
+    }
+  ],
+  "stickers": [],
+  "incidents_data": null,
+  "inventory_settings": null,
+  "official_message_color": null,
+  "theme": null,
+  "linked_game_organization": null,
+  "embed_enabled": true,
+  "embed_channel_id": null,
+  "approximate_member_count": 98,
+  "approximate_presence_count": 13
+}
