@@ -84,49 +84,178 @@ const MIME = Object.freeze({
   ".json": "application/json; charset=utf-8",
 });
 
+const { BRAND, GUILD_ID, SERVICES } = require("./config");
+const { logError } = require("./logging");
+const store = require("./data");
+const { consumeCode } = require("./systems/weblogin");
+const { createOrderForUser } = require("./systems/orders");
+
+const SESSIONS = new Map();
+const SESSION_TTL = 24 * 60 * 60 * 1000;
+
+function pruneSessions() {
+  const now = Date.now();
+  for (const [id, session] of SESSIONS) {
+    if (session.expiresAt < now) SESSIONS.delete(id);
+  }
+}
+
+function getSessionId(req) {
+  const cookie = req.headers.cookie || "";
+  const match = /sg_session=([^;]+)/.exec(cookie);
+  return match ? match[1] : null;
+}
+
 function startServer() {
   const port = Number(process.env.PORT || process.env.SERVER_PORT || 3000);
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
 
+    // Helper to send JSON
+    const sendJson = (data, status = 200) => {
+      res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(data));
+    };
+
+    // Helper to send text
+    const sendText = (text, status = 200) => {
+      res.writeHead(status, { "content-type": "text/plain; charset=utf-8" });
+      res.end(text);
+    };
+
+    // API: Health
     if (url.pathname === "/api/health") {
-      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
-      res.end(
-        JSON.stringify({
-          ok: true,
-          bot: client.isReady(),
-          uptime: Math.floor(process.uptime()),
-          guilds: client.guilds.cache.size,
-        })
-      );
+      return sendJson({
+        ok: true,
+        bot: client.isReady(),
+        uptime: Math.floor(process.uptime()),
+        guilds: client.guilds.cache.size,
+      });
+    }
+
+    // API: Studio Catalog
+    if (url.pathname === "/api/studio/catalog") {
+      const data = SERVICES.map(s => ({
+        key: s.key,
+        label: s.label,
+        price: s.price,
+        description: s.description
+      }));
+      return sendJson(data);
+    }
+
+    // API: Studio Reviews
+    if (url.pathname === "/api/studio/reviews") {
+      const reviews = (store.data.reviews || []).slice(-10).reverse();
+      return sendJson(reviews);
+    }
+
+    // API: Studio Portfolio
+    if (url.pathname === "/api/studio/portfolio") {
+      const dir = path.join(PUBLIC_DIR, "assets/work");
+      let images = [];
+      try {
+        if (fs.existsSync(dir)) {
+          images = fs.readdirSync(dir)
+            .filter(f => f.endsWith(".png") || f.endsWith(".jpg"))
+            .map(f => `assets/work/${f}`);
+        }
+      } catch (e) {}
+      return sendJson(images);
+    }
+
+    // AUTH: Me
+    if (url.pathname === "/api/me") {
+      const sid = getSessionId(req);
+      const session = sid ? SESSIONS.get(sid) : null;
+      if (!session || session.expiresAt < Date.now()) return sendJson({ error: "Unauthorized" }, 401);
+      return sendJson(session.user);
+    }
+
+    // AUTH: Login (POST)
+    if (url.pathname === "/api/auth/login" && req.method === "POST") {
+      let body = "";
+      req.on("data", chunk => body += chunk);
+      req.on("end", () => {
+        try {
+          const { code } = JSON.parse(body);
+          const user = consumeCode(code);
+          if (!user) return sendJson({ error: "Invalid or expired code" }, 400);
+
+          const sid = crypto.randomBytes(32).toString("hex");
+          SESSIONS.set(sid, { user, expiresAt: Date.now() + SESSION_TTL });
+          res.writeHead(200, {
+            "Set-Cookie": `sg_session=${sid}; Path=/; HttpOnly; Max-Age=${SESSION_TTL / 1000}`,
+            "content-type": "application/json"
+          });
+          res.end(JSON.stringify(user));
+        } catch (e) {
+          sendJson({ error: "Invalid request" }, 400);
+        }
+      });
       return;
     }
 
-    if (url.pathname === "/") {
-      res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-      res.end(`${BRAND.name} bot is running.`);
+    // AUTH: Logout (POST)
+    if (url.pathname === "/api/auth/logout" && req.method === "POST") {
+      const sid = getSessionId(req);
+      if (sid) SESSIONS.delete(sid);
+      res.writeHead(200, {
+        "Set-Cookie": "sg_session=; Path=/; Max-Age=0",
+        "content-type": "application/json"
+      });
+      res.end(JSON.stringify({ ok: true }));
       return;
     }
 
-    const relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-    if (!relative.startsWith("assets/")) {
-      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-      res.end("Not found");
+    // API: Action (POST)
+    if (url.pathname === "/api/studio/action" && req.method === "POST") {
+      const sid = getSessionId(req);
+      const session = sid ? SESSIONS.get(sid) : null;
+      if (!session || session.expiresAt < Date.now()) return sendJson({ error: "Unauthorized" }, 401);
+
+      let body = "";
+      req.on("data", chunk => body += chunk);
+      req.on("end", async () => {
+        try {
+          const payload = JSON.parse(body);
+          if (payload.action === "create_order") {
+            const guild = client.guilds.cache.get(GUILD_ID);
+            const discordUser = await client.users.fetch(session.user.id).catch(() => null);
+            
+            const order = await createOrderForUser({
+              guild,
+              user: discordUser,
+              serviceKey: payload.service,
+              roblox: payload.roblox || "N/A",
+              description: payload.description,
+              budget: payload.budget,
+              reference: payload.reference,
+              source: "web"
+            });
+            return sendJson({ ok: true, orderId: order.id });
+          }
+          sendJson({ error: "Unknown action" }, 400);
+        } catch (e) {
+          sendJson({ error: e.userMessage || e.message || "Failed to process request" }, 400);
+        }
+      });
       return;
     }
+
+    // Static Files
+    let relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    if (relative === "") relative = "index.html";
 
     const file = path.resolve(PUBLIC_DIR, relative);
-    if (!file.startsWith(PUBLIC_DIR + path.sep)) {
-      res.writeHead(403, { "content-type": "text/plain; charset=utf-8" });
-      res.end("Forbidden");
-      return;
+    if (!file.startsWith(PUBLIC_DIR + path.sep) && file !== PUBLIC_DIR) {
+      return sendText("Forbidden", 403);
     }
 
     fs.readFile(file, (error, data) => {
       if (error) {
-        res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-        res.end("Not found");
-        return;
+        // Fallback to index.html for SPA routing if needed, but here we just 404
+        return sendText("Not found", 404);
       }
       res.writeHead(200, {
         "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
@@ -139,6 +268,8 @@ function startServer() {
   server.listen(port, "0.0.0.0", () => {
     console.log(`[web] Listening on port ${port}.`);
   });
+
+  setInterval(pruneSessions, 60 * 60 * 1000).unref();
   return server;
 }
 
