@@ -1,0 +1,310 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { DATA_FILE, SERVICES, REQUIRE_VERIFIED } = require("./config");
+
+const DEFAULT_SERVICE_STATUS = Object.fromEntries(SERVICES.map(service => [service.key, "open"]));
+
+function defaultData() {
+  return {
+    orders: [],
+    reviews: [],
+    verifications: {},
+    credits: {},
+    tickets: {},
+    payments: [],
+    support: [],
+    settings: {
+      orderCounter: 0,
+      supportCounter: 0,
+      serviceStatus: { ...DEFAULT_SERVICE_STATUS },
+      requireVerified: REQUIRE_VERIFIED,
+      layout: null,
+      panels: {},
+    },
+  };
+}
+
+class Store {
+  constructor(file = DATA_FILE) {
+    this.file = file;
+    this._queue = Promise.resolve();
+    this._data = this._load();
+  }
+
+  _read(file) {
+    try {
+      return JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+      return null;
+    }
+  }
+
+  _load() {
+    const base = defaultData();
+    const seedPath = path.join(path.dirname(this.file), "seed.json");
+    const seed = this._read(seedPath) || {};
+    const parsed = this._read(this.file);
+
+    if (!parsed && !Object.keys(seed).length) return base;
+
+    const current = parsed || {};
+    const seeded = seed || {};
+    const currentSettings = current.settings || {};
+    const seedSettings = seeded.settings || {};
+    const settings = {
+      ...base.settings,
+      ...seedSettings,
+      ...currentSettings,
+      serviceStatus: {
+        ...base.settings.serviceStatus,
+        ...(seedSettings.serviceStatus || {}),
+        ...(currentSettings.serviceStatus || {}),
+      },
+    };
+
+    if (!currentSettings.layout && seedSettings.layout) settings.layout = seedSettings.layout;
+    if (
+      (!currentSettings.panels || !Object.keys(currentSettings.panels).length) &&
+      seedSettings.panels
+    ) {
+      settings.panels = seedSettings.panels;
+    }
+
+    return {
+      ...base,
+      ...seeded,
+      ...current,
+      settings,
+    };
+  }
+
+  get data() {
+    return this._data;
+  }
+
+  save() {
+    const dir = path.dirname(this.file);
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = `${this.file}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(this._data, null, 2));
+    try {
+      fs.renameSync(tmp, this.file);
+    } catch {
+      fs.copyFileSync(tmp, this.file);
+      try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
+    }
+  }
+
+  update(mutator) {
+    const run = this._queue.then(async () => {
+      const result = await mutator(this._data);
+      this.save();
+      return result;
+    });
+    this._queue = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  layout() {
+    return this._data.settings.layout || null;
+  }
+
+  setLayout(layout) {
+    this._data.settings.layout = layout;
+    this.save();
+    return layout;
+  }
+
+  setPanel(key, value) {
+    this._data.settings.panels[key] = value;
+    this.save();
+    return value;
+  }
+
+  panel(key) {
+    return this._data.settings.panels[key] || null;
+  }
+
+  nextOrderNumber() {
+    this._data.settings.orderCounter = (this._data.settings.orderCounter || 0) + 1;
+    return this._data.settings.orderCounter;
+  }
+
+  addOrder(order) {
+    this._data.orders.push(order);
+    this._data.tickets[order.channelId] = order.id;
+    this.save();
+    return order;
+  }
+
+  orderById(id) {
+    return this._data.orders.find(order => order.id === id) || null;
+  }
+
+  orderByChannel(channelId) {
+    const id = this._data.tickets[channelId];
+    return id ? this.orderById(id) : null;
+  }
+
+  orderByNumber(number) {
+    return this._data.orders.find(order => order.number === Number(number)) || null;
+  }
+
+  ordersForUser(userId) {
+    return this._data.orders.filter(order => order.userId === userId);
+  }
+
+  openOrders() {
+    return this._data.orders.filter(order => ["pending", "claimed", "in_progress"].includes(order.status));
+  }
+
+  completedUnreviewed(userId) {
+    return this._data.orders.filter(order =>
+      order.userId === userId && order.status === "completed" && !order.reviewed
+    );
+  }
+
+  async updateOrder(id, patch) {
+    return this.update(() => {
+      const order = this.orderById(id);
+      if (!order) return null;
+      Object.assign(order, typeof patch === "function" ? patch(order) : patch);
+      return order;
+    });
+  }
+
+  addReview(review) {
+    this._data.reviews.push(review);
+    this.save();
+    return review;
+  }
+
+  reviewsFor(orderId) {
+    return this._data.reviews.filter(review => review.orderId === orderId);
+  }
+
+  verification(userId) {
+    return this._data.verifications[userId] || null;
+  }
+
+  setVerification(userId, value) {
+    this._data.verifications[userId] = value;
+    this.save();
+    return value;
+  }
+
+  serviceStatus() {
+    return { ...DEFAULT_SERVICE_STATUS, ...(this._data.settings.serviceStatus || {}) };
+  }
+
+  setServiceStatus(serviceKey, status) {
+    this._data.settings.serviceStatus[serviceKey] = status;
+    this.save();
+    return this.serviceStatus();
+  }
+
+  requireVerified() {
+    return this._data.settings.requireVerified !== false;
+  }
+
+  credits(userId) {
+    return Number(this._data.credits[userId] || 0);
+  }
+
+  addCredits(userId, amount) {
+    const value = Math.max(0, Math.floor(Number(amount) || 0));
+    this._data.credits[userId] = this.credits(userId) + value;
+    this.save();
+    return this._data.credits[userId];
+  }
+
+  removeCredits(userId, amount) {
+    const value = Math.max(0, Math.floor(Number(amount) || 0));
+    this._data.credits[userId] = Math.max(0, this.credits(userId) - value);
+    this.save();
+    return this._data.credits[userId];
+  }
+
+  /* ------------------------------------------------------------- payments */
+
+  addPayment(payment) {
+    this._data.payments.push(payment);
+    this.save();
+    return payment;
+  }
+
+  paymentById(id) {
+    return this._data.payments.find(payment => payment.id === id) || null;
+  }
+
+  paymentsForUser(userId) {
+    return this._data.payments
+      .filter(payment => payment.userId === userId)
+      .sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  pendingPayments() {
+    return this._data.payments.filter(payment => payment.status === "pending");
+  }
+
+  paidPayments(limit = 12) {
+    return this._data.payments
+      .filter(payment => payment.status === "paid")
+      .sort((a, b) => (b.paidAt || b.updatedAt || b.createdAt) - (a.paidAt || a.updatedAt || a.createdAt))
+      .slice(0, limit);
+  }
+
+  async updatePayment(id, patch) {
+    return this.update(() => {
+      const payment = this.paymentById(id);
+      if (!payment) return null;
+      Object.assign(payment, typeof patch === "function" ? patch(payment) : patch);
+      return payment;
+    });
+  }
+
+  /* -------------------------------------------------------------- support */
+
+  nextSupportNumber() {
+    this._data.settings.supportCounter = (this._data.settings.supportCounter || 0) + 1;
+    return this._data.settings.supportCounter;
+  }
+
+  addSupport(ticket) {
+    this._data.support.push(ticket);
+    this.save();
+    return ticket;
+  }
+
+  supportById(id) {
+    return this._data.support.find(ticket => ticket.id === id) || null;
+  }
+
+  supportByChannel(channelId) {
+    return this._data.support.find(ticket => ticket.channelId === channelId) || null;
+  }
+
+  openSupportForUser(userId) {
+    return this._data.support.find(
+      ticket => ticket.userId === userId && ticket.status === "open"
+    ) || null;
+  }
+
+  async updateSupport(id, patch) {
+    return this.update(() => {
+      const ticket = this.supportById(id);
+      if (!ticket) return null;
+      Object.assign(ticket, typeof patch === "function" ? patch(ticket) : patch);
+      return ticket;
+    });
+  }
+
+  newId() {
+    return crypto.randomUUID();
+  }
+}
+
+module.exports = { Store, defaultData };

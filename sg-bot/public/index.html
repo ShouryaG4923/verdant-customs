@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SG's Studios — Custom Roblox Clothing</title>
+  <meta name="description" content="SG's Studios — custom Roblox clothing, uniforms, and sets." />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <!-- Top nav -->
+  <header class="nav" id="site-nav">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-nav>
+        <span class="brand-mark">SG</span>
+        <span class="brand-name">SG's Studios</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#store" data-nav>Store</a>
+        <a href="#portfolio" data-nav>Portfolio</a>
+        <a href="#reviews" data-nav>Reviews</a>
+        <button type="button" class="btn btn-ghost" id="login-btn">Login</button>
+      </nav>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="hero">
+      <div class="hero-inner">
+        <p class="hero-eyebrow">Clothing Studio</p>
+        <h1 class="hero-title">SG's Studios</h1>
+        <p class="hero-sub">Custom Roblox Clothing</p>
+        <div class="hero-actions">
+          <a href="#order" class="btn btn-primary" data-nav>Start Order</a>
+          <a href="#portfolio" class="btn btn-ghost" data-nav>View Portfolio</a>
+        </div>
+      </div>
+      <div class="hero-glow" aria-hidden="true"></div>
+    </section>
+
+    <!-- Store -->
+    <section id="store" class="section">
+      <div class="section-head fade">
+        <h2>Store</h2>
+        <p>Simple, transparent pricing. Delivered by our studio team.</p>
+      </div>
+      <div class="pricing-grid" id="pricing-grid">
+        <article class="card pricing-card fade">
+          <h3>Sets</h3>
+          <p class="price">100–120 <span>R$ + tax</span></p>
+          <p class="muted">Full matching sets, built to your reference.</p>
+        </article>
+        <article class="card pricing-card fade">
+          <h3>Single</h3>
+          <p class="price">85 <span>R$ + tax</span></p>
+          <p class="muted">A single shirt or pants piece.</p>
+        </article>
+        <article class="card pricing-card fade">
+          <h3>Bulk</h3>
+          <p class="price">Discounts</p>
+          <p class="muted">Group uniforms and multi-piece orders save more.</p>
+        </article>
+        <article class="card pricing-card fade">
+          <h3>Terms</h3>
+          <p class="price">50 / 50</p>
+          <p class="muted">Half deposit, half on completion. 3 changes included.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="portfolio" class="section section-alt">
+      <div class="section-head fade">
+        <h2>Portfolio</h2>
+        <p>Selected work from the studio.</p>
+      </div>
+      <div class="portfolio-grid" id="portfolio-grid">
+        <figure class="portfolio-item fade placeholder"><span>Loading…</span></figure>
+        <figure class="portfolio-item fade placeholder"><span>Loading…</span></figure>
+        <figure class="portfolio-item fade placeholder"><span>Loading…</span></figure>
+        <figure class="portfolio-item fade placeholder"><span>Loading…</span></figure>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section id="reviews" class="section">
+      <div class="section-head fade">
+        <h2>Reviews</h2>
+        <p>What clients say after their orders.</p>
+      </div>
+      <div class="carousel fade">
+        <button type="button" class="carousel-btn prev" id="reviews-prev" aria-label="Previous review">‹</button>
+        <div class="carousel-track" id="reviews-track">
+          <article class="card review-card">
+            <p class="review-text">Loading reviews…</p>
+            <p class="review-meta muted">—</p>
+          </article>
+        </div>
+        <button type="button" class="carousel-btn next" id="reviews-next" aria-label="Next review">›</button>
+      </div>
+      <div class="carousel-dots" id="reviews-dots"></div>
+    </section>
+
+    <!-- Order -->
+    <section id="order" class="section section-alt">
+      <div class="section-head fade">
+        <h2>Start an Order</h2>
+        <p>Tell us what you need and we'll get back with a quote.</p>
+      </div>
+      <form id="order-form" class="order-form fade" novalidate>
+        <div class="field">
+          <label for="order-service">Service</label>
+          <select id="order-service" name="service" required>
+            <option value="" disabled selected>Select a service</option>
+            <option value="set">Set (top &amp; bottom)</option>
+            <option value="uniform">Uniform</option>
+            <option value="single">Single piece</option>
+            <option value="bulk">Bulk / Group</option>
+            <option value="other">Other / Custom</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="order-description">Description</label>
+          <textarea id="order-description" name="description" rows="4" placeholder="Describe your design, style, colors, and details." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="order-reference">Reference Link</label>
+          <input id="order-reference" name="reference" type="url" placeholder="https://…" />
+        </div>
+
+        <div class="field">
+          <label for="order-budget">Budget (R$)</label>
+          <input id="order-budget" name="budget" type="number" min="1" step="1" placeholder="e.g. 100" />
+        </div>
+
+        <p class="form-status" id="order-status" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary" id="order-submit">Submit Order</button>
+      </form>
+    </section>
+
+    <!-- Account -->
+    <section id="account" class="section">
+      <div class="section-head fade">
+        <h2>Account</h2>
+        <p>Sign in to track your orders and payments.</p>
+      </div>
+
+      <!-- Logged out state -->
+      <div id="account-logged-out" class="account-auth fade">
+        <p class="muted">You're not signed in.</p>
+        <p class="muted">Use the <strong>/login</strong> command in Discord to get a code, then enter it below.</p>
+        <form id="login-form" class="login-form">
+          <div class="field">
+            <label for="login-code">Login Code</label>
+            <input id="login-code" name="code" type="text" placeholder="Paste your code" autocomplete="one-time-code" required />
+          </div>
+          <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary">Verify Code</button>
+        </form>
+      </div>
+
+      <!-- Logged in state -->
+      <div id="account-logged-in" class="account-dash" hidden>
+        <div class="account-header card fade">
+          <div>
+            <p class="muted">Signed in as</p>
+            <h3 id="account-name">—</h3>
+          </div>
+          <button type="button" class="btn btn-ghost" id="logout-btn">Log Out</button>
+        </div>
+
+        <div class="account-grid">
+          <div class="card fade">
+            <h3>Orders</h3>
+            <ul class="list" id="account-orders">
+              <li class="muted">No orders yet.</li>
+            </ul>
+          </div>
+          <div class="card fade">
+            <h3>Payments</h3>
+            <ul class="list" id="account-payments">
+              <li class="muted">No payments yet.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="brand">
+        <span class="brand-mark">SG</span>
+        <span class="brand-name">SG's Studios</span>
+      </div>
+      <p class="muted">Custom Roblox clothing &amp; uniforms.</p>
+      <p class="muted footer-copy">© <span id="year"></span> SG's Studios. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Login modal -->
+  <div class="modal" id="login-modal" hidden>
+    <div class="modal-backdrop" data-close-login></div>
+    <div class="modal-card card" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+      <h3 id="login-modal-title">Sign in</h3>
+      <p class="muted">Run <strong>/login</strong> in Discord to get your code, then paste it here.</p>
+      <form id="login-modal-form" class="login-form">
+        <div class="field">
+          <label for="login-modal-code">Login Code</label>
+          <input id="login-modal-code" name="code" type="text" placeholder="Paste your code" autocomplete="one-time-code" required />
+        </div>
+        <p class="form-status" id="login-modal-status" role="status" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-login>Cancel</button>
+          <button type="submit" class="btn btn-primary">Verify</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="site.js"></script>
+</body>
+</html>

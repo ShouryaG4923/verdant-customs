@@ -1,0 +1,14 @@
+# dependencies
+node_modules/
+
+# local secrets
+.env
+
+# runtime data (orders, reviews, verifications)
+data/*
+!data/seed.json
+
+# logs and OS files
+*.log
+.DS_Store
+Thumbs.db
