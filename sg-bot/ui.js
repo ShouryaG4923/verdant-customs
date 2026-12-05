@@ -588,39 +588,52 @@ function statusBoard(statusMap) {
 }
 
 function verifyPanel() {
-  const container = new ContainerBuilder().setAccentColor(BRAND.green);
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
   container.addMediaGalleryComponents(bannerGallery());
   container.addSectionComponents(
     section(
       [
         `## ${EMOJI.verified} Verification`,
-        "Verify your Roblox account to unlock orders and get the **Verified** role.",
+        `Welcome to **${BRAND.name}**.`,
         "",
-        "**01** Click **Verify Roblox**.",
-        "**02** Enter your exact Roblox username.",
-        "**03** We check the username and give you the role.",
+        `To access our full range of resources and services, all members must complete verification through Dock.`,
+        "",
+        `This securely links your Discord and Roblox accounts, helping us keep the **${BRAND.name}** community organized and connected.`,
       ].join("\n"),
       BRAND.logo
     )
   );
   container.addSeparatorComponents(divider());
-  container.addTextDisplayComponents(
-    text(
-      [
-        `### ${EMOJI.info} What we check`,
-        "• The Roblox username exists.",
-        "• The account is not banned.",
-        "",
-        "-# Use the username you actually own. Orders are tied to your verification.",
-      ].join("\n")
-    )
-  );
   container.addActionRowComponents(
-    row(button("sg:verify:start", "Verify Roblox", ButtonStyle.Success, { emoji: EMOJI.verified }))
+    row(button("sg:verify:start", "Verify", ButtonStyle.Primary, { emoji: EMOJI.verified }))
   );
   container.addTextDisplayComponents(text(footer()));
   container.addMediaGalleryComponents(footerGallery());
   return payload(container);
+}
+
+function verificationConfirm(user) {
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addSectionComponents(
+    section(
+      [
+        `## ${EMOJI.warning} Existing Linked Account`,
+        `You're currently linked to **${user.displayName}** (${user.username}).`,
+        "",
+        `ID: ${user.id}`,
+        "",
+        "Starting a new verification will replace this link. Continue?",
+      ].join("\n"),
+      user.avatar
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button(`sg:verify:continue:${user.id}`, "Continue", ButtonStyle.Primary),
+      button("sg:cancel", "Cancel", ButtonStyle.Secondary)
+    )
+  );
+  return ephemeral(container);
 }
 
 function reviewPanel() {
