@@ -575,8 +575,17 @@ function statusBoard(statusMap) {
         "",
         statusLines(statusMap),
         "",
+        `## ${EMOJI.support} Support`,
+        "Need help? Open a support ticket using the button below.",
+        "",
         `-# Updated ${timestamp(Date.now())} · use \`/status\` to change it`,
       ].join("\n")
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button("sg:order:start", "Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
+      button("sg:support:start", "Support", ButtonStyle.Secondary, { emoji: EMOJI.support })
     )
   );
   container.addTextDisplayComponents(text(footer()));

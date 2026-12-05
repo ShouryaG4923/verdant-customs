@@ -4,7 +4,7 @@ const path = require("node:path");
 
 const env = (key, fallback = "") => process.env[key] ?? fallback;
 
-const SITE = (env("SG_SITE_URL") || "").replace(/\/+$/, "");
+const SITE = (env("SG_SITE_URL") || "https://sgstudios.com").replace(/\/+$/, "");
 const ASSET_BASE = (
   env("SG_ASSET_BASE") ||
   "https://raw.githubusercontent.com/ShouryaG4923/sgs-studios-bot/main/public/assets/sg"
