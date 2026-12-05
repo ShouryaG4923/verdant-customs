@@ -293,20 +293,11 @@ function orderPanel(layout, statusMap) {
     text(
       [
         `## ${EMOJI.designer} Services`,
-        "You can place your high-quality commission right here! We tailor our products to your standards, the right way. Below you can see the availability of the current product.",
+        "You can place your high-quality commission right here! We tailor our products to your standards, the right way.",
         "",
         `**Clothing sets · ${PRICE}**`,
         `**Single shirt or pants · ${PRICE_SINGLE}**`,
         `**${PAYMENT_SPLIT}** · **${REVISIONS}**`,
-      ].join("\n")
-    )
-  );
-  container.addSeparatorComponents(divider());
-  container.addTextDisplayComponents(
-    text(
-      [
-        `### ${EMOJI.orderstatus} Availability`,
-        statusLines(statusMap),
       ].join("\n")
     )
   );
