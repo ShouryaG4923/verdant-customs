@@ -141,41 +141,20 @@ async function handleCreate(interaction) {
 
   const modal = new ModalBuilder().setCustomId("giveaway:build:modal").setTitle("Create Giveaway");
 
-  modal.addActionRowComponents(
+  const field = (customId, label, placeholder, maxLength, required) =>
     new TextInputBuilder()
-      .setCustomId("prize")
-      .setLabel("Prize")
+      .setCustomId(customId)
+      .setLabel(label)
       .setStyle(TextInputStyle.Short)
-      .setPlaceholder("e.g. 5x Clothing Course")
-      .setMaxLength(200)
-      .setRequired(true)
-  );
-  modal.addActionRowComponents(
-    new TextInputBuilder()
-      .setCustomId("winners")
-      .setLabel("Number of winners")
-      .setStyle(TextInputStyle.Short)
-      .setPlaceholder("1")
-      .setMaxLength(2)
-      .setRequired(true)
-  );
-  modal.addActionRowComponents(
-    new TextInputBuilder()
-      .setCustomId("banner")
-      .setLabel("Banner image URL (optional)")
-      .setStyle(TextInputStyle.Short)
-      .setPlaceholder("https://…")
-      .setMaxLength(400)
-      .setRequired(false)
-  );
-  modal.addActionRowComponents(
-    new TextInputBuilder()
-      .setCustomId("robux")
-      .setLabel("Robux value (optional)")
-      .setStyle(TextInputStyle.Short)
-      .setPlaceholder("e.g. 10000")
-      .setMaxLength(12)
-      .setRequired(false)
+      .setPlaceholder(placeholder)
+      .setMaxLength(maxLength)
+      .setRequired(required);
+
+  modal.addComponents(
+    row(field("prize", "Prize", "e.g. 5x Clothing Course", 200, true)),
+    row(field("winners", "Number of winners", "1", 2, true)),
+    row(field("banner", "Banner image URL (optional)", "https://…", 400, false)),
+    row(field("robux", "Robux value (optional)", "e.g. 10000", 12, false))
   );
 
   return interaction.showModal(modal);
