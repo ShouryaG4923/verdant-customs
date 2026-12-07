@@ -9,12 +9,16 @@ function loadEnv() {
   if (!fs.existsSync(file)) return;
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
     const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/i.exec(line);
-    if (match) process.env[match[1]] = match[2].replace(/^["']|["']$/g, "");
+    // Real environment variables (Render, shell) win over the local .env file.
+    if (match && process.env[match[1]] === undefined) {
+      process.env[match[1]] = match[2].replace(/^["']|["']$/g, "");
+    }
   }
 }
 
 loadEnv();
 
+const crypto = require("node:crypto");
 const {
   Client,
   Collection,
@@ -22,8 +26,6 @@ const {
   GatewayIntentBits,
   Partials,
 } = require("discord.js");
-const { BRAND, GUILD_ID } = require("./config");
-const { logError } = require("./logging");
 
 const client = new Client({
   intents: [

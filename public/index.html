@@ -13,6 +13,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/christmas.css?v=1" data-xmas="1">
+<script>
+  /* Christmas season runs 1 Dec – 5 Jan (or ?xmas=1 / ?xmas=0). */
+  (function () {
+    try {
+      var p = new URLSearchParams(location.search).get('xmas');
+      var n = new Date();
+      var on = p === '1' ? true : p === '0' ? false :
+        (n.getMonth() === 11 || (n.getMonth() === 0 && n.getDate() <= 5));
+      if (on) document.documentElement.classList.add('xmas');
+    } catch (e) {}
+  })();
+</script>
+<script src="/christmas.js?v=1" defer></script>
 <style>
 :root{
   --deep:#04120a; --bg:#071a0f; --card:#0b2214; --card-2:#10301d; --raised:#163b25;
@@ -565,6 +579,8 @@ main.pg{animation:pagein .5s var(--ease) both}
 .pf-fact{background:#0a1f13;border:1px solid var(--line);border-radius:13px;padding:14px 16px}
 .pf-fact span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
 .pf-fact b{font-weight:500;font-size:14.5px;word-break:break-word}
+.pf-bio{margin-top:16px;padding:18px 20px;background:#0a1f13;border:1px solid var(--line);border-radius:15px;color:var(--fg-2);font-size:15px;line-height:1.65;max-width:76ch}
+.pf-bio span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
 .pf-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 /* multi-shot gallery + lightbox */
 .pf-gallery{display:grid;gap:10px;margin-top:22px}
@@ -1591,19 +1607,23 @@ PAGES['/portfolio'] = async () => {
     return;
   }
   const fields = String(item.fields || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const facts = fields.length ? fields.map(f => {
+  const factLines = [], bioLines = [];
+  for (const f of fields) {
+    if (f.indexOf(':') > 0) factLines.push(f);
+    else bioLines.push(f);
+  }
+  const facts = factLines.length ? factLines.map(f => {
     const i = f.indexOf(':');
-    return i > 0
-      ? `<div class="pf-fact"><span>${esc(f.slice(0, i))}</span><b>${esc(f.slice(i + 1).trim())}</b></div>`
-      : `<div class="pf-fact"><span>Detail</span><b>${esc(f)}</b></div>`;
+    return `<div class="pf-fact"><span>${esc(f.slice(0, i))}</span><b>${esc(f.slice(i + 1).trim())}</b></div>`;
   }).join('') : '';
+  const bio = bioLines.join('\n\n');
   const url = pfShareURL(item.slug);
   const shots = [item.image, ...(item.gallery || [])].filter(Boolean);
 
   app.innerHTML = `
   <header class="page-head" style="padding-top:clamp(32px,5vw,56px)">
     <a class="link" href="#/portfolios">← All portfolios</a>
-    <span class="kicker" style="margin-top:6px">${esc(item.category || 'Other')} ${pfNo(item) ? '· ' + pfNo(item) : ''}</span>
+    <span class="kicker" style="margin-top:6px">designer portfolio${item.category ? ' · ' + esc(item.category) : ''}${pfNo(item) ? ' · ' + pfNo(item) : ''}</span>
     <h1>${esc(item.title)}</h1>
   </header>
 
@@ -1631,6 +1651,7 @@ PAGES['/portfolio'] = async () => {
   </div>
 
   ${facts ? `<div class="pf-facts">${facts}</div>` : ''}
+  ${bio ? `<div class="pf-bio"><span>About the designer</span>${esc(bio).replace(/\n+/g, '<br><br>')}</div>` : ''}
   ${item.tags ? `<div class="row" style="margin-top:14px">${String(item.tags).split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>` : ''}
 
   <section style="margin-top:34px">
@@ -1671,22 +1692,20 @@ PAGES['/submit'] = async () => {
   app.innerHTML = `
   <header class="page-head">
     <span class="kicker"><b>●</b> designer</span>
-    <h1>Submit a <span class="shine">piece</span></h1>
-    <p>Fill this in and management reviews it. Once approved, you get a public link you can share anywhere.</p>
+    <h1>Build your <span class="shine">portfolio</span></h1>
+    <p>Add your name, a short bio and up to 10 images of your best work. Management reviews it, then you get a public link you can share anywhere.</p>
   </header>
 
   <div class="card-pad rv" style="margin-top:26px">
     <div class="form-grid">
-      <div class="field full"><label>Title *</label><input id="sT" placeholder="Winter uniform set" maxlength="90"></div>
+      <div class="field full"><label>Designer name *</label><input id="sT" placeholder="Your name or studio name" maxlength="90"></div>
       <div class="field"><label>Category</label>
         <select id="sC"><option>Clothing</option><option>Livery</option><option>Branding</option><option>GFX</option><option>Discord</option><option>Development</option><option>Other</option></select></div>
       <div class="field"><label>Tags</label><input id="sG" placeholder="uniform, event, winter" maxlength="140"></div>
-      <div class="field full"><label>Details — one per line, use <code>Label: value</code></label>
-        <textarea id="sF" placeholder="Client: Example client
-Delivered: 3 days
-Tools: Photoshop"></textarea></div>
+      <div class="field full"><label>Bio</label>
+        <textarea id="sF" placeholder="Tell us about yourself — your past experience in designing, what you enjoy making, the tools you use, or anything else you'd like people to know." maxlength="1200"></textarea></div>
       <div class="field full"><label>Images</label><input type="file" id="sImg" accept="image/*" multiple style="height:auto;padding:10px 12px">
-        <span class="mono">First image is the cover, up to 9 total — PNG/JPG/WEBP, 12 MB each.</span></div>
+        <span class="mono">Add up to 10 images — the first one is the cover. PNG/JPG/WEBP, 12 MB each.</span></div>
     </div>
     <div class="row" style="margin-top:18px">
       <button class="btn primary" id="sSend">Submit for approval</button>
@@ -1696,7 +1715,7 @@ Tools: Photoshop"></textarea></div>
   </div>
 
   <section style="margin-top:34px">
-    <div class="sec-head rv"><div><span class="kicker">your work</span><h2 class="h2">Your submissions</h2></div></div>
+    <div class="sec-head rv"><div><span class="kicker">your work</span><h2 class="h2">Your portfolios</h2></div></div>
     <div class="list" id="mySubs"><div class="empty">Loading…</div></div>
   </section>`;
 
@@ -1705,7 +1724,7 @@ Tools: Photoshop"></textarea></div>
     try {
       const d = await api('/api/me/portfolio');
       const rows = d.rows || [];
-      if (!rows.length) { box.innerHTML = '<div class="empty"><b>Nothing submitted yet</b>Your approved pieces will show up here.</div>'; return; }
+      if (!rows.length) { box.innerHTML = '<div class="empty"><b>Nothing submitted yet</b>Your approved portfolio will show up here.</div>'; return; }
       box.innerHTML = rows.map(p => `
         <div class="item">
           ${(p.image || (p.gallery && p.gallery[0])) ? `<img src="${esc(p.image || p.gallery[0])}" alt="">` : `<div class="ava-fallback">${esc((p.title || 'V')[0].toUpperCase())}</div>`}
@@ -1729,10 +1748,10 @@ Tools: Photoshop"></textarea></div>
   $('#sSend').onclick = async () => {
     const btn = $('#sSend');
     const title = $('#sT').value.trim();
-    if (!title) { toast('Give it a title first', 'err'); $('#sT').focus(); return; }
+    if (!title) { toast('Add your designer name first', 'err'); $('#sT').focus(); return; }
     btn.disabled = true; btn.textContent = 'Uploading…';
     try {
-      const files = [...$('#sImg').files].slice(0, 9);
+      const files = [...$('#sImg').files].slice(0, 10);
       const urls = await Promise.all(files.map(async f => {
         if (f.size > 12 * 1024 * 1024) throw new Error(`${f.name} is over 12 MB.`);
         return (await uploadFile(f)).url;
@@ -1749,26 +1768,27 @@ Tools: Photoshop"></textarea></div>
 };
 
 function portfolioForm() {
-  modal(`<div class="lb-head"><h3>Add portfolio piece</h3><button class="x">${ICON.close}</button></div>
+  modal(`<div class="lb-head"><h3>Add designer portfolio</h3><button class="x">${ICON.close}</button></div>
     <div class="form-grid">
-      <div class="field full"><label>Title</label><input id="pT" placeholder="Winter uniform set"></div>
+      <div class="field full"><label>Designer name</label><input id="pT" placeholder="Your name or studio name"></div>
       <div class="field"><label>Category</label>
         <select id="pC"><option>Clothing</option><option>Livery</option><option>Branding</option><option>GFX</option><option>Discord</option><option>Development</option><option>Other</option></select></div>
       <div class="field"><label>Tags</label><input id="pG" placeholder="uniform, event"></div>
+      <div class="field full"><label>Bio</label><textarea id="pB" placeholder="About the designer — past experience, style, tools."></textarea></div>
       <div class="field full"><label>Images</label><input type="file" id="pF" accept="image/*" multiple style="height:auto;padding:10px 12px">
-        <span class="mono">First image is the cover, up to 9 total.</span></div>
+        <span class="mono">Up to 10 images — the first one is the cover.</span></div>
     </div>
-    <div class="row" style="margin-top:18px"><button class="btn primary" id="pS">Add piece</button></div>`);
+    <div class="row" style="margin-top:18px"><button class="btn primary" id="pS">Add portfolio</button></div>`);
   $('#pS').onclick = async () => {
     const btn = $('#pS'); btn.disabled = true; btn.textContent = 'Uploading…';
     try {
-      const files = [...$('#pF').files].slice(0, 9);
+      const files = [...$('#pF').files].slice(0, 10);
       const urls = await Promise.all(files.map(async f => (await uploadFile(f)).url));
       const d = await api('/api/staff/portfolio', { method: 'POST', body: {
         title: $('#pT').value.trim(), category: $('#pC').value, tags: $('#pG').value.trim(),
-        image: urls[0] || '', gallery: urls.slice(1) } });
+        fields: $('#pB').value.trim(), image: urls[0] || '', gallery: urls.slice(1) } });
       state.portfolio.unshift({ id: d.id, title: $('#pT').value.trim(), category: $('#pC').value,
-        tags: $('#pG').value.trim(), image: urls[0] || '', gallery: d.gallery || urls.slice(1) });
+        tags: $('#pG').value.trim(), fields: $('#pB').value.trim(), image: urls[0] || '', gallery: d.gallery || urls.slice(1) });
       closeModal(); render(); toast('Added', 'ok');
     } catch (e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = 'Add piece'; }
   };

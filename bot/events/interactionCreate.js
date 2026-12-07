@@ -3,7 +3,6 @@
 const { Events } = require("discord.js");
 const { respondError } = require("../ui");
 const { logError } = require("../logging");
-
 const tickets = require("../systems/tickets");
 const verification = require("../systems/verification");
 const giveaways = require("../systems/giveaways");
@@ -27,6 +26,7 @@ async function route(interaction, client) {
   }
 
   if (!interaction.customId) return;
+
   const scope = interaction.customId.split(":")[0];
 
   if (interaction.isButton()) {
@@ -35,7 +35,8 @@ async function route(interaction, client) {
     if (scope === "giveaway") {
       if (
         interaction.customId.startsWith("giveaway:panel:") ||
-        interaction.customId.startsWith("giveaway:build:")
+        interaction.customId.startsWith("giveaway:build:") ||
+        interaction.customId.startsWith("giveaway:manage:")
       ) {
         return giveawayBuilder.handleInteraction(interaction);
       }
@@ -54,10 +55,9 @@ async function route(interaction, client) {
   if (interaction.isAnySelectMenu()) {
     if (scope === "order") return orders.handleSelect(interaction);
     if (scope === "giveaway") {
-      if (interaction.customId.startsWith("giveaway:build:")) {
+      if (interaction.customId.startsWith("giveaway:build:") || interaction.customId.startsWith("giveaway:manage:")) {
         return giveawayBuilder.handleInteraction(interaction);
       }
-      if (interaction.isStringSelectMenu()) return giveaways.handleSelect(interaction);
     }
     return undefined;
   }

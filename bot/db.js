@@ -78,7 +78,8 @@ db.exec(`
     winner_mode    TEXT NOT NULL DEFAULT 'random',
     require_verified      INTEGER NOT NULL DEFAULT 0,
     require_messages      INTEGER NOT NULL DEFAULT 0,
-    require_roblox_group  INTEGER NOT NULL DEFAULT 0
+    require_roblox_group  INTEGER NOT NULL DEFAULT 0,
+    preselected_winners   TEXT
   );
   CREATE INDEX IF NOT EXISTS idx_giveaways_active
     ON giveaways (status, ends_at);
@@ -242,6 +243,7 @@ for (const [column, declaration] of [
   ["require_verified", "INTEGER NOT NULL DEFAULT 0"],
   ["require_messages", "INTEGER NOT NULL DEFAULT 0"],
   ["require_roblox_group", "INTEGER NOT NULL DEFAULT 0"],
+  ["preselected_winners", "TEXT"],
 ]) {
   ensureColumn("giveaways", column, declaration);
 }
@@ -480,8 +482,9 @@ const orders = {
 const stmtInsertGiveaway = db.prepare(`
   INSERT INTO giveaways
     (guild_id, channel_id, message_id, prize, winners_count, required_role, host_id, status, ends_at, created_at,
-     robux_amount, banner_url, footer, requirements, winner_mode, require_verified, require_messages, require_roblox_group)
-  VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     robux_amount, banner_url, footer, requirements, winner_mode, require_verified, require_messages, require_roblox_group,
+     preselected_winners)
+  VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const stmtGiveawayById = db.prepare("SELECT * FROM giveaways WHERE id = ?");
 const stmtGiveawaySetMessage = db.prepare("UPDATE giveaways SET message_id = ? WHERE id = ?");
@@ -508,6 +511,12 @@ const stmtEntryCount = db.prepare(
 const stmtHasEntry = db.prepare(
   "SELECT 1 AS present FROM giveaway_entries WHERE giveaway_id = ? AND user_id = ?"
 );
+const stmtRemoveEntry = db.prepare(
+  "DELETE FROM giveaway_entries WHERE giveaway_id = ? AND user_id = ?"
+);
+const stmtRecentEndedGiveaways = db.prepare(
+  "SELECT * FROM giveaways WHERE guild_id = ? AND status = 'ended' ORDER BY ended_at DESC LIMIT 15"
+);
 
 const giveaways = {
   create({
@@ -526,6 +535,7 @@ const giveaways = {
     requireVerified = false,
     requireMessages = 0,
     requireRobloxGroup = false,
+    preselectedWinners = [],
   }) {
     const info = stmtInsertGiveaway.run(
       guildId,
@@ -541,10 +551,13 @@ const giveaways = {
       bannerUrl || null,
       footer || null,
       requirements || null,
-      winnerMode === "manual" ? "manual" : "random",
+      winnerMode === "manual" || winnerMode === "preset" ? winnerMode : "random",
       requireVerified ? 1 : 0,
       Math.max(0, Number(requireMessages) || 0),
-      requireRobloxGroup ? 1 : 0
+      requireRobloxGroup ? 1 : 0,
+      Array.isArray(preselectedWinners) && preselectedWinners.length
+        ? JSON.stringify(preselectedWinners.slice(0, 20))
+        : null
     );
     return stmtGiveawayById.get(info.lastInsertRowid);
   },
@@ -559,6 +572,9 @@ const giveaways = {
   },
   openForGuild(guildId) {
     return stmtOpenGiveawaysForGuild.all(guildId);
+  },
+  recentEndedForGuild(guildId) {
+    return stmtRecentEndedGiveaways.all(guildId);
   },
   finish(id, winners) {
     stmtEndGiveaway.run(Date.now(), JSON.stringify(winners), id);
@@ -581,6 +597,9 @@ const giveaways = {
   },
   hasEntry(giveawayId, userId) {
     return Boolean(stmtHasEntry.get(giveawayId, userId));
+  },
+  removeEntry(giveawayId, userId) {
+    return stmtRemoveEntry.run(giveawayId, userId).changes > 0;
   },
 };
 

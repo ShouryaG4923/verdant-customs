@@ -1,0 +1,134 @@
+/* ============================================================
+   Verdant Customs — Christmas season
+   Loaded only between 1 Dec and 5 Jan (or with ?xmas=1).
+   ============================================================ */
+
+html.xmas{
+  --accent:#e9b949;
+  --accent-2:#c9962e;
+  --accent-text:#ffd98a;
+  --grad:linear-gradient(180deg,#ffe08a,#d9a12b);
+  --accent-ink:#1b1204;
+}
+html.xmas body{background:#06170d}
+html.xmas .aurora{
+  background:
+    radial-gradient(52vw 52vw at 88% -8%,rgba(233,185,73,.18),transparent 70%),
+    radial-gradient(42vw 42vw at -6% 64%,rgba(186,46,50,.22),transparent 70%),
+    radial-gradient(34vw 34vw at 84% 112%,rgba(84,239,127,.12),transparent 70%);
+}
+html.xmas .kicker b{color:#ffd166}
+html.xmas .brand span i{color:#ffd98a}
+html.xmas .btn.primary{box-shadow:0 12px 30px -14px rgba(233,185,73,.9)}
+html.xmas .pf-fact,html.xmas .pf-bio,html.xmas .qcard{background:#0a2115}
+
+/* ---------- snowfall ---------- */
+.xmas-snow{position:fixed;inset:0;width:100%;height:100%;z-index:7000;pointer-events:none}
+
+/* ---------- intro overlay ---------- */
+.xmas-intro{
+  position:fixed;inset:0;z-index:6500;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%,#0e3a24 0%,#071c11 52%,#020a06 100%);
+  color:#f4f8f5;font-family:var(--body);
+  opacity:1;transition:opacity .75s var(--ease),visibility .75s var(--ease);
+}
+.xmas-intro.out{opacity:0;visibility:hidden;pointer-events:none}
+.xi-glow{
+  position:absolute;inset:-25%;pointer-events:none;
+  background:
+    radial-gradient(38% 38% at 50% 18%,rgba(233,185,73,.18),transparent 70%),
+    radial-gradient(30% 30% at 82% 78%,rgba(186,46,50,.15),transparent 70%),
+    radial-gradient(28% 28% at 16% 72%,rgba(61,219,93,.12),transparent 70%);
+  animation:xiGlow 9s ease-in-out infinite alternate;
+}
+@keyframes xiGlow{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1%,0) scale(1.06)}}
+
+.xi-enter{
+  position:relative;z-index:2;display:grid;justify-items:center;text-align:center;
+  gap:14px;padding:24px;max-width:620px;animation:xiRise .8s var(--ease) both;
+}
+@keyframes xiRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.xi-logo img{width:86px;height:86px;border-radius:24px;box-shadow:0 24px 50px -18px rgba(0,0,0,.8),0 0 0 1px rgba(233,185,73,.35);animation:xiFloat 5s ease-in-out infinite}
+.xi-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#9fc0a8;margin-top:4px}
+.xi-title{margin:0;font-size:clamp(42px,8vw,76px);line-height:.95;letter-spacing:-.045em;font-weight:600}
+.xi-title span{background:linear-gradient(180deg,#fff0bd,#e0a52c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xi-sub{color:var(--fg-2);font-size:15.5px;max-width:42ch}
+.xi-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.xi-btn{
+  height:44px;padding:0 20px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);color:var(--fg);font:600 14px/1 var(--body);cursor:pointer;
+  transition:.18s;display:inline-flex;align-items:center;gap:8px;
+}
+.xi-btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.xi-btn.primary{background:linear-gradient(180deg,#ffe08a,#d9a12b);border-color:transparent;color:#1b1204;box-shadow:0 16px 36px -18px rgba(233,185,73,.9)}
+.xi-btn.primary:hover{background:linear-gradient(180deg,#ffe9a6,#e4ae37)}
+.xi-hint{font-family:var(--mono);font-size:11px;color:#6f8a78;margin-top:6px}
+
+.xi-scenes{position:relative;z-index:2;display:grid;place-items:center;width:min(680px,90vw);min-height:360px}
+.xi-scene{
+  position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:24px;
+  text-align:center;opacity:0;transform:translateY(16px) scale(.98);
+  transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none;padding:0 20px;
+}
+.xi-scene.on{opacity:1;transform:none}
+.xi-art{width:min(180px,40vw);height:auto;filter:drop-shadow(0 26px 44px rgba(0,0,0,.55));animation:xiFloat 4.5s ease-in-out infinite}
+@keyframes xiFloat{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+.xi-line{margin:0;font-size:clamp(22px,3.6vw,34px);line-height:1.2;letter-spacing:-.03em;font-weight:500;max-width:22ch}
+.xi-tag{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#e9b949}
+
+.xi-skip{
+  position:absolute;z-index:3;right:max(20px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));
+  height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);color:var(--fg-2);font:500 12px/1 var(--mono);
+  letter-spacing:.04em;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:8px;
+}
+.xi-skip:hover{color:var(--fg);background:rgba(255,255,255,.1)}
+.xi-skip span{border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:2px 5px;font-size:10px}
+
+/* ---------- music player ---------- */
+.xmas-player{
+  position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));
+  z-index:7200;display:flex;align-items:center;gap:11px;width:min(370px,calc(100vw - 32px));
+  padding:10px 12px;border-radius:16px;color:#f1f7f2;
+  background:linear-gradient(180deg,rgba(22,54,33,.94),rgba(5,18,11,.96));
+  border:1px solid rgba(233,185,73,.3);
+  box-shadow:0 26px 64px -26px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  transform:translateY(150%);opacity:0;transition:transform .65s var(--ease),opacity .65s var(--ease);
+}
+.xmas-player.in{transform:none;opacity:1}
+.xp-play{
+  flex:none;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+  background:linear-gradient(180deg,#ffe08a,#d9a12b);color:#1b1204;box-shadow:0 10px 22px -10px rgba(233,185,73,.9);
+  transition:transform .15s;
+}
+.xp-play:hover{transform:scale(1.05)}
+.xp-play svg{width:17px;height:17px;fill:currentColor}
+.xp-meta{min-width:0;flex:1;display:grid;gap:3px}
+.xp-meta b{font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp-meta span{font-family:var(--mono);font-size:10.5px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp-bar{position:relative;height:3px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.xp-bar i{position:absolute;inset:0 auto 0 0;width:0%;border-radius:999px;background:linear-gradient(90deg,#e9b949,#ffe6a3);transition:width .2s linear}
+.xp-icon{
+  flex:none;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:#9fb9a6;
+  display:grid;place-items:center;cursor:pointer;transition:.15s;
+}
+.xp-icon:hover{background:rgba(255,255,255,.08);color:#fff}
+.xp-icon svg{width:15px;height:15px;fill:currentColor}
+.xp-icon.off{color:#5f7568}
+
+@media (max-width:560px){
+  .xmas-player{left:12px;right:12px;width:auto;bottom:12px;padding:9px 10px;gap:9px}
+  .xp-meta span{display:none}
+  .xmas-intro{background:radial-gradient(130% 90% at 50% 0%,#0d3320 0%,#06170d 58%,#020a06 100%)}
+  .xi-scenes{min-height:320px}
+  .xi-actions{flex-direction:column;width:100%}
+  .xi-btn{width:100%;justify-content:center}
+  .xi-skip{bottom:14px;right:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .xi-glow,.xi-art,.xi-logo img,.xi-enter{animation:none}
+  .xi-scene{transition:opacity .2s}
+  .xmas-player{transition:opacity .2s}
+}

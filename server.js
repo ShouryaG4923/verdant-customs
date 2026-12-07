@@ -727,7 +727,7 @@ app.post('/api/access', requireAuth, (req, res) => {
 /* ---------- designer: submit portfolio for approval ---------- */
 app.post('/api/portfolio/submit', requireDesigner, async (req, res) => {
   const { title, category, fields, tags, image, gallery } = req.body || {};
-  if (!title || !title.trim()) return res.status(400).json({ error: 'Title is required.' });
+  if (!title || !title.trim()) return res.status(400).json({ error: 'Designer name is required.' });
   let url = image || '';
   if (image && /^data:image\//.test(image)) {
     const saved = saveDataImage(image);
@@ -761,7 +761,7 @@ function saveDataImage(dataUrl) {
 function saveGallery(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
-  for (const raw of list.slice(0, 8)) {
+  for (const raw of list.slice(0, 9)) {
     const s = String(raw || '').trim();
     if (!s) continue;
     if (/^data:image\//.test(s)) { const saved = saveDataImage(s); if (saved) out.push(saved); }
@@ -836,7 +836,7 @@ app.post('/api/staff/portfolio/:id/:action', requireManagement, (req, res) => {
 /* management can also create directly */
 app.post('/api/staff/portfolio', requireManagement, (req, res) => {
   const { title, category, image, tags, fields, gallery } = req.body || {};
-  if (!title) return res.status(400).json({ error: 'Title required.' });
+  if (!title) return res.status(400).json({ error: 'Designer name required.' });
   const url = image && /^data:image\//.test(image) ? (saveDataImage(image) || '') : (image || '');
   const shots = saveGallery(gallery);
   const base = slugify(title) || 'piece';

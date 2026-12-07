@@ -12,18 +12,30 @@ services:
         value: "20"
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: "12238"
-      # Base URL for website/API links
+      # PORT is injected by Render; do not hard-code it.
+      # Base URL for website/API links (Render-hosted)
       - key: SG_SITE_URL
+        value: "https://sg-bot-8onu.onrender.com"
         sync: false
       # Discord credentials
       - key: DISCORD_TOKEN
         sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: DISCORD_REDIRECT_URI
+        value: "https://sg-bot-8onu.onrender.com/api/auth/discord/callback"
+        sync: false
+      - key: DISCORD_GUILD_ID
+        value: "1578369138731122719"
       - key: SG_GUILD_ID
         value: "1578369138731122719"
       - key: SG_OWNER_ID
         value: "1018449614854176868"
+      # Verified role for giveaways (role in the Discord guild)
+      - key: DISCORD_VERIFIED_ROLE_ID
+        sync: false
       # Dock Systems verification
       - key: DOCK_API_KEY
         sync: false
