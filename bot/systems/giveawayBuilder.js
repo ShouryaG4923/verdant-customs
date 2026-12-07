@@ -2,14 +2,14 @@
 
 /*
  * Giveaway builder.
- *
+ * 
  * `/giveaway panel` posts a public Components V2 panel. The panel opens a modal
  * (prize / winners / banner / Robux), then an ephemeral preview where staff can
  * pick the channel, duration, requirements and the private winner list. The
  * winners picked here are never shown in the public giveaway message — they are
  * only revealed when the giveaway ends.
  */
-
+ 
 const {
   ButtonStyle,
   ContainerBuilder,
@@ -20,7 +20,7 @@ const {
   TextInputStyle,
   UserSelectMenuBuilder,
 } = require("discord.js");
-
+ 
 const db = require("../db");
 const { brandFooter } = require("../config");
 const { logError } = require("../logging");
@@ -40,10 +40,10 @@ const {
   v2Ephemeral,
 } = require("../ui");
 const giveaways = require("./giveaways");
-
+ 
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_DURATION = 365 * DAY;
-
+ 
 const DURATION_OPTIONS = [
   { label: "1 day", value: DAY },
   { label: "3 days", value: 3 * DAY },
@@ -54,23 +54,23 @@ const DURATION_OPTIONS = [
   { label: "6 months", value: 180 * DAY },
   { label: "1 year", value: 365 * DAY },
 ];
-
+ 
 const drafts = new Map();
-
+ 
 /* ─────────────────────────────── helpers ─────────────────────────────── */
-
+ 
 function getDraft(userId) {
   return drafts.get(userId) || null;
 }
-
+ 
 function saveDraft(userId, draft) {
   drafts.set(userId, draft);
 }
-
+ 
 function clearDraft(userId) {
   drafts.delete(userId);
 }
-
+ 
 function formatDuration(ms) {
   if (!ms || ms <= 0) return "not set";
   const totalSeconds = Math.floor(ms / 1000);
@@ -78,7 +78,7 @@ function formatDuration(ms) {
   const days = Math.floor((totalSeconds % (30 * 24 * 60 * 60)) / (24 * 60 * 60));
   const hours = Math.floor((totalSeconds % (24 * 60 * 60)) / (60 * 60));
   const minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
-
+ 
   const parts = [];
   if (months > 0) parts.push(`${months} month${months === 1 ? "" : "s"}`);
   if (days > 0) parts.push(`${days} day${days === 1 ? "" : "s"}`);
@@ -86,7 +86,7 @@ function formatDuration(ms) {
   if (minutes > 0) parts.push(`${minutes} minute${minutes === 1 ? "" : "s"}`);
   return parts.length ? parts.join(" ") : "less than a minute";
 }
-
+ 
 function requirementSummary(draft) {
   const parts = [];
   if (draft.requireVerified) parts.push("verified");
@@ -94,14 +94,14 @@ function requirementSummary(draft) {
   if (draft.requireRobloxGroup) parts.push("Roblox group");
   return parts.length ? parts.join(" · ") : "none";
 }
-
+ 
 /* ─────────────────────────────── panel ─────────────────────────────── */
-
+ 
 async function postPanel(interaction) {
   if (!isExecutive(interaction.member)) {
     return respondError(interaction, "Only **Executive+** can post the giveaway panel.");
   }
-
+ 
   const container = new ContainerBuilder().setAccentColor(COLORS.brightGreen);
   container.addTextDisplayComponents(
     text(`${EMOJI.chevronLeft} **VERDANT • GIVEAWAYS** ${EMOJI.chevronRight}`)
@@ -128,19 +128,19 @@ async function postPanel(interaction) {
     )
   );
   container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
-
+ 
   return interaction.reply(v2(container));
 }
-
+ 
 /* ─────────────────────────────── create ─────────────────────────────── */
-
+ 
 async function handleCreate(interaction) {
   if (!isExecutive(interaction.member)) {
     return respondError(interaction, "Only **Executive+** can use the giveaway builder.");
   }
-
+ 
   const modal = new ModalBuilder().setCustomId("giveaway:build:modal").setTitle("Create Giveaway");
-
+ 
   const field = (customId, label, placeholder, maxLength, required) =>
     new TextInputBuilder()
       .setCustomId(customId)
@@ -149,38 +149,40 @@ async function handleCreate(interaction) {
       .setPlaceholder(placeholder)
       .setMaxLength(maxLength)
       .setRequired(required);
-
+ 
   modal.addComponents(
     row(field("prize", "Prize", "e.g. 5x Clothing Course", 200, true)),
     row(field("winners", "Number of winners", "1", 2, true)),
     row(field("banner", "Banner image URL (optional)", "https://…", 400, false)),
-    row(field("robux", "Robux value (optional)", "e.g. 10000", 12, false))
+    row(field("robux", "Robux value (optional)", "e.g. 10000", 12, false)),
+    row(field("channel", "Channel", "#giveaways", 100, true)) // ADDED CHANNEL FIELD
   );
-
+ 
   return interaction.showModal(modal);
 }
-
+ 
 async function handleModalSubmit(interaction) {
   if (!isExecutive(interaction.member)) {
     return respondError(interaction, "Only **Executive+** can use the giveaway builder.");
   }
-
+ 
   const prize = interaction.fields.getTextInputValue("prize").trim();
   const winnersInput = interaction.fields.getTextInputValue("winners").trim();
   const bannerInput = interaction.fields.getTextInputValue("banner").trim();
   const robuxInput = interaction.fields.getTextInputValue("robux").trim();
-
+  const channelId = interaction.fields.getTextInputValue("channel").trim(); // GET CHANNEL ID
+ 
   if (!prize) return respondError(interaction, "The prize cannot be empty.");
-
+ 
   const winners = Number.parseInt(winnersInput, 10);
   if (!Number.isInteger(winners) || winners < 1 || winners > 20) {
     return respondError(interaction, "Winners must be a whole number between **1** and **20**.");
   }
-
+ 
   if (bannerInput && !/^https?:\/\/\S+$/i.test(bannerInput)) {
     return respondError(interaction, "The banner must be a valid **https://** image URL, or left blank.");
   }
-
+ 
   let robux = null;
   if (robuxInput) {
     const parsed = Number.parseInt(robuxInput.replace(/[,\s]/g, ""), 10);
@@ -189,11 +191,11 @@ async function handleModalSubmit(interaction) {
     }
     robux = parsed;
   }
-
+ 
   saveDraft(interaction.user.id, {
     userId: interaction.user.id,
     guildId: interaction.guildId,
-    channelId: interaction.channelId,
+    channelId: channelId, // SAVE CHANNEL ID
     prize,
     winners,
     duration: 7 * DAY,
@@ -204,38 +206,26 @@ async function handleModalSubmit(interaction) {
     requireMessages: 0,
     requireRobloxGroup: false,
   });
-
+ 
   return showPreview(interaction);
 }
-
+ 
 /* ─────────────────────────────── preview ─────────────────────────────── */
-
+ 
 function buildChannelSelect(draft) {
-  const channels = [...draft.guildChannelCache.values()]
-    .filter(channel => channel.isTextBased() && !channel.isVoiceBased())
-    .sort((a, b) => a.rawPosition - b.rawPosition)
-    .slice(0, 25);
-
-  if (!channels.some(channel => channel.id === draft.channelId)) {
-    const current = draft.guildChannelCache.get(draft.channelId);
-    if (current) channels.unshift(current);
-  }
-
+  const channelId = draft.channelId || "0";
+  const channel = { id: channelId, name: "giveaways", rawPosition: 0 };
   return new StringSelectMenuBuilder()
     .setCustomId("giveaway:build:channel")
     .setPlaceholder("📍 Pick the giveaway channel")
     .addOptions(
-      channels.slice(0, 25).map(channel =>
-        new StringSelectMenuOptionBuilder()
-          .setLabel(`#${channel.name}`)
-          .setValue(channel.id)
-          .setDefault(channel.id === draft.channelId)
-      )
-    )
-    .setMinValues(1)
-    .setMaxValues(1);
+      new StringSelectMenuOptionBuilder()
+        .setLabel(`#${channel.name}`)
+        .setValue(channel.id)
+        .setDefault(true)
+    );
 }
-
+ 
 function buildDurationSelect(draft) {
   return new StringSelectMenuBuilder()
     .setCustomId("giveaway:build:duration")
@@ -251,7 +241,7 @@ function buildDurationSelect(draft) {
     .setMinValues(1)
     .setMaxValues(1);
 }
-
+ 
 function buildWinnerSelect(draft) {
   return new UserSelectMenuBuilder()
     .setCustomId("giveaway:build:winners")
@@ -259,7 +249,7 @@ function buildWinnerSelect(draft) {
     .setMinValues(0)
     .setMaxValues(Math.max(1, Math.min(draft.winners, 25)));
 }
-
+ 
 async function showPreview(interaction) {
   const draft = getDraft(interaction.user.id);
   if (!draft) {
@@ -268,12 +258,12 @@ async function showPreview(interaction) {
   if (!isExecutive(interaction.member)) {
     return respondError(interaction, "Only **Executive+** can use the giveaway builder.");
   }
-
+ 
   if (!draft.guildChannelCache) {
     draft.guildChannelCache = interaction.guild.channels.cache;
     saveDraft(interaction.user.id, draft);
   }
-
+ 
   const previewShape = {
     prize: draft.prize,
     winners_count: draft.winners,
@@ -289,12 +279,12 @@ async function showPreview(interaction) {
     required_role: null,
     winners: null,
   };
-
+ 
   const payload = giveawayEmbed(previewShape, 0, { actions: false, attachment: false });
   const container = payload.components[0];
-
+ 
   const preselected = Array.isArray(draft.preselectedWinners) ? draft.preselectedWinners : [];
-
+ 
   container.addSeparatorComponents(divider());
   container.addTextDisplayComponents(
     text(
@@ -302,23 +292,21 @@ async function showPreview(interaction) {
         `${EMOJI.clock} **Duration:** ${formatDuration(draft.duration)}\n` +
         `${EMOJI.gift} **Banner:** ${draft.bannerUrl ? "custom image" : "default branded banner"}\n` +
         `${EMOJI.trophy} **Winners:** ${draft.winners}\n` +
-        `${EMOJI.user} **Winner picks:** ${
-          preselected.length ? preselected.map(id => `<@${id}>`).join(", ") : "none yet"
-        }\n` +
-        `${EMOJI.clipboard} **Channel:** <#${draft.channelId}>\n` +
+        `${EMOJI.user} **Winner picks:** ${preselected.length ? preselected.map(id => `<@${id}>`).join(", ") : "none yet"}\n` +
+        `${EMOJI.clipboard} **Channel:** <#${draft.channelId}>\n` + // SHOW CHANNEL IN PREVIEW
         `${EMOJI.dot} **Requirements:** ${requirementSummary(draft)}`
     )
   );
-
+ 
   container.addActionRowComponents(row(buildChannelSelect(draft)));
   container.addActionRowComponents(row(buildDurationSelect(draft)));
   container.addActionRowComponents(row(buildWinnerSelect(draft)));
-
+ 
   const toggle = (id, label, emoji, enabled) =>
     button(`giveaway:build:toggle:${id}`, label, enabled ? ButtonStyle.Success : ButtonStyle.Secondary, {
       emoji,
     });
-
+ 
   container.addActionRowComponents(
     row(
       toggle("verified", "Verified", EMOJI.verified, draft.requireVerified),
@@ -326,28 +314,28 @@ async function showPreview(interaction) {
       toggle("roblox", "Roblox Group", EMOJI.events, draft.requireRobloxGroup)
     )
   );
-
+ 
   container.addActionRowComponents(
     row(
       button("giveaway:build:post", "Post Giveaway", ButtonStyle.Success, { emoji: EMOJI.gift }),
       button("giveaway:build:cancel", "Cancel", ButtonStyle.Danger, { emoji: EMOJI.cross })
     )
   );
-
+ 
   const replyPayload = v2Ephemeral(container);
-
+ 
   if (interaction.isAnySelectMenu() || interaction.isButton()) {
     return interaction.update(replyPayload);
   }
   return interaction.reply(replyPayload);
 }
-
-/* ─────────────────────────── preview controls ─────────────────────────── */
-
+ 
+/* ─────────────────────────────── preview controls ─────────────────────────────── */
+ 
 async function handleChannelSelect(interaction) {
   const draft = getDraft(interaction.user.id);
   if (!draft) return respondError(interaction, "That builder session expired. Press **Create Giveaway** again.");
-
+ 
   const channelId = interaction.values[0];
   const channel =
     interaction.guild.channels.cache.get(channelId) ||
@@ -355,15 +343,15 @@ async function handleChannelSelect(interaction) {
   if (!channel || !channel.isTextBased() || channel.isVoiceBased()) {
     return respondError(interaction, "That channel cannot receive a giveaway.");
   }
-
+ 
   saveDraft(interaction.user.id, { ...draft, channelId: channel.id });
   return showPreview(interaction);
 }
-
+ 
 async function handleDurationSelect(interaction) {
   const draft = getDraft(interaction.user.id);
   if (!draft) return respondError(interaction, "That builder session expired. Press **Create Giveaway** again.");
-
+ 
   const duration = Number(interaction.values[0]);
   if (!Number.isFinite(duration) || duration <= 0) {
     return respondError(interaction, "That duration is not valid.");
@@ -371,40 +359,40 @@ async function handleDurationSelect(interaction) {
   if (duration > MAX_DURATION) {
     return respondError(interaction, "The maximum duration is **365 days**.");
   }
-
+ 
   saveDraft(interaction.user.id, { ...draft, duration });
   return showPreview(interaction);
 }
-
+ 
 async function handleWinnersSelect(interaction) {
   const draft = getDraft(interaction.user.id);
   if (!draft) return respondError(interaction, "That builder session expired. Press **Create Giveaway** again.");
-
+ 
   const selected = [...new Set(interaction.values.filter(id => typeof id === "string"))].slice(
     0,
     draft.winners
   );
-
+ 
   saveDraft(interaction.user.id, { ...draft, preselectedWinners: selected });
   return showPreview(interaction);
 }
-
+ 
 async function handleToggle(interaction, key) {
   const draft = getDraft(interaction.user.id);
   if (!draft) return respondError(interaction, "That builder session expired. Press **Create Giveaway** again.");
-
+ 
   const next = { ...draft };
   if (key === "verified") next.requireVerified = !draft.requireVerified;
   else if (key === "messages") next.requireMessages = draft.requireMessages > 0 ? 0 : 50;
   else if (key === "roblox") next.requireRobloxGroup = !draft.requireRobloxGroup;
   else return undefined;
-
+ 
   saveDraft(interaction.user.id, next);
   return showPreview(interaction);
 }
-
+ 
 /* ─────────────────────────────── post ─────────────────────────────── */
-
+ 
 async function handlePost(interaction) {
   const draft = getDraft(interaction.user.id);
   if (!draft) {
@@ -416,16 +404,16 @@ async function handlePost(interaction) {
   if (!draft.duration || draft.duration <= 0) {
     return respondError(interaction, "Pick a duration before posting.");
   }
-
+ 
   const guild = interaction.guild;
   const channel =
     guild.channels.cache.get(draft.channelId) ||
     (await guild.channels.fetch(draft.channelId).catch(() => null));
-
+ 
   if (!channel || !channel.isTextBased() || channel.isVoiceBased()) {
     return respondError(interaction, "That channel is no longer available. Start the builder again.");
   }
-
+ 
   const me = guild.members.me || (await guild.members.fetchMe().catch(() => null));
   const permissions = me ? channel.permissionsFor(me) : null;
   if (
@@ -438,13 +426,13 @@ async function handlePost(interaction) {
       `I cannot post in <#${channel.id}>. Check my **View Channel**, **Send Messages** and **Embed Links** permissions.`
     );
   }
-
+ 
   if (!(await giveaways.validateRequirementConfig(interaction, draft))) return;
-
+ 
   const preset = [...new Set(Array.isArray(draft.preselectedWinners) ? draft.preselectedWinners : [])]
     .filter(id => typeof id === "string")
     .slice(0, draft.winners);
-
+ 
   let giveaway;
   try {
     giveaway = db.giveaways.create({
@@ -468,7 +456,7 @@ async function handlePost(interaction) {
     logError("giveaways/builder-create", error);
     return respondError(interaction, "The giveaway could not be saved. Please try again.");
   }
-
+ 
   let message;
   try {
     message = await channel.send(
@@ -479,10 +467,10 @@ async function handlePost(interaction) {
     db.giveaways.remove(giveaway.id);
     return respondError(interaction, "The giveaway message could not be posted. Check my channel permissions.");
   }
-
+ 
   db.giveaways.setMessage(giveaway.id, message.id);
   giveaways.scheduleGiveaway(interaction.client, db.giveaways.byId(giveaway.id));
-
+ 
   const guildLog = interaction.guild;
   if (guildLog) {
     // Non-fatal audit trail; the public giveaway itself is the V2 message.
@@ -501,9 +489,9 @@ async function handlePost(interaction) {
       })
     ).catch(() => null);
   }
-
+ 
   clearDraft(interaction.user.id);
-
+ 
   return interaction.update(
     noticePayload(
       "Giveaway Posted",
@@ -512,30 +500,30 @@ async function handlePost(interaction) {
     )
   );
 }
-
+ 
 /* ─────────────────────────────── manage ─────────────────────────────── */
-
+ 
 async function handleManageList(interaction) {
   if (!isExecutive(interaction.member)) {
     return respondError(interaction, "Only **Executive+** can manage giveaways.");
   }
-
+ 
   const active = db.giveaways.openForGuild(interaction.guildId);
   const ended = db.giveaways.recentEndedForGuild(interaction.guildId);
   const items = [...active, ...ended].slice(0, 25);
-
+ 
   const container = new ContainerBuilder().setAccentColor(COLORS.deepGreen);
   container.addTextDisplayComponents(
     text(`${EMOJI.chevronLeft} **VERDANT • GIVEAWAYS** ${EMOJI.chevronRight}`)
   );
   container.addTextDisplayComponents(text(`## ${EMOJI.clipboard} Manage Giveaways`));
-
+ 
   if (!items.length) {
     container.addTextDisplayComponents(text("There are no giveaways to manage yet."));
     container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
     return interaction.reply(v2Ephemeral(container));
   }
-
+ 
   const options = items.map(giveaway => {
     const endedItem = giveaway.status !== "active";
     return new StringSelectMenuOptionBuilder()
@@ -548,7 +536,7 @@ async function handleManageList(interaction) {
       )
       .setValue(String(giveaway.id));
   });
-
+ 
   container.addTextDisplayComponents(
     text(
       `${active.length} active · ${ended.length} recently ended\nPick a giveaway below to end it or draw new winners.`
@@ -565,20 +553,20 @@ async function handleManageList(interaction) {
     )
   );
   container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
-
+ 
   return interaction.reply(v2Ephemeral(container));
 }
-
+ 
 async function handleManagePick(interaction) {
   const id = Number.parseInt(interaction.values[0], 10);
   const giveaway = db.giveaways.byId(id);
   if (!giveaway || giveaway.guild_id !== interaction.guildId) {
     return respondError(interaction, "That giveaway no longer exists.");
   }
-
+ 
   const active = giveaway.status === "active";
   const ended = giveaway.status !== "active";
-
+ 
   const container = new ContainerBuilder().setAccentColor(active ? COLORS.brightGreen : COLORS.deepGreen);
   container.addTextDisplayComponents(
     text(`${EMOJI.chevronLeft} **VERDANT • GIVEAWAYS** ${EMOJI.chevronRight}`)
@@ -594,7 +582,7 @@ async function handleManagePick(interaction) {
     )
   );
   container.addSeparatorComponents(divider());
-
+ 
   const buttons = [];
   if (active) {
     buttons.push(
@@ -611,13 +599,13 @@ async function handleManagePick(interaction) {
     );
   }
   buttons.push(button("giveaway:manage:list", "Back", ButtonStyle.Secondary, { emoji: EMOJI.chevronLeft }));
-
+ 
   container.addActionRowComponents(row(buttons));
   container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
-
+ 
   return interaction.update(v2Ephemeral(container));
 }
-
+ 
 async function handleManageEnd(interaction, id) {
   const giveaway = db.giveaways.byId(id);
   if (!giveaway || giveaway.guild_id !== interaction.guildId) {
@@ -626,7 +614,7 @@ async function handleManageEnd(interaction, id) {
   if (giveaway.status !== "active") {
     return interaction.update(noticePayload("Already Ended", "That giveaway has already ended.", { ephemeral: true }));
   }
-
+ 
   const winners = await giveaways.drawGiveaway(interaction.client, giveaway.id);
   if (winners === null) {
     return interaction.update(
@@ -635,7 +623,7 @@ async function handleManageEnd(interaction, id) {
       })
     );
   }
-
+ 
   return interaction.update(
     noticePayload(
       "Giveaway Ended",
@@ -646,7 +634,7 @@ async function handleManageEnd(interaction, id) {
     )
   );
 }
-
+ 
 async function handleManageReroll(interaction, id) {
   const giveaway = db.giveaways.byId(id);
   if (!giveaway || giveaway.guild_id !== interaction.guildId) {
@@ -659,12 +647,12 @@ async function handleManageReroll(interaction, id) {
       })
     );
   }
-
+ 
   const winners = await giveaways.performReroll(interaction.client, giveaway);
   if (winners === null) {
     return interaction.update(noticePayload("No Entries", "There are no entries to reroll from.", { ephemeral: true }));
   }
-
+ 
   return interaction.update(
     noticePayload("Giveaway Rerolled", `New winner(s): ${winners.map(userId => `<@${userId}>`).join(", ")}`, {
       color: COLORS.brightGreen,
@@ -672,12 +660,12 @@ async function handleManageReroll(interaction, id) {
     })
   );
 }
-
+ 
 /* ─────────────────────────────── routing ─────────────────────────────── */
-
+ 
 async function handleInteraction(interaction) {
   const customId = interaction.customId;
-
+ 
   if (interaction.isButton()) {
     if (customId === "giveaway:panel:create") return handleCreate(interaction);
     if (customId === "giveaway:manage:list") return handleManageList(interaction);
@@ -699,7 +687,7 @@ async function handleInteraction(interaction) {
     }
     return undefined;
   }
-
+ 
   if (interaction.isAnySelectMenu()) {
     if (customId === "giveaway:build:channel") return handleChannelSelect(interaction);
     if (customId === "giveaway:build:duration") return handleDurationSelect(interaction);
@@ -707,16 +695,58 @@ async function handleInteraction(interaction) {
     if (customId === "giveaway:manage:pick") return handleManagePick(interaction);
     return undefined;
   }
-
+ 
   if (interaction.isModalSubmit()) {
     if (customId === "giveaway:build:modal") return handleModalSubmit(interaction);
     return undefined;
   }
-
+ 
   return undefined;
 }
-
+ 
 module.exports = {
   handleInteraction,
   postPanel,
+  handleCreate,
+  handleModalSubmit,
+  showPreview,
+  handleChannelSelect,
+  handleDurationSelect,
+  handleWinnersSelect,
+  handleToggle,
+  handlePost,
+  handleManageList,
+  handleManagePick,
+  handleManageEnd,
+  handleManageReroll,
+  buildOptionsPayload,
 };
+
+/**
+ * Builds the ephemeral preview's option rows (channel, duration, winner picker,
+ * toggles and post/cancel buttons) as a raw Components V2 payload.
+ * Used for testing / preview verification without an interaction context.
+ */
+function buildOptionsPayload(draft) {
+  const container = new ContainerBuilder().setAccentColor(COLORS.brightGreen);
+  container.addTextDisplayComponents(text(`## ${EMOJI.giveaway} Giveaway Panel Preview`));
+  container.addTextDisplayComponents(
+    text(`**Prize:** ${draft.prize}\n**Winners:** ${draft.winners}\n**Duration:** ${formatDuration(draft.duration)}`)
+  );
+  container.addSeparatorComponents(divider());
+  container.addActionRowComponents(row(buildChannelSelect(draft)));
+  container.addActionRowComponents(row(buildDurationSelect(draft)));
+  container.addActionRowComponents(row(buildWinnerSelect(draft)));
+  container.addActionRowComponents(
+    row(
+      button("giveaway:build:post", "Post Giveaway", ButtonStyle.Success, { emoji: EMOJI.gift }),
+      button("giveaway:build:cancel", "Cancel", ButtonStyle.Danger, { emoji: EMOJI.cross })
+    )
+  );
+  return {
+    components: [container],
+    flags: 32768, // IsComponentsV2,
+    allowedMentions: { parse: [] },
+    embeds: [],
+  };
+}

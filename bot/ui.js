@@ -95,9 +95,10 @@ function statusEmoji(status, closed = false) {
   return STATUS_EMOJI[status] || "🟡";
 }
 
-function watermarkSuffix() {
-  if (!isEnabled("watermark_enabled", false)) return "";
-  return "Verdant Customs";
+function truncate(str, max = 1024) {
+  const s = String(str ?? "");
+  if (s.length <= max) return s;
+  return s.slice(0, max - 3) + "...";
 }
 
 /* ──────────────────────────── component helpers ─────────────────────────── */
@@ -211,6 +212,7 @@ function prizeHeading(prize) {
 function giveawayEmbed(giveaway, entryCount = 0, options = {}) {
   const active = giveaway.status === "active";
   const showActions = options.actions !== false;
+  const preview = options.preview === true;
 
   let winners = [];
   try {
@@ -271,7 +273,7 @@ function giveawayEmbed(giveaway, entryCount = 0, options = {}) {
   const footerText = giveaway.footer || brandFooter();
   container.addTextDisplayComponents(text(`-# ${footerText}`));
 
-  if (showActions) {
+  if (showActions && !preview) {
     container.addActionRowComponents(
       row(
         button(`giveaway:enter:${giveaway.id}`, active ? "Join Giveaway" : "Giveaway Ended", ButtonStyle.Success, {
@@ -346,6 +348,35 @@ function giveawayAnnouncement(giveaway, winners, { reroll = false, entryCount = 
   });
 }
 
+function giveawayPanel() {
+  const container = new ContainerBuilder().setAccentColor(COLORS.brightGreen);
+  container.addTextDisplayComponents(
+    text(`${EMOJI.chevronLeft} **VERDANT • GIVEAWAYS** ${EMOJI.chevronRight}`)
+  );
+  container.addTextDisplayComponents(text(`## ${EMOJI.giveaway} Giveaway Panel`));
+  container.addTextDisplayComponents(
+    text(
+      "Create a fully automated giveaway with a live entry count, requirements and an automatic winner announcement."
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      `${EMOJI.gift} **Create Giveaway** — prize, winners, banner, duration and channel.\n${EMOJI.clipboard} **Manage Giveaways** — end or reroll a running giveaway.`
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button("giveaway:panel:create", "Create Giveaway", ButtonStyle.Success, { emoji: EMOJI.gift }),
+      button("giveaway:manage:list", "Manage Giveaways", ButtonStyle.Secondary, {
+        emoji: EMOJI.clipboard,
+      })
+    )
+  );
+  container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
+  return v2(container);
+}
+
 function noticePayload(title, description, options = {}) {
   const container = new ContainerBuilder().setAccentColor(options.color ?? COLORS.deepGreen);
   container.addTextDisplayComponents(text(`### ${title}\n${description}`));
@@ -401,7 +432,7 @@ module.exports = {
   parseDuration,
   statusLabel,
   statusEmoji,
-  watermarkSuffix,
+  truncate,
   text,
   divider,
   button,
@@ -412,6 +443,7 @@ module.exports = {
   giveawayRequirementLines,
   giveawayBannerUrl,
   giveawayEmbed,
+  giveawayPanel,
   giveawayRequirementsEmbed,
   giveawayAnnouncement,
   noticePayload,

@@ -414,18 +414,8 @@
         <p class="xi-hint">Best with headphones · replay any time</p>
       </div>
       <div class="xi-scenes" id="xiScenes" hidden>
-        <section class="xi-scene" data-i="0">
-          <img class="xi-art" src="/assets/events/art/xmas_gift.svg" alt="">
-          <p class="xi-line">Every detail tells a story.</p>
-        </section>
-        <section class="xi-scene" data-i="1">
-          <img class="xi-art" src="/assets/events/art/xmas_tree.svg" alt="">
-          <p class="xi-line">This season, we celebrate the craft.</p>
-        </section>
-        <section class="xi-scene" data-i="2">
-          <img class="xi-art" src="/assets/events/art/xmas_star.svg" alt="">
-          <p class="xi-line">Merry Christmas from Verdant Customs.</p>
-          <p class="xi-tag">Details That Defines Style.</p>
+        <section class="xi-scene on" data-i="0" style="opacity:1;transform:none">
+          <video class="xi-video" id="xiVideo" src="/assets/juniper-intro.mp4" playsinline preload="auto"></video>
         </section>
       </div>
       <button class="xi-skip" id="xiSkip" type="button">Skip intro <span>Esc</span></button>`;
@@ -459,16 +449,15 @@
     scenes.hidden = false;
     scenes.setAttribute('aria-hidden', 'false');
 
-    const items = [...scenes.querySelectorAll('.xi-scene')];
-    let i = 0;
-    const step = () => {
-      if (!introEl) return;
-      items.forEach((s, k) => s.classList.toggle('on', k === i));
-      i++;
-      if (i < items.length) introTimers.push(setTimeout(step, 3300));
-      else introTimers.push(setTimeout(closeIntro, 3700));
-    };
-    step();
+    const video = scenes.querySelector('#xiVideo');
+    if (video) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+      video.onended = () => closeIntro();
+    }
+
+    // fallback timer in case video doesn't fire onended or is unsupported
+    introTimers.push(setTimeout(closeIntro, 31000));
   }
 
   function closeIntro() {
