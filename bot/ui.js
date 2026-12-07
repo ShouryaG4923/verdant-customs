@@ -271,14 +271,19 @@ function giveawayEmbed(giveaway, entryCount = 0, options = {}) {
   const footerText = giveaway.footer || brandFooter();
   container.addTextDisplayComponents(text(`-# ${footerText}`));
 
-  if (showActions && active) {
+  if (showActions) {
     container.addActionRowComponents(
       row(
-        button(`giveaway:enter:${giveaway.id}`, "Join Giveaway", ButtonStyle.Success, {
+        button(`giveaway:enter:${giveaway.id}`, active ? "Join Giveaway" : "Giveaway Ended", ButtonStyle.Success, {
           emoji: EMOJI.gift,
+          disabled: !active,
         }),
         button(`giveaway:leave:${giveaway.id}`, "Leave", ButtonStyle.Secondary, {
           emoji: EMOJI.cross,
+          disabled: !active,
+        }),
+        button(`giveaway:requirements:${giveaway.id}`, "Requirements", ButtonStyle.Secondary, {
+          emoji: EMOJI.clipboard,
         })
       )
     );

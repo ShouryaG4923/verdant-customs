@@ -91,9 +91,25 @@ async function refreshMessage(client, giveawayId) {
   if (!channel || !channel.isTextBased()) return;
   const message = await channel.messages.fetch(giveaway.message_id).catch(() => null);
   if (!message) return;
-  await message
-    .edit(giveawayEmbed(giveaway, db.giveaways.entryCount(giveaway.id), { editing: true }))
-    .catch(error => logError("giveaways/refresh-message", error));
+  const payload = giveawayEmbed(giveaway, db.giveaways.entryCount(giveaway.id), { editing: true });
+  try {
+    await message.edit(payload);
+  } catch (error) {
+    // Discord cannot convert an existing Components V2 message into a legacy embed.
+    // Replace the panel so older messages pick up the new simple-embed layout.
+    if (error?.code === 50035 && /COMPONENTS_V2/i.test(error.message || "")) {
+      await message.delete().catch(() => null);
+      const sent = await channel
+        .send(giveawayEmbed(giveaway, db.giveaways.entryCount(giveaway.id)))
+        .catch(sendError => {
+          logError("giveaways/refresh-message-repost", sendError);
+          return null;
+        });
+      if (sent) db.giveaways.setMessage(giveaway.id, sent.id);
+      return;
+    }
+    logError("giveaways/refresh-message", error);
+  }
 }
 
 function scheduleRefresh(client, giveawayId, delay = 1_000) {

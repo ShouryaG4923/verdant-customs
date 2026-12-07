@@ -65,8 +65,16 @@ class Store {
       },
     };
 
-    if (!currentSettings.layout && seedSettings.layout) settings.layout = seedSettings.layout;
-    if (
+    const seedLayoutVersion = Number(seedSettings.layout?.version || 0);
+    const currentLayoutVersion = Number(currentSettings.layout?.version || 0);
+    const adoptSeedLayout =
+      Boolean(seedSettings.layout) &&
+      (!currentSettings.layout || seedLayoutVersion > currentLayoutVersion);
+
+    if (adoptSeedLayout) {
+      settings.layout = seedSettings.layout;
+      if (seedSettings.panels) settings.panels = { ...seedSettings.panels };
+    } else if (
       (!currentSettings.panels || !Object.keys(currentSettings.panels).length) &&
       seedSettings.panels
     ) {
