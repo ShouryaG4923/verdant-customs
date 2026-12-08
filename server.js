@@ -1345,14 +1345,34 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).json({ er
 /* ---------- Discord bot (Node, same service) ----------
    The bot runs in-process so the site and bot share one always-on service.
    Disabled automatically when DISCORD_TOKEN is not set. */
+async function checkDiscordToken() {
+  const token = (process.env.DISCORD_TOKEN || '').trim();
+  if (!token) return;
+  try {
+    const res = await fetch('https://discord.com/api/v10/gateway/bot', {
+      headers: { Authorization: `Bot ${token}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    const body = await res.json().catch(() => ({}));
+    const detail = body.message ? ` — ${body.message}` : '';
+    console.log(`[discord] gateway/bot ${res.status}${detail}`);
+  } catch (error) {
+    console.error(`[discord] gateway/bot check failed: ${error.message}`);
+  }
+}
+
 function startDiscordBot() {
   if (!process.env.DISCORD_TOKEN) {
     console.log('[bot] DISCORD_TOKEN not set — Discord bot disabled.');
     return;
   }
-  require('./bot')
-    .start()
-    .catch(err => console.error('[bot] Unexpected start failure:', err.message));
+  checkDiscordToken()
+    .catch(() => null)
+    .finally(() => {
+      require('./bot')
+        .start()
+        .catch(err => console.error('[bot] Unexpected start failure:', err.message));
+    });
 }
 
 /* ---------- keep-alive ----------
