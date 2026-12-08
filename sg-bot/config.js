@@ -120,6 +120,9 @@ const ROLE_NAMES = Object.freeze({
   founder: "Founder",
   management: "Management",
   designer: "Designer",
+  support: "Support",
+  packer: "Packer",
+  premium: "Premium",
   verified: "Verified",
   customer: "Customer",
 });
@@ -127,7 +130,7 @@ const ROLE_NAMES = Object.freeze({
 const STAFF_ROLE_NAMES = Object.freeze([ROLE_NAMES.management, ROLE_NAMES.designer]);
 
 const LAYOUT = Object.freeze({
-  version: 3,
+  version: 4,
   categories: {
     home: "🏠・Home",
     studio: "🎨・SG's Studios",
@@ -151,6 +154,10 @@ const LAYOUT = Object.freeze({
     media: "media",
     commands: "commands",
     support: "support",
+    careers: "careers",
+    staffChat: "staff-chat",
+    orderLogs: "order-logs",
+    botLogs: "bot-logs",
   },
   // Existing channels from the first layout are renamed and moved instead of duplicated.
   legacy: {

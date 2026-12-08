@@ -165,8 +165,13 @@ async function postPanel(interaction) {
     )
   );
   container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
- 
-  return interaction.reply(v2(container));
+
+  // Acknowledge first so the panel can never miss Discord's 3s window, even if
+  // the process is busy when the command arrives.
+  if (!interaction.deferred && !interaction.replied) {
+    await interaction.deferReply();
+  }
+  return interaction.editReply(v2(container));
 }
  
 /* ─────────────────────────────── create ─────────────────────────────── */

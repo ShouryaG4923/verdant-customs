@@ -49,6 +49,8 @@ let stopped = false;
 let reconnectTimer = null;
 let loginBusy = false;
 
+const { diag, noteShard } = require("./diag");
+
 /*
  * Discord can drop the gateway while the website process keeps running (the
  * Render service stays "up", but the bot goes silent and every interaction then
@@ -146,13 +148,29 @@ async function tryLogin(context) {
     }
     await loginWithTimeout();
     reconnectAttempts = 0;
+    diag.logins += 1;
     console.log(`[bot] Reconnected to Discord (${context}).`);
   } catch (error) {
+    diag.loginFailures += 1;
     console.error(`[bot] Discord login failed (${context}): ${error.message}`);
     scheduleReconnect();
   } finally {
     loginBusy = false;
   }
+}
+
+function snapshot() {
+  const ws = client.ws;
+  return {
+    ...diag,
+    ready: client.isReady(),
+    readyAt: client.readyAt ? client.readyAt.toISOString() : null,
+    wsStatus: ws ? ws.status : null,
+    wsPing: ws ? ws.ping : null,
+    guilds: client.guilds?.cache?.size ?? 0,
+    uptimeSeconds: Math.round((Date.now() - diag.startedAt) / 1000),
+    processUptimeSeconds: Math.round(process.uptime()),
+  };
 }
 
 function scheduleReconnect(delay) {
@@ -169,15 +187,46 @@ function scheduleReconnect(delay) {
 function installHealthWatch() {
   client.on(Events.Invalidated, () => {
     console.warn("[bot] Gateway session invalidated — scheduling re-login.");
+    noteShard("invalidated");
     scheduleReconnect(5_000);
   });
   client.on(Events.ShardDisconnect, (_event, id) => {
     console.warn(`[bot] Shard ${id} disconnected — will retry if it stays down.`);
+    noteShard("disconnect", String(id));
     scheduleReconnect(30_000);
+  });
+  client.on(Events.ShardReady, id => {
+    console.log(`[bot] Shard ${id} ready.`);
+    noteShard("ready", String(id));
+  });
+  client.on(Events.ShardResume, (id, replayed) => {
+    console.log(`[bot] Shard ${id} resumed (${replayed} event(s) replayed).`);
+    noteShard("resume", `${id}:${replayed}`);
+  });
+  client.on(Events.ShardReconnecting, id => {
+    console.warn(`[bot] Shard ${id} reconnecting.`);
+    noteShard("reconnecting", String(id));
+  });
+  client.on(Events.ShardError, (error, id) => {
+    console.error(`[bot] Shard ${id} error: ${error?.message || error}`);
+    noteShard("error", `${id}:${error?.message || error}`);
   });
 
   const timer = setInterval(() => {
-    if (client.isReady()) return;
+    if (client.isReady()) {
+      // ping === -1 means no heartbeat ACK: the socket is open but dead, so
+      // events stop arriving while Discord still shows the bot online.
+      if (client.ws?.ping < 0) {
+        console.warn("[bot] Gateway heartbeat is dead — reconnecting.");
+        try {
+          client.destroy();
+        } catch (error) {
+          logError("bot/dead-heartbeat-destroy", error);
+        }
+        scheduleReconnect(5_000);
+      }
+      return;
+    }
     console.warn("[bot] Gateway not ready — attempting a fresh login.");
     tryLogin("healthcheck");
   }, 3 * 60 * 1000);
@@ -213,10 +262,13 @@ function loadEvents() {
       throw new Error(`Event file ${file} must export name and execute.`);
     }
 
-    const listener = (...args) =>
-      Promise.resolve()
+    const listener = (...args) => {
+      diag.lastEventAt = Date.now();
+      diag.lastEventName = event.name;
+      return Promise.resolve()
         .then(() => event.execute(...args, client))
         .catch(error => logError(`event/${file}`, error));
+    };
 
     if (event.once) client.once(event.name, listener);
     else client.on(event.name, listener);
@@ -312,4 +364,4 @@ function stop() {
   }
 }
 
-module.exports = { client, start, stop };
+module.exports = { client, start, stop, snapshot };

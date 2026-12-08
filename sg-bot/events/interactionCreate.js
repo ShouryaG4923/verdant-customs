@@ -36,6 +36,25 @@ async function route(interaction, client) {
     if (["help", "terms", "guidelines", "howto", "services"].includes(scope)) {
       return info.handleButton(interaction);
     }
+    if (scope === "course") return support.start(interaction);
+    if (scope === "events") {
+      const active = store.data.giveaways || [];
+      const open = active.filter(item => item.status === "active" && item.endsAt > Date.now());
+      if (!open.length) {
+        return interaction.reply(
+          ui.successPanel(
+            "No giveaway is live",
+            "Staff post giveaways in this channel with their own **Enter Giveaway** button. Watch for the next drop."
+          )
+        );
+      }
+      const lines = open
+        .slice(0, 5)
+        .map(item => `**${item.prize}** · ends ${ui.timestamp(item.endsAt)} · <#${item.channelId}>`);
+      return interaction.reply(
+        ui.successPanel("Live giveaways", lines.join("\n"))
+      );
+    }
     if (scope === "prices") {
       const panel = ui.pricesPanel();
       return interaction.reply({

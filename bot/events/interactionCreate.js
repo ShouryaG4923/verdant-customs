@@ -1,6 +1,7 @@
 "use strict";
 
 const { Events } = require("discord.js");
+const { diag } = require("../diag");
 const { respondError } = require("../ui");
 const { logError } = require("../logging");
 const tickets = require("../systems/tickets");
@@ -103,6 +104,17 @@ async function route(interaction, client) {
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction, client) {
+    // Recorded before anything can fail: if this line never appears, the
+    // gateway never delivered the click and no handler fix can help.
+    diag.interactionsSeen += 1;
+    diag.lastInteractionAt = Date.now();
+    diag.lastInteractionType = interaction.type;
+    diag.lastInteractionLabel =
+      (interaction.isChatInputCommand() && `/${interaction.commandName}`) ||
+      interaction.customId ||
+      String(interaction.type);
+    console.log(`[interaction] received ${diag.lastInteractionLabel} from ${interaction.user?.id}`);
+
     if (isDuplicateInteraction(interaction)) {
       console.warn(`[interaction] Ignoring replayed ${interaction.id} (${interaction.customId || interaction.commandName || interaction.type}).`);
       return;

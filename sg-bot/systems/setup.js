@@ -9,6 +9,9 @@ const ROLE_STYLES = Object.freeze({
   [ROLE_NAMES.founder]: { color: 0xe81d1e, hoist: true, mentionable: false },
   [ROLE_NAMES.management]: { color: 0x3b82f6, hoist: true, mentionable: false },
   [ROLE_NAMES.designer]: { color: 0xa855f7, hoist: true, mentionable: false },
+  [ROLE_NAMES.support]: { color: 0x38bdf8, hoist: true, mentionable: false },
+  [ROLE_NAMES.packer]: { color: 0xf59e0b, hoist: true, mentionable: false },
+  [ROLE_NAMES.premium]: { color: 0xe81d1e, hoist: true, mentionable: false },
   [ROLE_NAMES.verified]: { color: 0x22c55e, hoist: true, mentionable: false },
   [ROLE_NAMES.customer]: { color: 0x6b7280, hoist: false, mentionable: false },
 });
@@ -181,6 +184,18 @@ async function upsertPanel(channel, key, payload) {
   return message;
 }
 
+function staffSummary() {
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  return {
+    openOrders: store.data.orders.filter(order => ["pending", "claimed", "in_progress"].includes(order.status)).length,
+    pendingPayments: store.data.payments.filter(payment => payment.status === "pending").length,
+    openTickets: store.data.support.filter(ticket => ticket.status === "open").length,
+    completedWeek: store.data.orders.filter(
+      order => order.status === "completed" && (order.updatedAt || order.createdAt) >= weekAgo
+    ).length,
+  };
+}
+
 async function postPanels(guild) {
   const layout = store.layout();
   if (!layout?.channels) {
@@ -194,11 +209,17 @@ async function postPanels(guild) {
   const definitions = [
     ["dashboard", channels.home, ui.dashboardPanel(layout, statusMap)],
     ["store", channels.store, ui.storePanel()],
-    ["order", channels.services, ui.orderPanel(layout, statusMap)],
-    ["review", channels.feedback, ui.reviewPanel()],
     ["supporters", channels.supporters, ui.supportersPanel(store.data.orders)],
     ["newsletter", channels.newsletter, ui.newsletterPanel()],
+    ["community", channels.community, ui.communityPanel()],
+    ["events", channels.events, ui.eventsPanel()],
+    ["order", channels.services, ui.orderPanel(layout, statusMap)],
+    ["course", channels.course, ui.coursePanel()],
+    ["review", channels.feedback, ui.reviewPanel()],
+    ["portfolio", channels.portfolio, ui.portfolioPanel()],
     ["commands", channels.commands, ui.commandsPanel()],
+    ["support", channels.support, ui.supportPanel()],
+    ["staff", channels.staffChat, ui.staffPanel(staffSummary())],
   ];
 
   for (const [key, channelId, payload] of definitions) {
@@ -219,10 +240,13 @@ async function setupGuild(guild) {
     founder: await ensureRole(guild, ROLE_NAMES.founder),
     management: await ensureRole(guild, ROLE_NAMES.management),
     designer: await ensureRole(guild, ROLE_NAMES.designer),
+    support: await ensureRole(guild, ROLE_NAMES.support),
+    packer: await ensureRole(guild, ROLE_NAMES.packer),
+    premium: await ensureRole(guild, ROLE_NAMES.premium),
     verified: await ensureRole(guild, ROLE_NAMES.verified),
     customer: await ensureRole(guild, ROLE_NAMES.customer),
   };
-  const staffRoles = [roles.founder, roles.management, roles.designer];
+  const staffRoles = [roles.founder, roles.management, roles.designer, roles.support];
 
   const readOnlyPublic = () => publicOverwrites(guild, staffRoles, { readOnly: true });
   const openPublic = () => publicOverwrites(guild, staffRoles);
@@ -254,6 +278,12 @@ async function setupGuild(guild) {
       staffOnly(),
       "🧾・ORDER TICKETS"
     ),
+    support: await ensureCategory(
+      guild,
+      LAYOUT.categories.support,
+      readOnlyPublic(),
+      "🎫・SUPPORT TICKETS"
+    ),
   };
 
   const channels = {};
@@ -271,14 +301,19 @@ async function setupGuild(guild) {
     ["chat", LAYOUT.channels.chat, categories.community, false, "General chat.", "general"],
     ["media", LAYOUT.channels.media, categories.community, false, "Share your designs and fits."],
     ["commands", LAYOUT.channels.commands, categories.community, true, "Bot commands."],
+    ["support", LAYOUT.channels.support, categories.support, true, "Open a support ticket."],
+    ["careers", LAYOUT.channels.careers, categories.support, true, "Work with SG's Studios."],
+    ["staffChat", LAYOUT.channels.staffChat, categories.orders, false, "Staff chat and alerts.", null, true],
+    ["orderLogs", LAYOUT.channels.orderLogs, categories.orders, true, "Order activity log.", null, true],
+    ["botLogs", LAYOUT.channels.botLogs, categories.orders, true, "Bot and command log.", null, true],
   ];
 
-  for (const [key, name, parent, readOnly, topic, renameFrom] of definitions) {
+  for (const [key, name, parent, readOnly, topic, renameFrom, staffOnly] of definitions) {
     channels[key] = await ensureTextChannel(
       guild,
       name,
       parent,
-      publicOverwrites(guild, staffRoles, { readOnly }),
+      staffOnly ? staffOnly() : publicOverwrites(guild, staffRoles, { readOnly }),
       topic,
       renameFrom
     );
@@ -290,6 +325,9 @@ async function setupGuild(guild) {
       founder: roles.founder.id,
       management: roles.management.id,
       designer: roles.designer.id,
+      support: roles.support.id,
+      packer: roles.packer.id,
+      premium: roles.premium.id,
       verified: roles.verified.id,
       customer: roles.customer.id,
     },
@@ -299,6 +337,7 @@ async function setupGuild(guild) {
       marketplace: categories.marketplace.id,
       community: categories.community.id,
       orders: categories.orders.id,
+      support: categories.support.id,
     },
     channels: Object.fromEntries(Object.entries(channels).map(([key, channel]) => [key, channel.id])),
   };
@@ -311,6 +350,7 @@ async function setupGuild(guild) {
     roles: Object.values(ROLE_NAMES),
     channels: Object.values(channels),
     panels,
+    categories: Object.values(categories).map(category => category.name),
   };
 }
 

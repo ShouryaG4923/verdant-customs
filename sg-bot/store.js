@@ -16,9 +16,13 @@ function defaultData() {
     tickets: {},
     payments: [],
     support: [],
+    giveaways: [],
+    careers: [],
     settings: {
       orderCounter: 0,
       supportCounter: 0,
+      giveawayCounter: 0,
+      careerCounter: 0,
       serviceStatus: { ...DEFAULT_SERVICE_STATUS },
       requireVerified: REQUIRE_VERIFIED,
       layout: null,

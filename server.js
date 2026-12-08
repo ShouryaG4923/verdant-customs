@@ -665,6 +665,19 @@ app.get('/api/diag/discord', async (req, res) => {
   }
   res.json(discordProbe);
 });
+
+/*
+ * Live bot state, including whether interactions are actually arriving. A
+ * gateway that is connected but silent still shows the bot as online, and the
+ * symptom is exactly "the application did not respond".
+ */
+app.get('/api/diag/bot', (req, res) => {
+  try {
+    res.json(require('./bot').snapshot());
+  } catch (error) {
+    res.json({ error: error.message });
+  }
+});
 app.get('/api/courses', (req, res) => res.json({ courses: q.all('SELECT * FROM courses ORDER BY sort ASC, id ASC').map(courseOut) }));
 app.get('/api/services', (req, res) => res.json({ rows: serviceRows(), queue: queueStats() }));
 app.get('/api/queue', (req, res) => res.json(queueStats()));
