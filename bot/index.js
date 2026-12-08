@@ -46,6 +46,55 @@ client.commands = new Collection();
 
 let started = false;
 let stopped = false;
+let reconnectTimer = null;
+let loginBusy = false;
+
+/*
+ * Discord can drop the gateway while the website process keeps running (the
+ * Render service stays "up", but the bot goes silent and every interaction then
+ * fails with "didn't respond in time"). discord.js reconnects dropped shards on
+ * its own, but if the initial login ever failed or the session was invalidated
+ * there is nothing retrying. These helpers re-authenticate until the client is
+ * ready again, so the giveaway buttons keep answering.
+ */
+async function tryLogin(context) {
+  if (stopped || loginBusy || client.isReady() || !env.token) return;
+  loginBusy = true;
+  try {
+    await client.login(env.token);
+    console.log(`[bot] Reconnected to Discord (${context}).`);
+  } catch (error) {
+    console.error(`[bot] Discord login failed (${context}): ${error.message}`);
+    scheduleReconnect();
+  } finally {
+    loginBusy = false;
+  }
+}
+
+function scheduleReconnect(delay = 60_000) {
+  if (stopped || reconnectTimer) return;
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (!client.isReady()) tryLogin("scheduled");
+  }, delay);
+  if (typeof reconnectTimer.unref === "function") reconnectTimer.unref();
+}
+
+function installHealthWatch() {
+  client.on(Events.Invalidated, () => {
+    console.warn("[bot] Gateway session invalidated — scheduling re-login.");
+    scheduleReconnect(5_000);
+  });
+  client.on(Events.ShardDisconnect, (_event, id) => {
+    console.warn(`[bot] Shard ${id} disconnected — will retry if it stays down.`);
+    scheduleReconnect(30_000);
+  });
+
+  const timer = setInterval(() => {
+    if (!client.isReady()) tryLogin("healthcheck");
+  }, 3 * 60 * 1000);
+  if (typeof timer.unref === "function") timer.unref();
+}
 
 function loadCommands() {
   const dir = path.join(__dirname, "commands");
@@ -121,6 +170,8 @@ async function start() {
   console.log(`  ${BRAND.tagline}`);
   console.log("");
 
+  installHealthWatch();
+
   try {
     await client.login(env.token);
   } catch (error) {
@@ -128,7 +179,10 @@ async function start() {
     console.error(
       "[bot] Check DISCORD_TOKEN and that Server Members + Message Content intents are enabled in the Developer Portal."
     );
-    return null;
+    // Keep the process alive and retry instead of staying offline until the
+    // next Render restart — an offline bot is what makes interactions time out.
+    scheduleReconnect(30_000);
+    return client;
   }
 
   return client;
@@ -137,6 +191,10 @@ async function start() {
 function stop() {
   if (stopped) return;
   stopped = true;
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
   try {
     client.destroy();
   } catch (error) {

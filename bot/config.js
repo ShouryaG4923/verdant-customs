@@ -14,7 +14,8 @@ const DEFAULT_FOOTER = `${BRAND.name} · ${BRAND.tagline}`;
 const env = {
   token: (process.env.DISCORD_TOKEN || "").trim(),
   clientId: (process.env.CLIENT_ID || "").trim(),
-  guildId: (process.env.GUILD_ID || "").trim(),
+  // Prefer the explicit server id; fall back to the legacy GUILD_ID name.
+  guildId: (process.env.DISCORD_GUILD_ID || process.env.GUILD_ID || "").trim(),
   port: Number.parseInt(process.env.PORT || "3000", 10) || 3000,
 };
 

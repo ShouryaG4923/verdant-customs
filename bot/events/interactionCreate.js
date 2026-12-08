@@ -88,6 +88,9 @@ module.exports = {
       await route(interaction, client);
     } catch (error) {
       logError("interaction", error);
+      // 10062 = the interaction token already expired (bot was asleep/slow);
+      // 40060 = it was already acknowledged. Replying again only adds noise.
+      if (error && (error.code === 10062 || error.code === 40060)) return;
       if (interaction.isRepliable()) {
         await respondError(
           interaction,

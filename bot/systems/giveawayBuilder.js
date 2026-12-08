@@ -94,6 +94,42 @@ function requirementSummary(draft) {
   if (draft.requireRobloxGroup) parts.push("Roblox group");
   return parts.length ? parts.join(" · ") : "none";
 }
+
+/*
+ * The modal takes a channel as free text, so accept every shape a person is
+ * likely to paste: a <#mention>, a raw snowflake, "#channel-name" or "channel
+ * name". Returns a channel from cache, or null when it cannot be resolved.
+ */
+function findChannelFromInput(guild, input) {
+  if (!guild || !input) return null;
+  const trimmed = String(input).trim();
+  if (!trimmed) return null;
+
+  const mention = /^<#(\d{17,20})>$/.exec(trimmed);
+  const rawId = mention ? mention[1] : /^\d{17,20}$/.test(trimmed) ? trimmed : null;
+  if (rawId) return guild.channels.cache.get(rawId) || null;
+
+  const name = trimmed.replace(/^#/, "").trim().toLowerCase();
+  if (!name) return null;
+  return (
+    guild.channels.cache.find(
+      channel =>
+        channel.isTextBased &&
+        channel.isTextBased() &&
+        !(channel.isVoiceBased && channel.isVoiceBased()) &&
+        channel.name.toLowerCase() === name
+    ) || null
+  );
+}
+
+function isTextChannel(channel) {
+  return Boolean(
+    channel &&
+      channel.isTextBased &&
+      channel.isTextBased() &&
+      !(channel.isVoiceBased && channel.isVoiceBased())
+  );
+}
  
 /* ─────────────────────────────── panel ─────────────────────────────── */
  
@@ -138,9 +174,9 @@ async function handleCreate(interaction) {
   if (!isExecutive(interaction.member)) {
     return respondError(interaction, "Only **Executive+** can use the giveaway builder.");
   }
- 
+
   const modal = new ModalBuilder().setCustomId("giveaway:build:modal").setTitle("Create Giveaway");
- 
+
   const field = (customId, label, placeholder, maxLength, required) =>
     new TextInputBuilder()
       .setCustomId(customId)
@@ -149,16 +185,21 @@ async function handleCreate(interaction) {
       .setPlaceholder(placeholder)
       .setMaxLength(maxLength)
       .setRequired(required);
- 
+
   modal.addComponents(
     row(field("prize", "Prize", "e.g. 5x Clothing Course", 200, true)),
     row(field("winners", "Number of winners", "1", 2, true)),
     row(field("banner", "Banner image URL (optional)", "https://…", 400, false)),
     row(field("robux", "Robux value (optional)", "e.g. 10000", 12, false)),
-    row(field("channel", "Channel", "#giveaways", 100, true)) // ADDED CHANNEL FIELD
+    row(field("channel", "Channel", "#giveaways", 100, true))
   );
- 
-  return interaction.showModal(modal);
+
+  try {
+    return await interaction.showModal(modal);
+  } catch (error) {
+    logError("giveaways/builder-modal", error);
+    return respondError(interaction, "I couldn't open the giveaway builder. Please try again.");
+  }
 }
  
 async function handleModalSubmit(interaction) {
@@ -170,9 +211,20 @@ async function handleModalSubmit(interaction) {
   const winnersInput = interaction.fields.getTextInputValue("winners").trim();
   const bannerInput = interaction.fields.getTextInputValue("banner").trim();
   const robuxInput = interaction.fields.getTextInputValue("robux").trim();
-  const channelId = interaction.fields.getTextInputValue("channel").trim(); // GET CHANNEL ID
- 
+  const channelInput = interaction.fields.getTextInputValue("channel").trim();
+
   if (!prize) return respondError(interaction, "The prize cannot be empty.");
+
+  const channel = findChannelFromInput(interaction.guild, channelInput);
+  if (!channel) {
+    return respondError(
+      interaction,
+      `I can't find the channel **${channelInput}**. Use **#channel-name** or a channel ID.`
+    );
+  }
+  if (!isTextChannel(channel)) {
+    return respondError(interaction, `**#${channel.name}** cannot receive a giveaway. Pick a text channel.`);
+  }
  
   const winners = Number.parseInt(winnersInput, 10);
   if (!Number.isInteger(winners) || winners < 1 || winners > 20) {
@@ -195,7 +247,8 @@ async function handleModalSubmit(interaction) {
   saveDraft(interaction.user.id, {
     userId: interaction.user.id,
     guildId: interaction.guildId,
-    channelId: channelId, // SAVE CHANNEL ID
+    channelId: channel.id,
+    channelName: channel.name,
     prize,
     winners,
     duration: 7 * DAY,
@@ -213,17 +266,44 @@ async function handleModalSubmit(interaction) {
 /* ─────────────────────────────── preview ─────────────────────────────── */
  
 function buildChannelSelect(draft) {
-  const channelId = draft.channelId || "0";
-  const channel = { id: channelId, name: "giveaways", rawPosition: 0 };
+  const cache = draft.guildChannelCache;
+  let options = [];
+
+  if (cache && typeof cache.values === "function") {
+    const channels = [...cache.values()]
+      .filter(channel => isTextChannel(channel))
+      .sort(
+        (a, b) =>
+          (a.rawPosition ?? 0) - (b.rawPosition ?? 0) || a.name.localeCompare(b.name)
+      )
+      .slice(0, 25);
+
+    options = channels.map(channel => {
+      const option = new StringSelectMenuOptionBuilder()
+        .setLabel(`#${channel.name}`.slice(0, 100))
+        .setValue(channel.id);
+      if (channel.parent && channel.parent.name) {
+        option.setDescription(`in ${channel.parent.name}`.slice(0, 100));
+      }
+      if (channel.id === draft.channelId) option.setDefault(true);
+      return option;
+    });
+  }
+
+  if (!options.length) {
+    const id = /^\d{17,20}$/.test(draft.channelId || "") ? draft.channelId : "0";
+    options = [
+      new StringSelectMenuOptionBuilder()
+        .setLabel(`#${draft.channelName || "channel"}`.slice(0, 100))
+        .setValue(id)
+        .setDefault(true),
+    ];
+  }
+
   return new StringSelectMenuBuilder()
     .setCustomId("giveaway:build:channel")
     .setPlaceholder("📍 Pick the giveaway channel")
-    .addOptions(
-      new StringSelectMenuOptionBuilder()
-        .setLabel(`#${channel.name}`)
-        .setValue(channel.id)
-        .setDefault(true)
-    );
+    .addOptions(options);
 }
  
 function buildDurationSelect(draft) {
@@ -404,7 +484,13 @@ async function handlePost(interaction) {
   if (!draft.duration || draft.duration <= 0) {
     return respondError(interaction, "Pick a duration before posting.");
   }
- 
+
+  // Acknowledge inside Discord's 3s window before the network-heavy work below
+  // (channel fetch, permission checks, posting, audit log).
+  if (!interaction.deferred && !interaction.replied) {
+    await interaction.deferUpdate();
+  }
+
   const guild = interaction.guild;
   const channel =
     guild.channels.cache.get(draft.channelId) ||
@@ -491,8 +577,8 @@ async function handlePost(interaction) {
   }
  
   clearDraft(interaction.user.id);
- 
-  return interaction.update(
+
+  return interaction.editReply(
     noticePayload(
       "Giveaway Posted",
       `**#${giveaway.id}** · **${giveaway.prize}** is live in <#${channel.id}>.\n[Open the giveaway](${message.url})`,
@@ -614,17 +700,19 @@ async function handleManageEnd(interaction, id) {
   if (giveaway.status !== "active") {
     return interaction.update(noticePayload("Already Ended", "That giveaway has already ended.", { ephemeral: true }));
   }
- 
+
+  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+
   const winners = await giveaways.drawGiveaway(interaction.client, giveaway.id);
   if (winners === null) {
-    return interaction.update(
+    return interaction.editReply(
       noticePayload("Could Not End", "The giveaway could not be ended. It may have just finished.", {
         ephemeral: true,
       })
     );
   }
- 
-  return interaction.update(
+
+  return interaction.editReply(
     noticePayload(
       "Giveaway Ended",
       winners.length
@@ -634,7 +722,7 @@ async function handleManageEnd(interaction, id) {
     )
   );
 }
- 
+
 async function handleManageReroll(interaction, id) {
   const giveaway = db.giveaways.byId(id);
   if (!giveaway || giveaway.guild_id !== interaction.guildId) {
@@ -647,13 +735,15 @@ async function handleManageReroll(interaction, id) {
       })
     );
   }
- 
+
+  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+
   const winners = await giveaways.performReroll(interaction.client, giveaway);
   if (winners === null) {
-    return interaction.update(noticePayload("No Entries", "There are no entries to reroll from.", { ephemeral: true }));
+    return interaction.editReply(noticePayload("No Entries", "There are no entries to reroll from.", { ephemeral: true }));
   }
- 
-  return interaction.update(
+
+  return interaction.editReply(
     noticePayload("Giveaway Rerolled", `New winner(s): ${winners.map(userId => `<@${userId}>`).join(", ")}`, {
       color: COLORS.brightGreen,
       ephemeral: true,
