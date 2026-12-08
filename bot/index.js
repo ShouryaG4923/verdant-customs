@@ -57,11 +57,50 @@ let loginBusy = false;
  * there is nothing retrying. These helpers re-authenticate until the client is
  * ready again, so the giveaway buttons keep answering.
  */
+const LOGIN_TIMEOUT_MS = 90_000;
+
+/*
+ * `client.login()` resolves on READY, so a stalled gateway handshake never
+ * settles and the bot stays offline forever. Bound it, tear the half-open
+ * client down, and let the retry loop try again.
+ */
+function loginWithTimeout() {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try {
+        client.destroy();
+      } catch (error) {
+        logError("bot/login-timeout-destroy", error);
+      }
+      reject(new Error("Discord gateway handshake timed out"));
+    }, LOGIN_TIMEOUT_MS);
+    if (typeof timer.unref === "function") timer.unref();
+
+    client.login(env.token).then(
+      value => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value);
+      },
+      error => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
 async function tryLogin(context) {
   if (stopped || loginBusy || client.isReady() || !env.token) return;
   loginBusy = true;
   try {
-    await client.login(env.token);
+    await loginWithTimeout();
     console.log(`[bot] Reconnected to Discord (${context}).`);
   } catch (error) {
     console.error(`[bot] Discord login failed (${context}): ${error.message}`);
@@ -91,7 +130,9 @@ function installHealthWatch() {
   });
 
   const timer = setInterval(() => {
-    if (!client.isReady()) tryLogin("healthcheck");
+    if (client.isReady()) return;
+    console.warn("[bot] Gateway not ready — attempting a fresh login.");
+    tryLogin("healthcheck");
   }, 3 * 60 * 1000);
   if (typeof timer.unref === "function") timer.unref();
 }
@@ -172,8 +213,9 @@ async function start() {
 
   installHealthWatch();
 
+  loginBusy = true;
   try {
-    await client.login(env.token);
+    await loginWithTimeout();
   } catch (error) {
     console.error(`[bot] Discord login failed: ${error.message}`);
     console.error(
@@ -183,6 +225,8 @@ async function start() {
     // next Render restart — an offline bot is what makes interactions time out.
     scheduleReconnect(30_000);
     return client;
+  } finally {
+    loginBusy = false;
   }
 
   return client;
