@@ -16,6 +16,25 @@ const showcase = require("../systems/showcase");
 const eventApplications = require("../systems/eventApplications");
 const discountSpin = require("../systems/discountSpin");
 
+/*
+ * After a gateway resume Discord can replay INTERACTION_CREATE, and discord.js
+ * does not dedupe it. Handling the same click twice makes the second reply fail
+ * with 40060/10062 and leaves the person staring at "didn't respond in time",
+ * so remember recent interaction ids and ignore duplicates.
+ */
+const handledInteractions = new Map();
+const INTERACTION_DEDUPE_MS = 10 * 60 * 1000;
+
+function isDuplicateInteraction(interaction) {
+  const now = Date.now();
+  for (const [id, at] of handledInteractions) {
+    if (now - at > INTERACTION_DEDUPE_MS) handledInteractions.delete(id);
+  }
+  if (handledInteractions.has(interaction.id)) return true;
+  handledInteractions.set(interaction.id, now);
+  return false;
+}
+
 async function route(interaction, client) {
   if (interaction.isChatInputCommand()) {
     const command = client.commands.get(interaction.commandName);
@@ -84,6 +103,11 @@ async function route(interaction, client) {
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction, client) {
+    if (isDuplicateInteraction(interaction)) {
+      console.warn(`[interaction] Ignoring replayed ${interaction.id} (${interaction.customId || interaction.commandName || interaction.type}).`);
+      return;
+    }
+
     const startedAt = Date.now();
     try {
       await route(interaction, client);
