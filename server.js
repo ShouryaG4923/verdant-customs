@@ -637,6 +637,34 @@ function serviceRows() {
 }
 
 app.get('/api/health', (req, res) => res.json({ ok: true, uptime: Math.round(process.uptime()), ts: Date.now() }));
+
+/*
+ * Read-only Discord reachability probe. A 429 here means Discord has blocked
+ * the bot's token, which makes every interaction time out at Discord's side.
+ * The result is cached so polling this endpoint does not add rate-limit load.
+ */
+let discordProbe = { at: 0, status: 0, message: '', retryAfter: null };
+app.get('/api/diag/discord', async (req, res) => {
+  if (Date.now() - discordProbe.at < 60_000) return res.json(discordProbe);
+  const token = (process.env.DISCORD_TOKEN || '').trim();
+  if (!token) return res.json({ status: 0, message: 'no token', at: Date.now() });
+  try {
+    const probe = await fetch('https://discord.com/api/v10/gateway/bot', {
+      headers: { Authorization: `Bot ${token}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    const body = await probe.json().catch(() => ({}));
+    discordProbe = {
+      at: Date.now(),
+      status: probe.status,
+      message: body.message || '',
+      retryAfter: probe.headers.get('retry-after'),
+    };
+  } catch (error) {
+    discordProbe = { at: Date.now(), status: -1, message: error.message, retryAfter: null };
+  }
+  res.json(discordProbe);
+});
 app.get('/api/courses', (req, res) => res.json({ courses: q.all('SELECT * FROM courses ORDER BY sort ASC, id ASC').map(courseOut) }));
 app.get('/api/services', (req, res) => res.json({ rows: serviceRows(), queue: queueStats() }));
 app.get('/api/queue', (req, res) => res.json(queueStats()));
