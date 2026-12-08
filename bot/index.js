@@ -96,11 +96,28 @@ function loginWithTimeout() {
   });
 }
 
+/*
+ * Discord answers `429 You are being blocked from accessing our API
+ * temporarily` when the token (or the host's IP) has been hammered. Retrying
+ * every 30s keeps the block alive, so back off exponentially instead: a block
+ * like this clears in minutes to hours, not seconds.
+ */
+const RECONNECT_BASE_MS = 60_000;
+const RECONNECT_MAX_MS = 15 * 60 * 1000;
+let reconnectAttempts = 0;
+
+function nextReconnectDelay() {
+  const delay = Math.min(RECONNECT_BASE_MS * 2 ** reconnectAttempts, RECONNECT_MAX_MS);
+  reconnectAttempts = Math.min(reconnectAttempts + 1, 5);
+  return delay;
+}
+
 async function tryLogin(context) {
   if (stopped || loginBusy || client.isReady() || !env.token) return;
   loginBusy = true;
   try {
     await loginWithTimeout();
+    reconnectAttempts = 0;
     console.log(`[bot] Reconnected to Discord (${context}).`);
   } catch (error) {
     console.error(`[bot] Discord login failed (${context}): ${error.message}`);
@@ -110,12 +127,14 @@ async function tryLogin(context) {
   }
 }
 
-function scheduleReconnect(delay = 60_000) {
+function scheduleReconnect(delay) {
   if (stopped || reconnectTimer) return;
+  const wait = Number.isFinite(delay) ? delay : nextReconnectDelay();
+  console.warn(`[bot] Retrying Discord login in ${Math.round(wait / 1000)}s.`);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     if (!client.isReady()) tryLogin("scheduled");
-  }, delay);
+  }, wait);
   if (typeof reconnectTimer.unref === "function") reconnectTimer.unref();
 }
 
@@ -218,12 +237,18 @@ async function start() {
     await loginWithTimeout();
   } catch (error) {
     console.error(`[bot] Discord login failed: ${error.message}`);
-    console.error(
-      "[bot] Check DISCORD_TOKEN and that Server Members + Message Content intents are enabled in the Developer Portal."
-    );
+    if (/\b429\b|rate limit/i.test(error.message)) {
+      console.error(
+        "[bot] Discord is rate-limiting this bot's token/IP. No code change fixes that — waiting it out."
+      );
+    } else {
+      console.error(
+        "[bot] Check DISCORD_TOKEN and that Server Members + Message Content intents are enabled in the Developer Portal."
+      );
+    }
     // Keep the process alive and retry instead of staying offline until the
     // next Render restart — an offline bot is what makes interactions time out.
-    scheduleReconnect(30_000);
+    scheduleReconnect();
     return client;
   } finally {
     loginBusy = false;
