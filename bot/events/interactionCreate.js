@@ -84,8 +84,21 @@ async function route(interaction, client) {
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction, client) {
+    const startedAt = Date.now();
     try {
       await route(interaction, client);
+      // Slash commands and modal submits answer at the end, so a slow one is a
+      // near-miss on Discord's 3s window. Log it before it becomes a user-facing
+      // "didn't respond in time" and there is nothing to debug with.
+      if (interaction.isChatInputCommand() || interaction.isModalSubmit()) {
+        const elapsed = Date.now() - startedAt;
+        if (elapsed >= 2000) {
+          const label = interaction.isChatInputCommand()
+            ? `/${interaction.commandName}`
+            : interaction.customId;
+          console.warn(`[interaction] ${label} answered in ${elapsed}ms`);
+        }
+      }
     } catch (error) {
       logError("interaction", error);
       // 10062 = the interaction token already expired (bot was asleep/slow);
