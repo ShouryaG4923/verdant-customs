@@ -103,7 +103,9 @@ function loginWithTimeout() {
  * like this clears in minutes to hours, not seconds.
  */
 const RECONNECT_BASE_MS = 60_000;
-const RECONNECT_MAX_MS = 15 * 60 * 1000;
+// Capped at 5 minutes so the bot comes back within a few minutes of a block
+// clearing, instead of sleeping through it.
+const RECONNECT_MAX_MS = 5 * 60 * 1000;
 let reconnectAttempts = 0;
 
 function nextReconnectDelay() {
@@ -112,10 +114,36 @@ function nextReconnectDelay() {
   return delay;
 }
 
+/*
+ * Cheap pre-flight: if Discord has blocked the token (HTTP 429), logging in
+ * only deepens the block. Read the advertised retry-after and come back then.
+ */
+async function rateLimitRemainingMs() {
+  try {
+    const res = await fetch("https://discord.com/api/v10/gateway/bot", {
+      headers: { Authorization: `Bot ${env.token}` },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.status !== 429) return 0;
+    const retry = Number(res.headers.get("retry-after"));
+    return Number.isFinite(retry) && retry > 0 ? retry * 1000 : 60_000;
+  } catch (error) {
+    return 0;
+  }
+}
+
 async function tryLogin(context) {
   if (stopped || loginBusy || client.isReady() || !env.token) return;
   loginBusy = true;
   try {
+    const blockedFor = await rateLimitRemainingMs();
+    if (blockedFor > 0) {
+      console.warn(
+        `[bot] Discord still rate-limiting this token (~${Math.ceil(blockedFor / 1000)}s). Not logging in yet.`
+      );
+      scheduleReconnect(Math.min(blockedFor + 5_000, 30 * 60 * 1000));
+      return;
+    }
     await loginWithTimeout();
     reconnectAttempts = 0;
     console.log(`[bot] Reconnected to Discord (${context}).`);
@@ -234,6 +262,14 @@ async function start() {
 
   loginBusy = true;
   try {
+    const blockedFor = await rateLimitRemainingMs();
+    if (blockedFor > 0) {
+      console.warn(
+        `[bot] Discord is rate-limiting this token (~${Math.ceil(blockedFor / 1000)}s). Waiting it out.`
+      );
+      scheduleReconnect(Math.min(blockedFor + 5_000, 30 * 60 * 1000));
+      return client;
+    }
     await loginWithTimeout();
   } catch (error) {
     console.error(`[bot] Discord login failed: ${error.message}`);
