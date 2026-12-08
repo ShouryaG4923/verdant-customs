@@ -109,16 +109,17 @@ function findChannelFromInput(guild, input) {
   const rawId = mention ? mention[1] : /^\d{17,20}$/.test(trimmed) ? trimmed : null;
   if (rawId) return guild.channels.cache.get(rawId) || null;
 
-  const name = trimmed.replace(/^#/, "").trim().toLowerCase();
-  if (!name) return null;
+  // Servers decorate channel names ("🎁┃giveaways"), so compare on the plain
+  // letters/digits a person would type instead of the raw display name.
+  const plain = value => String(value).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const wanted = plain(trimmed.replace(/^#/, ""));
+  if (!wanted) return null;
+
+  const textChannels = [...guild.channels.cache.values()].filter(channel => isTextChannel(channel));
   return (
-    guild.channels.cache.find(
-      channel =>
-        channel.isTextBased &&
-        channel.isTextBased() &&
-        !(channel.isVoiceBased && channel.isVoiceBased()) &&
-        channel.name.toLowerCase() === name
-    ) || null
+    textChannels.find(channel => plain(channel.name) === wanted) ||
+    textChannels.find(channel => plain(channel.name).includes(wanted)) ||
+    null
   );
 }
 
@@ -795,6 +796,7 @@ async function handleInteraction(interaction) {
 }
  
 module.exports = {
+  findChannelFromInput,
   handleInteraction,
   postPanel,
   handleCreate,
