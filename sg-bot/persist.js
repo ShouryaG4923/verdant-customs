@@ -26,14 +26,25 @@ async function connect() {
     socket: {
       reconnectStrategy: attempt => Math.min(5000, 250 * attempt),
       keepAlive: true,
+      connectTimeout: 4000,
     },
   });
   client.on("error", error => console.error(`[store] redis: ${error.message}`));
 
   try {
-    await client.connect();
+    // Never block the bot on a datastore: a slow or blocked connection must
+    // fall back to the local file instead of stopping the gateway from booting.
+    await Promise.race([
+      client.connect(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("connect timed out")), 6000).unref?.()
+      ),
+    ]);
   } catch (error) {
-    console.error(`[store] redis connect failed: ${error.message}`);
+    console.error(`[store] redis connect failed: ${error.message} - using the local file.`);
+    Promise.resolve()
+      .then(() => client.disconnect())
+      .catch(() => null);
     return null;
   }
   return client;

@@ -276,17 +276,20 @@ function startServer() {
 }
 
 async function main() {
+  try { loadCommands(); } catch (error) { console.error("[bot] Failed to load commands:", error); }
+  try { loadEvents(); } catch (error) { console.error("[bot] Failed to load events:", error); }
+
+  // Bind the port first so Render never thinks the service failed to start.
+  const server = startServer();
+
   const remote = await require("./persist")
     .boot(store)
     .catch(error => {
       console.error(`[store] remote boot failed: ${error.message}`);
       return null;
     });
+  if (remote) console.log("[store] remote storage connected.");
 
-  try { loadCommands(); } catch (error) { console.error("[bot] Failed to load commands:", error); }
-  try { loadEvents(); } catch (error) { console.error("[bot] Failed to load events:", error); }
-
-  const server = startServer();
   const token = (process.env.DISCORD_TOKEN || "").trim();
 
   if (!token) {
