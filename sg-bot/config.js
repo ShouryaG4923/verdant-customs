@@ -119,6 +119,7 @@ const DESIGNER_SHARE_PERCENT = Math.max(
   0,
   Math.min(100, Number(env("SG_DESIGNER_SHARE", "50")) || 50)
 );
+const DESIGNER_WEEKLY_QUOTA = Math.max(0, Number(env("SG_DESIGNER_QUOTA", "3")) || 3);
 
 const ROLE_NAMES = Object.freeze({
   founder: "Founder",
@@ -254,6 +255,7 @@ module.exports = {
   REQUIRE_VERIFIED,
   DEFAULT_TAX,
   DESIGNER_SHARE_PERCENT,
+  DESIGNER_WEEKLY_QUOTA,
   ROLE_NAMES,
   STAFF_ROLE_NAMES,
   LAYOUT,

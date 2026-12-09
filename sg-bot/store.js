@@ -26,6 +26,7 @@ function defaultData() {
       careerCounter: 0,
       serviceStatus: { ...DEFAULT_SERVICE_STATUS },
       requireVerified: REQUIRE_VERIFIED,
+      designerQuota: null,
       layout: null,
       panels: {},
     },

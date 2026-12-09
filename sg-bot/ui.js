@@ -1074,6 +1074,9 @@ function commandList() {
     "**/orders** · list open orders (staff)",
     "**/sales** · revenue and designer breakdown (staff)",
     "**/payouts** · pay a designer for completed orders (staff)",
+    "**/quota** · weekly design quota and leaderboard (staff)",
+    "**/stats** · server, order and community totals",
+    "**/say** · send a message as the bot (staff)",
     "**/pay** · request a 50% deposit or final payment (staff)",
     "**/payments** · list recent payments (staff)",
     "**/giveaway** · post the giveaway panel (staff)",
@@ -1445,6 +1448,98 @@ function creditHistoryPanel({ user, balance = 0, history = [] } = {}) {
   return payload(container);
 }
 
+/* ------------------------------------------------------------------ quota */
+
+function progressBar(done, target, width = 12) {
+  if (target <= 0) return "∞";
+  const filled = Math.max(0, Math.min(width, Math.round((done / target) * width)));
+  return `${"█".repeat(filled)}${"░".repeat(width - filled)}`;
+}
+
+function quotaPanel({ designer, completed = 0, quota = 0, payout = 0, since = Date.now() }) {
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.designer} Weekly Quota${designer ? ` · ${designer}` : ""}`,
+        `\`${progressBar(completed, quota)}\` **${completed} / ${quota}** order(s)`,
+        "",
+        `**Payout this week** · R$ ${money(payout)}`,
+        `**Week started** · ${timestamp(since)}`,
+        "",
+        "-# Quota counts completed orders. The same number drives payouts.",
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return payload(container);
+}
+
+function quotaBoard(entries = [], quota = 0, since = Date.now()) {
+  const lines = entries.slice(0, 10).map(entry => {
+    const medal = entry.completed >= quota && quota > 0 ? `${EMOJI.check} ` : "";
+    return `${medal}<@${entry.designerId}> · **${entry.completed}**/${quota} · R$ ${money(entry.payout)}${
+      entry.lastAt ? ` · last ${timestamp(entry.lastAt)}` : ""
+    }`;
+  });
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.activity} Designer Leaderboard`,
+        `**Week started** · ${timestamp(since)}`,
+        "",
+        lines.length ? lines.join("\n") : "-# No designer has completed an order yet.",
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return payload(container);
+}
+
+function inactivityPanel(entries = [], since = Date.now()) {
+  const lines = entries.map(entry => `${EMOJI.warning} ${entry.member} · 0 orders since ${timestamp(since)}`);
+  const container = new ContainerBuilder().setAccentColor(BRAND.amber);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.warning} Inactive Designers`,
+        `**Week started** · ${timestamp(since)}`,
+        "",
+        lines.length ? lines.join("\n") : `${EMOJI.check} Every designer has completed work this week.`,
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return payload(container);
+}
+
+function serverStatsPanel(stats = {}) {
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.activity} Server Stats`,
+        `**Members** · ${money(stats.members || 0)}`,
+        `**Verified** · ${money(stats.verified || 0)}`,
+        "",
+        `### Orders`,
+        `**Total** · ${money(stats.orders || 0)}`,
+        `**Completed** · ${money(stats.completed || 0)}`,
+        `**Open** · ${money(stats.open || 0)}`,
+        `**Revenue** · R$ ${money(stats.revenue || 0)}`,
+        "",
+        `### Community`,
+        `**Reviews** · ${money(stats.reviews || 0)} · average ${stats.average || 0}/5`,
+        `**Open tickets** · ${money(stats.openTickets || 0)}`,
+        `**Active giveaways** · ${money(stats.giveaways || 0)}`,
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return payload(container);
+}
+
 /* --------------------------------------------------------------- payments */
 
 function stageLabel(stage) {
@@ -1769,6 +1864,10 @@ module.exports = {
   salesPanel,
   payoutsPanel,
   creditHistoryPanel,
+  quotaPanel,
+  quotaBoard,
+  inactivityPanel,
+  serverStatsPanel,
   paymentInfoPanel,
   paymentCard,
   paymentReceived,
