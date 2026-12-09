@@ -51,6 +51,16 @@ if (process.env.RENDER === "true" && process.env.PORT) {
       res.end(JSON.stringify({ error: "not found" }));
     })
     .listen(port, () => console.log(`[health] listening on ${port}`));
+
+  // Render's free web services sleep after 15 minutes without inbound traffic,
+  // which takes the gateway offline. Ping ourselves so we count as active.
+  const publicUrl = process.env.RENDER_EXTERNAL_URL;
+  if (publicUrl) {
+    setInterval(() => {
+      fetch(`${publicUrl}/api/health`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    }, 10 * 60 * 1000);
+    console.log(`[health] keepalive enabled -> ${publicUrl}/api/health`);
+  }
 }
 
 process.on("SIGINT", () => {
