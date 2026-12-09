@@ -1072,8 +1072,11 @@ function commandList() {
     "",
     "**/status** · set a service status (staff)",
     "**/orders** · list open orders (staff)",
+    "**/sales** · revenue and designer breakdown (staff)",
+    "**/payouts** · pay a designer for completed orders (staff)",
     "**/pay** · request a 50% deposit or final payment (staff)",
     "**/payments** · list recent payments (staff)",
+    "**/giveaway** · post the giveaway panel (staff)",
     "**/newsletter** · post a newsletter update (staff)",
     "",
     "**/tax** · Roblox tax calculator",
@@ -1324,9 +1327,13 @@ function staffPanel(summary = {}) {
         `**Awaiting payment** · ${summary.pendingPayments ?? 0}`,
         `**Open tickets** · ${summary.openTickets ?? 0}`,
         `**Orders completed this week** · ${summary.completedWeek ?? 0}`,
+        `**Revenue this week** · R$ ${money(summary.revenueWeek ?? 0)}`,
+        `**Unpaid payouts** · R$ ${money(summary.unpaidPayouts ?? 0)}`,
         "",
         "### Quick actions",
         "**/orders** · list every open order",
+        "**/sales** · revenue and designer breakdown",
+        "**/payouts** · pay a designer for completed orders",
         "**/status** · set a service to open, delayed or closed",
         "**/pay** · request a deposit or final payment",
         "**/payments** · recent payments",
@@ -1337,7 +1344,101 @@ function staffPanel(summary = {}) {
   container.addActionRowComponents(
     row(
       button("sg:order:queue", "Order Queue", ButtonStyle.Primary, { emoji: EMOJI.orderstatus }),
-      button("sg:pay:list", "Payments", ButtonStyle.Secondary, { emoji: EMOJI.ticket })
+      button("sg:pay:list", "Payments", ButtonStyle.Secondary, { emoji: EMOJI.ticket }),
+      button("sg:sales:view", "Sales", ButtonStyle.Secondary, { emoji: EMOJI.activity })
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return payload(container);
+}
+
+/* ------------------------------------------------------------------ money */
+
+function robux(value) {
+  return `R$ ${money(Math.round(Number(value) || 0))}`;
+}
+
+function salesPanel(stats = {}, { label = "All time" } = {}) {
+  const services = Object.entries(stats.byService || {})
+    .sort((a, b) => b[1].gross - a[1].gross)
+    .slice(0, 5)
+    .map(([key, item]) => `${EMOJI.dot} **${key}** · ${item.orders} order(s) · ${robux(item.gross)}`);
+  const designers = Object.entries(stats.byDesigner || {})
+    .sort((a, b) => b[1].payout - a[1].payout)
+    .slice(0, 5)
+    .map(
+      ([id, item]) =>
+        `${EMOJI.designer} <@${id}> · ${item.orders} order(s) · ${robux(item.payout)} share${
+          item.unpaid ? ` · ${robux(item.unpaid)} unpaid` : ""
+        }`
+    );
+
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.activity} Sales · ${label}`,
+        `**Orders completed** · ${stats.orders ?? 0}`,
+        `**Gross** · ${robux(stats.gross || 0)}`,
+        `**Received after tax** · ${robux(stats.received || 0)}`,
+        `**Designer payouts** · ${robux(stats.payouts || 0)}`,
+        `**Studio cut** · ${robux(stats.serverCut || 0)}`,
+        `**Average order** · ${robux(stats.average || 0)}`,
+        "",
+        "### By service",
+        services.length ? services.join("\n") : "-# No completed orders yet.",
+        "",
+        "### By designer",
+        designers.length ? designers.join("\n") : "-# Nobody has claimed an order yet.",
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return payload(container);
+}
+
+function payoutsPanel({ designer = null, rows = [], summary = {} } = {}) {
+  const lines = rows.slice(0, 8).map(row => {
+    const state = row.paid ? `${EMOJI.check} paid` : `${EMOJI.dot} unpaid`;
+    return `**#${pad(row.number)}** · ${row.serviceLabel || row.serviceKey} · gross ${robux(
+      row.gross
+    )} → ${robux(row.amount)} share · ${state}`;
+  });
+
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.ticket} Payouts${designer ? ` · <@${designer}>` : ""}`,
+        `**Unpaid** · ${robux(summary.unpaidTotal || 0)} across ${summary.unpaidCount || 0} order(s)`,
+        `**Already paid** · ${robux(summary.paidTotal || 0)} across ${summary.paidCount || 0} order(s)`,
+        "",
+        lines.length ? lines.join("\n") : "-# No completed orders to pay out yet.",
+        "",
+        "-# Share is taken from the amount received after Roblox tax.",
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return payload(container);
+}
+
+function creditHistoryPanel({ user, balance = 0, history = [] } = {}) {
+  const lines = history.slice(0, 10).map(entry => {
+    const sign = entry.type === "remove" || entry.type === "spend" ? "−" : "+";
+    return `${EMOJI.dot} ${sign}${robux(entry.amount)} · ${entry.type}${
+      entry.reason ? ` · ${clean(entry.reason, 60)}` : ""
+    } · ${timestamp(entry.at)}`;
+  });
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.customer} Credit${user ? ` · ${user}` : ""}`,
+        `**Balance** · ${robux(balance)}`,
+        "",
+        lines.length ? lines.join("\n") : "-# No credit activity yet.",
+      ].join("\n")
     )
   );
   container.addTextDisplayComponents(text(footer()));
@@ -1665,6 +1766,9 @@ module.exports = {
   coursePanel,
   supportPanel,
   staffPanel,
+  salesPanel,
+  payoutsPanel,
+  creditHistoryPanel,
   paymentInfoPanel,
   paymentCard,
   paymentReceived,

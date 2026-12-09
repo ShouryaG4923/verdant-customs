@@ -13,6 +13,8 @@ const support = require("../systems/support");
 const portfolio = require("../systems/portfolio");
 const giveaways = require("../systems/giveaways");
 const careers = require("../systems/careers");
+const ledger = require("../systems/ledger");
+const { isStaff } = require("../permissions");
 
 async function route(interaction, client) {
   if (interaction.isChatInputCommand()) {
@@ -37,6 +39,12 @@ async function route(interaction, client) {
     if (scope === "portfolio") return portfolio.handleButton(interaction);
     if (scope === "giveaway") return giveaways.handleButton(interaction);
     if (scope === "careers") return careers.handleButton(interaction);
+    if (scope === "sales") {
+      if (!isStaff(interaction.member)) {
+        return ui.respondError(interaction, "Only staff can see studio sales.");
+      }
+      return interaction.reply(ui.salesPanel(ledger.stats(), { label: "All time" }));
+    }
     if (["help", "terms", "guidelines", "howto", "services"].includes(scope)) {
       return info.handleButton(interaction);
     }

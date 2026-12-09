@@ -201,6 +201,9 @@ async function upsertPanel(channel, key, payload) {
 
 function staffSummary() {
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const ledger = require("./ledger");
+  const week = ledger.stats({ since: weekAgo });
+  const unpaid = ledger.rows({ paid: false });
   return {
     openOrders: store.data.orders.filter(order => ["pending", "claimed", "in_progress"].includes(order.status)).length,
     pendingPayments: store.data.payments.filter(payment => payment.status === "pending").length,
@@ -208,6 +211,8 @@ function staffSummary() {
     completedWeek: store.data.orders.filter(
       order => order.status === "completed" && (order.updatedAt || order.createdAt) >= weekAgo
     ).length,
+    revenueWeek: week.gross,
+    unpaidPayouts: unpaid.reduce((sum, row) => sum + row.amount, 0),
   };
 }
 

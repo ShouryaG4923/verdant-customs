@@ -13,6 +13,7 @@ function defaultData() {
     reviews: [],
     verifications: {},
     credits: {},
+    creditHistory: [],
     tickets: {},
     payments: [],
     support: [],
@@ -226,17 +227,45 @@ class Store {
     return Number(this._data.credits[userId] || 0);
   }
 
-  addCredits(userId, amount) {
+  creditHistory(userId, limit = 10) {
+    const id = String(userId);
+    return this._data.creditHistory
+      .filter(entry => entry.userId === id)
+      .slice(-limit)
+      .reverse();
+  }
+
+  logCredit(entry) {
+    this._data.creditHistory.push(entry);
+    if (this._data.creditHistory.length > 2000) {
+      this._data.creditHistory = this._data.creditHistory.slice(-2000);
+    }
+    this.save();
+    return entry;
+  }
+
+  addCredits(userId, amount, { by = null, reason = "" } = {}) {
     const value = Math.max(0, Math.floor(Number(amount) || 0));
     this._data.credits[userId] = this.credits(userId) + value;
-    this.save();
+    this.logCredit({ id: this.newId(), userId: String(userId), type: "add", amount: value, by, reason, at: Date.now(), balance: this._data.credits[userId] });
     return this._data.credits[userId];
   }
 
-  removeCredits(userId, amount) {
+  removeCredits(userId, amount, { by = null, reason = "" } = {}) {
     const value = Math.max(0, Math.floor(Number(amount) || 0));
-    this._data.credits[userId] = Math.max(0, this.credits(userId) - value);
-    this.save();
+    const removed = Math.min(value, this.credits(userId));
+    this._data.credits[userId] = this.credits(userId) - removed;
+    if (removed) {
+      this.logCredit({ id: this.newId(), userId: String(userId), type: "remove", amount: removed, by, reason, at: Date.now(), balance: this._data.credits[userId] });
+    }
+    return { removed, balance: this._data.credits[userId] };
+  }
+
+  spendCredits(userId, amount, reason = "") {
+    const value = Math.max(0, Math.floor(Number(amount) || 0));
+    if (value <= 0 || this.credits(userId) < value) return null;
+    this._data.credits[userId] = this.credits(userId) - value;
+    this.logCredit({ id: this.newId(), userId: String(userId), type: "spend", amount: value, by: null, reason, at: Date.now(), balance: this._data.credits[userId] });
     return this._data.credits[userId];
   }
 

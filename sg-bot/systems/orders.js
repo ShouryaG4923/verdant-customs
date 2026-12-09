@@ -466,6 +466,7 @@ async function handleCompleteModal(interaction) {
     status: "completed",
     finalPrice,
     note,
+    completedAt: Date.now(),
     updatedAt: Date.now(),
   });
 

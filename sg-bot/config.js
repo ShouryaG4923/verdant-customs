@@ -115,6 +115,10 @@ const GUILD_ID = env("SG_GUILD_ID", "1578369138731122719");
 const OWNER_ID = env("SG_OWNER_ID", "1018449614854176868");
 const REQUIRE_VERIFIED = env("SG_REQUIRE_VERIFIED", "true") !== "false";
 const DEFAULT_TAX = Math.max(0, Math.min(100, Number(env("SG_DEFAULT_TAX", "30")) || 30));
+const DESIGNER_SHARE_PERCENT = Math.max(
+  0,
+  Math.min(100, Number(env("SG_DESIGNER_SHARE", "50")) || 50)
+);
 
 const ROLE_NAMES = Object.freeze({
   founder: "Founder",
@@ -249,6 +253,7 @@ module.exports = {
   OWNER_ID,
   REQUIRE_VERIFIED,
   DEFAULT_TAX,
+  DESIGNER_SHARE_PERCENT,
   ROLE_NAMES,
   STAFF_ROLE_NAMES,
   LAYOUT,
