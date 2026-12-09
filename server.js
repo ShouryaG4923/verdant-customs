@@ -1407,6 +1407,10 @@ function startDiscordBot() {
     console.log('[bot] DISCORD_TOKEN not set — Discord bot disabled.');
     return;
   }
+  if (process.env.BOT_DISABLED === '1') {
+    console.log('[bot] BOT_DISABLED=1 — bot runs on the dedicated host instead.');
+    return;
+  }
   checkDiscordToken()
     .catch(() => null)
     .finally(() => {

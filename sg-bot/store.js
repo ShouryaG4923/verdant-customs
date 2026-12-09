@@ -314,6 +314,66 @@ class Store {
     });
   }
 
+  /* ------------------------------------------------------------ giveaways */
+
+  nextGiveawayId() {
+    this._data.settings.giveawayCounter = (this._data.settings.giveawayCounter || 0) + 1;
+    return this._data.settings.giveawayCounter;
+  }
+
+  addGiveaway(giveaway) {
+    this._data.giveaways.push(giveaway);
+    this.save();
+    return giveaway;
+  }
+
+  giveawayById(id) {
+    return this._data.giveaways.find(item => item.id === Number(id)) || null;
+  }
+
+  giveawayByMessage(messageId) {
+    return this._data.giveaways.find(item => item.messageId === messageId) || null;
+  }
+
+  activeGiveaways() {
+    return this._data.giveaways.filter(item => item.status === "active");
+  }
+
+  async updateGiveaway(id, patch) {
+    return this.update(() => {
+      const giveaway = this.giveawayById(id);
+      if (!giveaway) return null;
+      Object.assign(giveaway, typeof patch === "function" ? patch(giveaway) : patch);
+      return giveaway;
+    });
+  }
+
+  /* -------------------------------------------------------------- careers */
+
+  nextCareerId() {
+    this._data.settings.careerCounter = (this._data.settings.careerCounter || 0) + 1;
+    return this._data.settings.careerCounter;
+  }
+
+  addCareer(application) {
+    this._data.careers.push(application);
+    this.save();
+    return application;
+  }
+
+  careerById(id) {
+    return this._data.careers.find(item => item.id === Number(id)) || null;
+  }
+
+  async updateCareer(id, patch) {
+    return this.update(() => {
+      const application = this.careerById(id);
+      if (!application) return null;
+      Object.assign(application, typeof patch === "function" ? patch(application) : patch);
+      return application;
+    });
+  }
+
   newId() {
     return crypto.randomUUID();
   }

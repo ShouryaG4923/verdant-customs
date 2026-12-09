@@ -285,6 +285,12 @@ async function start() {
     console.log("[bot] DISCORD_TOKEN not set — Discord bot disabled.");
     return null;
   }
+  if (process.env.BOT_DISABLED === "1") {
+    // Set on the web host whose IP Discord rate-limits: a second gateway
+    // session with the same token makes both bots reconnect forever.
+    console.log("[bot] BOT_DISABLED=1 — this instance stays offline by design.");
+    return null;
+  }
   if (!/^\d{17,20}$/.test(env.clientId)) {
     console.error("[bot] CLIENT_ID missing or invalid — Discord bot disabled.");
     return null;
