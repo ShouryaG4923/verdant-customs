@@ -28,13 +28,13 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=1';
+    link.href = '/christmas.css?v=2';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
 
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const SEEN_KEY = 'verdant-xmas-intro-v1';
+  const SEEN_KEY = 'verdant-xmas-intro-v2';
   const PLAYER_KEY = 'verdant-xmas-player-closed';
 
   /* ================= music ================= */
@@ -391,6 +391,39 @@
     introTimers = [];
   }
 
+  /* Live countdown to 25 December, local time. */
+  function christmasTarget() {
+    const now = new Date();
+    let target = new Date(now.getFullYear(), 11, 25, 0, 0, 0, 0);
+    if (now.getTime() >= target.getTime()) {
+      target = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0, 0);
+    }
+    return target;
+  }
+
+  function startCountdown() {
+    if (!introEl) return;
+    const nodes = [...introEl.querySelectorAll('[data-cd]')];
+    if (!nodes.length) return;
+    const target = christmasTarget();
+    const pad = n => String(n).padStart(2, '0');
+
+    const paint = () => {
+      let ms = Math.max(0, target.getTime() - Date.now());
+      const days = Math.floor(ms / 86400000); ms -= days * 86400000;
+      const hours = Math.floor(ms / 3600000); ms -= hours * 3600000;
+      const mins = Math.floor(ms / 60000); ms -= mins * 60000;
+      const secs = Math.floor(ms / 1000);
+      const values = { days, hours, mins, secs };
+      for (const node of nodes) {
+        const key = node.getAttribute('data-cd');
+        if (key in values) node.textContent = pad(values[key]);
+      }
+      introTimers.push(setTimeout(paint, 1000));
+    };
+    paint();
+  }
+
   function buildIntro() {
     if (introEl) return;
     clearIntroTimers();
@@ -406,7 +439,13 @@
         <div class="xi-logo"><img src="/assets/logo-square.png" alt="Verdant Customs"></div>
         <p class="xi-kicker">Verdant Customs presents</p>
         <h1 class="xi-title">Merry <span>Christmas</span></h1>
-        <p class="xi-sub">A little story before you step inside.</p>
+        <p class="xi-sub">A Christmas countdown before you step inside.</p>
+        <div class="xi-count" id="xiCount" aria-label="Time until Christmas">
+          <div class="xi-cd"><b data-cd="days">--</b><span>days</span></div>
+          <div class="xi-cd"><b data-cd="hours">--</b><span>hrs</span></div>
+          <div class="xi-cd"><b data-cd="mins">--</b><span>min</span></div>
+          <div class="xi-cd"><b data-cd="secs">--</b><span>sec</span></div>
+        </div>
         <div class="xi-actions">
           <button class="xi-btn primary" id="xiStart" type="button">Enter with sound</button>
           <button class="xi-btn" id="xiSilent" type="button">Continue without sound</button>
@@ -415,7 +454,15 @@
       </div>
       <div class="xi-scenes" id="xiScenes" hidden>
         <section class="xi-scene on" data-i="0" style="opacity:1;transform:none">
-          <video class="xi-video" id="xiVideo" src="/assets/juniper-intro.mp4" playsinline preload="auto"></video>
+          <div class="xi-frame">
+            <video class="xi-video" id="xiVideo" src="/assets/verdant-christmas-countdown.mp4" poster="/assets/verdant-christmas-countdown.jpg" playsinline preload="auto"></video>
+            <div class="xi-live" aria-hidden="true">
+              <div class="xi-cd"><b data-cd="days">--</b><span>days</span></div>
+              <div class="xi-cd"><b data-cd="hours">--</b><span>hrs</span></div>
+              <div class="xi-cd"><b data-cd="mins">--</b><span>min</span></div>
+              <div class="xi-cd"><b data-cd="secs">--</b><span>sec</span></div>
+            </div>
+          </div>
         </section>
       </div>
       <button class="xi-skip" id="xiSkip" type="button">Skip intro <span>Esc</span></button>`;
@@ -427,6 +474,7 @@
     };
     introEl.querySelector('#xiSilent').onclick = () => runScenes();
     introEl.querySelector('#xiSkip').onclick = closeIntro;
+    startCountdown();
 
     document.addEventListener('keydown', onIntroKey);
     setTimeout(() => {
@@ -457,7 +505,7 @@
     }
 
     // fallback timer in case video doesn't fire onended or is unsupported
-    introTimers.push(setTimeout(closeIntro, 31000));
+    introTimers.push(setTimeout(closeIntro, 17000));
   }
 
   function closeIntro() {
