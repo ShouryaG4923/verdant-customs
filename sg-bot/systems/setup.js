@@ -6,14 +6,14 @@ const store = require("../data");
 const ui = require("../ui");
 
 const ROLE_STYLES = Object.freeze({
-  [ROLE_NAMES.founder]: { color: 0xe81d1e, hoist: true, mentionable: false },
-  [ROLE_NAMES.management]: { color: 0x3b82f6, hoist: true, mentionable: false },
-  [ROLE_NAMES.designer]: { color: 0xa855f7, hoist: true, mentionable: false },
-  [ROLE_NAMES.support]: { color: 0x38bdf8, hoist: true, mentionable: false },
-  [ROLE_NAMES.packer]: { color: 0xf59e0b, hoist: true, mentionable: false },
-  [ROLE_NAMES.premium]: { color: 0xe81d1e, hoist: true, mentionable: false },
-  [ROLE_NAMES.verified]: { color: 0x22c55e, hoist: true, mentionable: false },
-  [ROLE_NAMES.customer]: { color: 0x6b7280, hoist: false, mentionable: false },
+  [ROLE_NAMES.founder]: { colors: { primaryColor: 0xe81d1e }, hoist: true, mentionable: false },
+  [ROLE_NAMES.management]: { colors: { primaryColor: 0x3b82f6 }, hoist: true, mentionable: false },
+  [ROLE_NAMES.designer]: { colors: { primaryColor: 0xa855f7 }, hoist: true, mentionable: false },
+  [ROLE_NAMES.support]: { colors: { primaryColor: 0x38bdf8 }, hoist: true, mentionable: false },
+  [ROLE_NAMES.packer]: { colors: { primaryColor: 0xf59e0b }, hoist: true, mentionable: false },
+  [ROLE_NAMES.premium]: { colors: { primaryColor: 0xe81d1e }, hoist: true, mentionable: false },
+  [ROLE_NAMES.verified]: { colors: { primaryColor: 0x22c55e }, hoist: true, mentionable: false },
+  [ROLE_NAMES.customer]: { colors: { primaryColor: 0x6b7280 }, hoist: false, mentionable: false },
 });
 
 const P = PermissionFlagsBits;
@@ -62,7 +62,8 @@ async function ensureRole(guild, name) {
   let role = guild.roles.cache.find(item => item.name.toLowerCase() === name.toLowerCase());
   if (role) {
     const patch = {};
-    if (style.color !== undefined && role.color !== style.color) patch.color = style.color;
+    const current = role.colors?.primaryColor ?? role.color;
+    if (style.colors && current !== style.colors.primaryColor) patch.colors = style.colors;
     if (style.hoist !== undefined && role.hoist !== style.hoist) patch.hoist = style.hoist;
     if (style.mentionable !== undefined && role.mentionable !== style.mentionable) {
       patch.mentionable = style.mentionable;
@@ -323,12 +324,12 @@ async function setupGuild(guild) {
     ["botLogs", LAYOUT.channels.botLogs, categories.orders, true, "Bot and command log.", null, true],
   ];
 
-  for (const [key, name, parent, readOnly, topic, renameFrom, staffOnly] of definitions) {
+  for (const [key, name, parent, readOnly, topic, renameFrom, privateChannel] of definitions) {
     channels[key] = await ensureTextChannel(
       guild,
       name,
       parent,
-      staffOnly ? staffOnly() : publicOverwrites(guild, staffRoles, { readOnly }),
+      privateChannel ? staffOnly() : publicOverwrites(guild, staffRoles, { readOnly }),
       topic,
       renameFrom
     );
