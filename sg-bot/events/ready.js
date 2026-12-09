@@ -3,6 +3,7 @@
 const { ActivityType, Events } = require("discord.js");
 const { GUILD_ID } = require("../config");
 const { startPaymentPoller } = require("../systems/payments");
+const giveaways = require("../systems/giveaways");
 
 module.exports = {
   name: Events.ClientReady,
@@ -15,6 +16,12 @@ module.exports = {
       status: "online",
     });
     startPaymentPoller(client);
+
+    try {
+      giveaways.restore(client);
+    } catch (error) {
+      console.error(`[giveaway] restore failed: ${error.message}`);
+    }
 
     const commands = [...client.commands.values()].map(command => command.data.toJSON());
     try {

@@ -1,45 +1,53 @@
 "use strict";
 
-const { SlashCommandBuilder } = require("discord.js");
+const { InteractionContextType, SlashCommandBuilder } = require("discord.js");
 const { requireStaff } = require("../permissions");
-const { embedWithGiveaway } = require("../ui");
-const giveawayManager = require("../systems/giveaways");
+const giveaways = require("../systems/giveaways");
+const ui = require("../ui");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("giveaway")
-    .setDescription("Create a new giveaway")
-    .addIntegerOption(option =>
-      option.setName("prize")
-        .setDescription("Prize amount")
-        .setRequired(true))
-    .addIntegerOption(option =>
-      option.setName("duration")
-        .setDescription("Duration in days")
-        .setRequired(true))
-    .addChannelOption(option =>
-      option.setName("channel")
-        .setDescription("Channel to announce giveaway")
-        .setRequired(true)),
+    .setDescription("Post the giveaway panel or manage a running giveaway.")
+    .setContexts(InteractionContextType.Guild)
+    .addSubcommand(sub =>
+      sub.setName("panel").setDescription("Post the giveaway panel in this channel.")
+    )
+    .addSubcommand(sub =>
+      sub
+        .setName("end")
+        .setDescription("End a running giveaway immediately.")
+        .addIntegerOption(option =>
+          option.setName("id").setDescription("Giveaway ID").setRequired(true).setMinValue(1)
+        )
+    )
+    .addSubcommand(sub =>
+      sub
+        .setName("reroll")
+        .setDescription("Draw new winners for an ended giveaway.")
+        .addIntegerOption(option =>
+          option.setName("id").setDescription("Giveaway ID").setRequired(true).setMinValue(1)
+        )
+    ),
+
   async execute(interaction) {
+    const sub = interaction.options.getSubcommand(true);
+    if (sub === "panel") return giveaways.postPanel(interaction);
     if (!(await requireStaff(interaction))) return;
 
-    const prize = interaction.options.getInteger("prize");
-    const duration = interaction.options.getInteger("duration");
-    const channel = interaction.options.getChannel("channel");
-
-    // Create giveaway
-    const giveaway = giveawayManager.createGiveaway({
-      prize,
-      duration,
-      channel,
-      interaction
-    });
-
-    await interaction.reply({
-      content: "Giveaway created!",
-      embeds: [embedWithGiveaway(giveaway)],
-      ephemeral: false
-    });
-  }
+    const id = interaction.options.getInteger("id", true);
+    if (sub === "end") {
+      const updated = await giveaways.endGiveaway(interaction.client, id, { reason: "manual" });
+      if (!updated) return ui.respondError(interaction, `Giveaway #${id} does not exist.`);
+      return ui.respondSuccess(interaction, `Ended **${updated.prize}**.`);
+    }
+    if (sub === "reroll") {
+      try {
+        const updated = await giveaways.reroll(interaction.client, id);
+        return ui.respondSuccess(interaction, `Rerolled **${updated.prize}**.`);
+      } catch (error) {
+        return ui.respondError(interaction, error.message);
+      }
+    }
+  },
 };

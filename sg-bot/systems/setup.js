@@ -219,6 +219,7 @@ async function postPanels(guild) {
     ["portfolio", channels.portfolio, ui.portfolioPanel()],
     ["commands", channels.commands, ui.commandsPanel()],
     ["support", channels.support, ui.supportPanel()],
+    ["careers", channels.careers, ui.careersPanel()],
     ["staff", channels.staffChat, ui.staffPanel(staffSummary())],
   ];
 

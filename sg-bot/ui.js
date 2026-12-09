@@ -1174,6 +1174,42 @@ function eventsPanel() {
   return payload(container);
 }
 
+function careersPanel() {
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addMediaGalleryComponents(bannerGallery());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.staffteam} Careers`,
+        `We are always looking for people who care about the details. Applications are reviewed by **Management** and answered by DM.`,
+        "",
+        "### Open roles",
+        `${EMOJI.designer} **Designer** — make the clothing sets our customers wear.`,
+        `${EMOJI.support} **Support** — answer tickets and keep orders moving.`,
+        `${EMOJI.staff} **Packer** — deliver finished sets in-game.`,
+        `${EMOJI.manager} **Manager** — run the team and the queue.`,
+        "",
+        "### What we look for",
+        `${EMOJI.check} Consistent activity and a clear timezone.`,
+        `${EMOJI.check} Portfolio or proof of work for design roles.`,
+        `${EMOJI.check} Professional, calm replies with customers.`,
+        `${EMOJI.check} You follow the same rules everyone else does.`,
+        "",
+        "-# One application at a time. Applying again after a decision is fine.",
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button("sg:careers:apply", "Apply Now", ButtonStyle.Primary, { emoji: EMOJI.staff }),
+      linkButton("Our Work", BRAND.invite, EMOJI.designer)
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  container.addMediaGalleryComponents(footerGallery());
+  return payload(container);
+}
+
 function portfolioPanel() {
   const container = new ContainerBuilder().setAccentColor(BRAND.color);
   container.addMediaGalleryComponents(bannerGallery());
@@ -1625,6 +1661,7 @@ module.exports = {
   communityPanel,
   eventsPanel,
   portfolioPanel,
+  careersPanel,
   coursePanel,
   supportPanel,
   staffPanel,

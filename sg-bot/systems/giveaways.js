@@ -1,12 +1,17 @@
 "use strict";
 
 const {
+  ActionRowBuilder,
   ButtonStyle,
   ContainerBuilder,
   MessageFlags,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
 } = require("discord.js");
 const store = require("../data");
 const ui = require("../ui");
+const { isStaff } = require("../permissions");
 const { logError, sendLog } = require("../logging");
 
 const TIMERS = new Map();
@@ -238,10 +243,11 @@ async function endGiveaway(client, id, { reason = "timer" } = {}) {
       });
     if (message) await store.updateGiveaway(id, { announcementId: message.id });
     if (channel.guild) {
-      sendLog(channel.guild, "order-logs", {
-        title: `Giveaway #${updated.id} ended (${reason})`,
-        description: `**${updated.prize}** · ${winners.length} winner(s) from ${(updated.entrants || []).length} entries.`,
-      }).catch(() => null);
+      sendLog(
+        channel.guild,
+        `Giveaway #${updated.id} ended`,
+        `**${updated.prize}** · ${winners.length} winner(s) from ${(updated.entrants || []).length} entries.`
+      ).catch(() => null);
     }
   }
   return updated;
@@ -324,11 +330,208 @@ function restore(client) {
   return active.length;
 }
 
+/* ------------------------------------------------------------ host panel */
+
+function panelCard() {
+  const container = new ContainerBuilder().setAccentColor(0xe81d1e);
+  container.addTextDisplayComponents(
+    ui.text(`## 🎁 Giveaway Panel\nCreate a fully automated giveaway with a live entry count, requirements and an automatic winner announcement.`)
+  );
+  container.addSeparatorComponents(ui.divider());
+  container.addTextDisplayComponents(
+    ui.text(
+      [
+        "### How it works",
+        "• **Create Giveaway** — prize, winners, duration and channel.",
+        "• **Manage Giveaways** — end a running giveaway or reroll its winner.",
+        "• Members press **Enter Giveaway** on the post; winners are drawn automatically.",
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(
+    ui.row(
+      ui.button("sg:giveaway:create", "Create Giveaway", ButtonStyle.Primary, { emoji: "🎁" }),
+      ui.button("sg:giveaway:manage", "Manage Giveaways", ButtonStyle.Secondary, { emoji: "🛠️" })
+    )
+  );
+  container.addTextDisplayComponents(ui.text(ui.footer()));
+  return ui.payload(container);
+}
+
+async function postPanel(interaction) {
+  if (!isStaff(interaction.member)) {
+    return ui.respondError(interaction, "You need **Management** or **Designer** to post the giveaway panel.");
+  }
+  if (!interaction.channel?.isTextBased?.()) {
+    return ui.respondError(interaction, "Post the panel in a text channel.");
+  }
+  await interaction.reply(panelCard());
+}
+
+async function openCreate(interaction) {
+  if (!isStaff(interaction.member)) {
+    return ui.respondError(interaction, "Only staff can create giveaways.");
+  }
+  const modal = new ModalBuilder()
+    .setCustomId("sg:giveaway:create-modal")
+    .setTitle("Create Giveaway")
+    .addComponents(
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId("prize")
+          .setLabel("Prize")
+          .setPlaceholder("e.g. 500 R$ or a free uniform set")
+          .setMaxLength(100)
+          .setRequired(true)
+          .setStyle(TextInputStyle.Short)
+      ),
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId("winners")
+          .setLabel("Number of winners")
+          .setValue("1")
+          .setMaxLength(2)
+          .setRequired(true)
+          .setStyle(TextInputStyle.Short)
+      ),
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId("duration")
+          .setLabel("Duration (30m, 12h, 2d, 1w)")
+          .setPlaceholder("1d")
+          .setMaxLength(10)
+          .setRequired(true)
+          .setStyle(TextInputStyle.Short)
+      ),
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId("description")
+          .setLabel("Description (optional)")
+          .setMaxLength(500)
+          .setRequired(false)
+          .setStyle(TextInputStyle.Paragraph)
+      )
+    );
+  return interaction.showModal(modal);
+}
+
+async function handleModal(interaction) {
+  if (!isStaff(interaction.member)) {
+    return ui.respondError(interaction, "Only staff can create giveaways.");
+  }
+  const prize = (interaction.fields.getTextInputValue("prize") || "").trim();
+  const winnersRaw = (interaction.fields.getTextInputValue("winners") || "1").trim();
+  const durationRaw = (interaction.fields.getTextInputValue("duration") || "").trim();
+  const description = (interaction.fields.getTextInputValue("description") || "").trim();
+
+  const winnersCount = Math.max(1, Math.min(20, Number.parseInt(winnersRaw, 10) || 1));
+  const durationMs = parseDuration(durationRaw);
+  if (!prize) return ui.respondError(interaction, "A prize is required.");
+  if (!durationMs) {
+    return ui.respondError(interaction, "Duration has to look like `30m`, `12h`, `2d` or `1w`.");
+  }
+
+  const channel = interaction.channel;
+  if (!channel?.isTextBased?.()) {
+    return ui.respondError(interaction, "Giveaways can only be posted in a text channel.");
+  }
+
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 });
+  const giveaway = await create(interaction.client, {
+    guildId: interaction.guildId,
+    channel,
+    hostId: interaction.user.id,
+    prize,
+    description,
+    winnersCount,
+    durationMs,
+    requirements: {},
+  });
+
+  const link = `https://discord.com/channels/${interaction.guildId}/${channel.id}/${giveaway.messageId}`;
+  return interaction.editReply(
+    ui.ephemeral(
+      new ContainerBuilder()
+        .setAccentColor(0x22c55e)
+        .addTextDisplayComponents(
+          ui.text(
+            `## 🎁 Giveaway #${giveaway.id} is live\n**${ui.clean(prize, 100)}** · ${winnersCount} winner(s) · ends ${ui.timestamp(
+              giveaway.endsAt
+            )} (${ui.timestamp(giveaway.endsAt).replace(":f", ":R")})\n[Open the giveaway](${link})`
+          )
+        )
+    )
+  );
+}
+
+async function manage(interaction) {
+  if (!isStaff(interaction.member)) {
+    return ui.respondError(interaction, "Only staff can manage giveaways.");
+  }
+  const all = [...(store.data.giveaways || [])].sort((a, b) => b.id - a.id).slice(0, 5);
+  if (!all.length) {
+    return interaction.reply(
+      ui.ephemeral(
+        new ContainerBuilder()
+          .setAccentColor(0xe81d1e)
+          .addTextDisplayComponents(ui.text("## 🛠️ No giveaways yet\nPress **Create Giveaway** on the panel first."))
+      )
+    );
+  }
+
+  const container = new ContainerBuilder().setAccentColor(0xe81d1e);
+  container.addTextDisplayComponents(ui.text("## 🛠️ Manage Giveaways"));
+  for (const giveaway of all) {
+    const active = giveaway.status === "active" && giveaway.endsAt > Date.now();
+    container.addTextDisplayComponents(
+      ui.text(
+        `**#${giveaway.id} · ${ui.clean(giveaway.prize, 80)}**\n${
+          active ? `Active · ends ${ui.timestamp(giveaway.endsAt)}` : "Ended"
+        } · ${(giveaway.entrants || []).length} entries`
+      )
+    );
+    container.addActionRowComponents(
+      ui.row(
+        ui.button(`sg:giveaway:end:${giveaway.id}`, "End now", ButtonStyle.Danger, { disabled: !active }),
+        ui.button(`sg:giveaway:reroll:${giveaway.id}`, "Reroll", ButtonStyle.Secondary, { disabled: active })
+      )
+    );
+  }
+  return interaction.reply(ui.ephemeral(container));
+}
+
+async function endNow(interaction) {
+  if (!isStaff(interaction.member)) {
+    return ui.respondError(interaction, "Only staff can end giveaways.");
+  }
+  const id = Number(interaction.customId.split(":")[3]);
+  const updated = await endGiveaway(interaction.client, id, { reason: "manual" });
+  if (!updated) return ui.respondError(interaction, "That giveaway does not exist.");
+  return ui.respondSuccess(interaction, `Ended **${updated.prize}**.`);
+}
+
+async function rerollNow(interaction) {
+  if (!isStaff(interaction.member)) {
+    return ui.respondError(interaction, "Only staff can reroll giveaways.");
+  }
+  const id = Number(interaction.customId.split(":")[3]);
+  try {
+    const updated = await reroll(interaction.client, id);
+    return ui.respondSuccess(interaction, `Rerolled **${updated.prize}**.`);
+  } catch (error) {
+    return ui.respondError(interaction, error.message);
+  }
+}
+
 async function handleButton(interaction) {
   const action = interaction.customId.split(":")[2];
   if (action === "enter") return enter(interaction);
   if (action === "leave") return leave(interaction);
   if (action === "count") return count(interaction);
+  if (action === "create") return openCreate(interaction);
+  if (action === "manage") return manage(interaction);
+  if (action === "end") return endNow(interaction);
+  if (action === "reroll") return rerollNow(interaction);
   return undefined;
 }
 
@@ -342,5 +545,7 @@ module.exports = {
   schedule,
   restore,
   refreshMessage,
+  postPanel,
+  handleModal,
   handleButton,
 };

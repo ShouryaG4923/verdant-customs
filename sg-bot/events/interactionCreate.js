@@ -11,6 +11,8 @@ const info = require("../systems/info");
 const payments = require("../systems/payments");
 const support = require("../systems/support");
 const portfolio = require("../systems/portfolio");
+const giveaways = require("../systems/giveaways");
+const careers = require("../systems/careers");
 
 async function route(interaction, client) {
   if (interaction.isChatInputCommand()) {
@@ -33,6 +35,8 @@ async function route(interaction, client) {
     if (scope === "pay") return payments.handleButton(interaction);
     if (scope === "support") return support.handleButton(interaction);
     if (scope === "portfolio") return portfolio.handleButton(interaction);
+    if (scope === "giveaway") return giveaways.handleButton(interaction);
+    if (scope === "careers") return careers.handleButton(interaction);
     if (["help", "terms", "guidelines", "howto", "services"].includes(scope)) {
       return info.handleButton(interaction);
     }
@@ -84,6 +88,8 @@ async function route(interaction, client) {
     if (parts[1] === "verify" && parts[2] === "submit") return verification.handleModal(interaction);
     if (parts[1] === "review" && parts[2] === "modal") return reviews.handleModal(interaction);
     if (parts[1] === "support" && parts[2] === "modal") return support.handleModal(interaction);
+    if (parts[1] === "giveaway" && parts[2] === "create-modal") return giveaways.handleModal(interaction);
+    if (parts[1] === "careers" && parts[2] === "modal") return careers.handleModal(interaction);
   }
 }
 
