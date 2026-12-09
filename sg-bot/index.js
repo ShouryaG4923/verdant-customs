@@ -276,6 +276,13 @@ function startServer() {
 }
 
 async function main() {
+  const remote = await require("./persist")
+    .boot(store)
+    .catch(error => {
+      console.error(`[store] remote boot failed: ${error.message}`);
+      return null;
+    });
+
   try { loadCommands(); } catch (error) { console.error("[bot] Failed to load commands:", error); }
   try { loadEvents(); } catch (error) { console.error("[bot] Failed to load events:", error); }
 
@@ -302,12 +309,18 @@ async function main() {
 
   const shutdown = () => {
     console.log("[bot] Shutting down.");
-    try {
-      client.destroy();
-    } catch (error) {
-      logError("shutdown/client", error);
-    }
-    server.close(() => process.exit(0));
+    Promise.resolve()
+      .then(() => store.flushRemote())
+      .catch(() => null)
+      .then(() => {
+        try {
+          client.destroy();
+        } catch (error) {
+          logError("shutdown/client", error);
+        }
+        server.close(() => process.exit(0));
+        setTimeout(() => process.exit(0), 3000).unref();
+      });
   };
 
   process.on("SIGTERM", shutdown);

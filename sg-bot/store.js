@@ -48,10 +48,15 @@ class Store {
   }
 
   _load() {
+    const parsed = this._read(this.file);
+    return this._merge(parsed);
+  }
+
+  /** Merge a previously saved snapshot (file or remote) over the defaults. */
+  _merge(parsed) {
     const base = defaultData();
     const seedPath = path.join(path.dirname(this.file), "seed.json");
     const seed = this._read(seedPath) || {};
-    const parsed = this._read(this.file);
 
     if (!parsed && !Object.keys(seed).length) return base;
 
@@ -94,21 +99,65 @@ class Store {
     };
   }
 
+  /**
+   * Replace the in-memory data with a snapshot from the remote store.
+   * Used on boot because the web host has no persistent disk.
+   */
+  adoptRemote(snapshot) {
+    this._data = this._merge(snapshot);
+    return this._data;
+  }
+
+  /** Point the store at a remote writer, e.g. Redis backed Key Value. */
+  attachRemote(writer) {
+    this._remote = writer;
+  }
+
   get data() {
     return this._data;
   }
 
-  save() {
-    const dir = path.dirname(this.file);
-    fs.mkdirSync(dir, { recursive: true });
-    const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this._data, null, 2));
-    try {
-      fs.renameSync(tmp, this.file);
-    } catch {
-      fs.copyFileSync(tmp, this.file);
-      try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
+  _scheduleRemote() {
+    if (!this._remote) return;
+    clearTimeout(this._remoteTimer);
+    this._remoteTimer = setTimeout(() => {
+      this._remoteTimer = null;
+      const payload = JSON.stringify(this._data);
+      Promise.resolve()
+        .then(() => this._remote(payload))
+        .catch(error => console.error(`[store] remote save failed: ${error.message}`));
+    }, 1200);
+  }
+
+  /** Push any pending write right now (used on shutdown). */
+  async flushRemote() {
+    if (this._remoteTimer) {
+      clearTimeout(this._remoteTimer);
+      this._remoteTimer = null;
+      try {
+        await this._remote(JSON.stringify(this._data));
+      } catch (error) {
+        console.error(`[store] remote flush failed: ${error.message}`);
+      }
     }
+  }
+
+  save({ remote = true } = {}) {
+    const dir = path.dirname(this.file);
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const tmp = `${this.file}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(this._data, null, 2));
+      try {
+        fs.renameSync(tmp, this.file);
+      } catch {
+        fs.copyFileSync(tmp, this.file);
+        try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
+      }
+    } catch (error) {
+      console.error(`[store] local save failed: ${error.message}`);
+    }
+    if (remote) this._scheduleRemote();
   }
 
   update(mutator) {
