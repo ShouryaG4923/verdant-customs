@@ -144,7 +144,6 @@ async function cleanupExtras(guild, previous, layout) {
   }
 
   for (const channel of guild.channels.cache.values()) {
-    if (channel.type === ChannelType.GuildVoice) deleteChannels.add(channel.id);
     if (
       channel.type === ChannelType.GuildCategory &&
       ["Text Channels", "Voice Channels"].includes(channel.name)
@@ -177,6 +176,21 @@ async function upsertPanel(channel, key, payload) {
       });
       return message;
     }
+  }
+
+  // Data files are ephemeral on the web host, so the stored message id can be
+  // lost on a deploy. Reuse the newest matching panel instead of stacking a
+  // duplicate under the old one.
+  const recent = await channel.messages.fetch({ limit: 25 }).catch(() => null);
+  const reusable = recent
+    ?.filter(message => message.author?.id === channel.client?.user?.id)
+    .find(message => message.components?.length > 0);
+  if (reusable) {
+    await reusable
+      .edit({ components: payload.components, allowedMentions: payload.allowedMentions })
+      .catch(() => null);
+    store.setPanel(key, { channelId: channel.id, messageId: reusable.id });
+    return reusable;
   }
 
   const message = await channel.send(payload);
@@ -344,7 +358,9 @@ async function setupGuild(guild) {
   };
 
   store.setLayout(layout);
-  await cleanupExtras(guild, previous, layout);
+  // Only remove leftovers we can prove are ours: with no previous layout the
+  // data file was reset and every channel in the guild is somebody's choice.
+  if (previous) await cleanupExtras(guild, previous, layout);
   const panels = await postPanels(guild);
 
   return {
@@ -355,8 +371,30 @@ async function setupGuild(guild) {
   };
 }
 
+/**
+ * Build or refresh the server without a slash command.
+ *
+ * The web host keeps its JSON store on an ephemeral disk, so after every deploy
+ * the saved layout is gone. Rebuilding is idempotent: roles and channels are
+ * matched by name and panels reuse their existing message.
+ */
+async function autoSetup(guild, { force = false } = {}) {
+  const current = store.layout();
+  const upToDate =
+    current?.channels &&
+    (current.version || 0) >= (LAYOUT.version || 0) &&
+    guild.channels.cache.has(current.channels.home || "");
+  if (upToDate && !force) return null;
+
+  console.log(`[setup] Building "${guild.name}" (layout v${LAYOUT.version}).`);
+  const result = await setupGuild(guild);
+  console.log(`[setup] Ready: ${result.channels.length} channels, ${result.panels.length} panels.`);
+  return result;
+}
+
 module.exports = {
   setupGuild,
   postPanels,
   upsertPanel,
+  autoSetup,
 };

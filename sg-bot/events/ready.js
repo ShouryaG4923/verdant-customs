@@ -4,6 +4,7 @@ const { ActivityType, Events } = require("discord.js");
 const { GUILD_ID } = require("../config");
 const { startPaymentPoller } = require("../systems/payments");
 const giveaways = require("../systems/giveaways");
+const { autoSetup } = require("../systems/setup");
 
 module.exports = {
   name: Events.ClientReady,
@@ -21,6 +22,15 @@ module.exports = {
       giveaways.restore(client);
     } catch (error) {
       console.error(`[giveaway] restore failed: ${error.message}`);
+    }
+
+    if (process.env.SG_AUTO_SETUP !== "false" && GUILD_ID) {
+      try {
+        const guild = await client.guilds.fetch(GUILD_ID);
+        await autoSetup(guild);
+      } catch (error) {
+        console.error(`[setup] auto setup failed: ${error.message}`);
+      }
     }
 
     const commands = [...client.commands.values()].map(command => command.data.toJSON());
