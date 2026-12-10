@@ -28,7 +28,7 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=31';
+    link.href = '/christmas.css?v=33';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
@@ -47,6 +47,7 @@
   let spotify = null;
   let musicBar = null;
   let isPlaying = false;
+  let unlocked = false;   // playback has started at least once
   let tries = 0;
   let offTimer = 0;
 
@@ -79,15 +80,18 @@
   }
 
   // Ask for playback straight away, then keep nudging for a few seconds:
-  // the embed often needs a beat before it accepts the request.
-  function startMusic(fromStart) {
+  // the embed often needs a beat before it accepts the request. Once the
+  // track is rolling we never poke it again — a stray play() at the end of
+  // a song pins it on that track instead of letting the playlist advance.
+  function startMusic(fromStart, manual) {
     if (!spotify) return;
+    if (unlocked && !manual) return;
     tries++;
     try {
       if (fromStart) spotify.playFromStart();
       else spotify.play();
     } catch (_) {}
-    if (!isPlaying && tries < 40) setTimeout(() => startMusic(false), 400);
+    if (!isPlaying && !unlocked && tries < 40) setTimeout(() => startMusic(false), 400);
   }
 
   function mountMusic() {
@@ -117,7 +121,7 @@
           // The embed drops early commands until it has booted, so start
           // the track the moment it reports ready, not on page load.
           controller.addListener('ready', () => {
-            if (musicOn()) startMusic(true);
+            if (musicOn() && !unlocked) startMusic(true);
           });
 
           controller.addListener('playback_update', (e) => {
@@ -128,7 +132,8 @@
             if (!d.isPaused) {
               clearTimeout(offTimer);
               isPlaying = true;
-              tries = 0;
+              unlocked = true;
+              tries = 1e6;   // kill any scheduled nudge for good
               markOn(true);
               paintMusic();
               // Sound is actually running, not merely requested.
@@ -160,10 +165,10 @@
       document.body.appendChild(s);
     }
 
-    // Browsers hold audio back until the visitor touches the page, so any
-    // early gesture starts the track right away instead of many seconds in.
+    // Browsers hold audio back until the visitor touches the page, so the
+    // first gesture starts the track. After that we stay out of the way.
     if (musicOn()) {
-      const kick = () => { if (!isPlaying) startMusic(); };
+      const kick = () => { if (!unlocked) startMusic(false); };
       ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((t) =>
         addEventListener(t, kick, { passive: true, capture: true })
       );
@@ -380,7 +385,10 @@
     const mbtn = introEl.querySelector('#xiMusic');
     if (mbtn) {
       mbtn.classList.toggle('playing', isPlaying);
-      mbtn.addEventListener('click', () => { markOn(true); tries = 0; startMusic(); });
+      mbtn.addEventListener('click', () => {
+        markOn(true);
+        if (!isPlaying) { tries = 0; startMusic(false, true); }
+      });
     }
     document.addEventListener('keydown', onKey);
   }
