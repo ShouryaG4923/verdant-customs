@@ -28,7 +28,7 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=22';
+    link.href = '/christmas.css?v=24';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
@@ -45,7 +45,10 @@
     height: 80,
   };
   let spotify = null;
-  let wantMusic = false;
+  let musicBar = null;
+  let isPlaying = false;
+  let tries = 0;
+  let offTimer = 0;
 
   function musicOn() {
     try { return localStorage.getItem(MUSIC.key) !== '0'; } catch (_) { return true; }
@@ -55,63 +58,92 @@
     try { localStorage.setItem(MUSIC.key, on ? '1' : '0'); } catch (_) {}
   }
 
-  function tryPlay() {
-    if (!spotify) { wantMusic = true; return; }
-    wantMusic = false;
+  function paintMusic() {
+    if (musicBar) musicBar.classList.toggle('playing', isPlaying);
+    const btn = document.getElementById('xiMusic');
+    if (btn) btn.classList.toggle('playing', isPlaying);
+  }
+
+  // Ask for playback straight away, then keep nudging for a few seconds:
+  // the embed often needs a beat before it accepts the request.
+  function startMusic() {
+    if (!spotify) return;
+    tries++;
     try { spotify.play(); } catch (_) {}
+    if (!isPlaying && tries < 40) setTimeout(startMusic, 400);
   }
 
   function mountMusic() {
     if (document.getElementById('xmasMusic')) return;
 
-    const bar = document.createElement('div');
-    bar.className = 'xmas-music';
-    bar.id = 'xmasMusic';
-    bar.innerHTML = `
+    musicBar = document.createElement('div');
+    musicBar.className = 'xmas-music';
+    musicBar.id = 'xmasMusic';
+    musicBar.innerHTML = `
       <div class="xm-embed" id="xmEmbed"></div>
       <button class="xm-close" id="xmClose" type="button" aria-label="Hide music" title="Hide music">×</button>`;
-    document.body.appendChild(bar);
+    document.body.appendChild(musicBar);
 
-    bar.querySelector('#xmClose').addEventListener('click', () => {
+    musicBar.querySelector('#xmClose').addEventListener('click', () => {
+      tries = 1e6;
       try { spotify && spotify.pause(); } catch (_) {}
-      bar.classList.add('off');
+      musicBar.classList.add('off');
     });
 
-    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+    const attach = (IFrameAPI) => {
       IFrameAPI.createController(
-        bar.querySelector('#xmEmbed'),
+        musicBar.querySelector('#xmEmbed'),
         { uri: MUSIC.uri, width: String(MUSIC.width), height: String(MUSIC.height) },
         (controller) => {
           spotify = controller;
 
+          // The embed drops early commands until it has booted, so start
+          // the track the moment it reports ready, not on page load.
+          controller.addListener('ready', () => { if (musicOn()) startMusic(); });
+
           controller.addListener('playback_update', (e) => {
-            const playing = !!(e && e.data && !e.data.isPaused);
-            bar.classList.toggle('playing', playing);
-            const btn = document.getElementById('xiMusic');
-            if (btn) btn.classList.toggle('playing', playing);
-            if (playing) markOn(true);
+            const d = e && e.data;
+            if (!d) return;
+            window.__vcMusic = d;
+
+            if (!d.isPaused) {
+              clearTimeout(offTimer);
+              isPlaying = true;
+              tries = 0;
+              markOn(true);
+              paintMusic();
+            } else {
+              // A playlist pauses for a moment between tracks, so wait a
+              // beat before flipping the controls back to "Play music".
+              clearTimeout(offTimer);
+              offTimer = setTimeout(() => { isPlaying = false; paintMusic(); }, 900);
+            }
           });
 
-          if (wantMusic || musicOn()) tryPlay();
+          if (musicOn()) startMusic();
         }
       );
     };
 
-    const s = document.createElement('script');
-    s.src = 'https://open.spotify.com/embed/iframe-api/v1';
-    s.async = true;
-    document.body.appendChild(s);
+    // index.html kicks the API off in <head>, so it is usually already here.
+    const q = window.__vcSpotify;
+    if (q && q.api) attach(q.api);
+    else if (q) q.cbs.push(attach);
+    else {
+      window.onSpotifyIframeApiReady = attach;
+      const s = document.createElement('script');
+      s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+      s.async = true;
+      document.body.appendChild(s);
+    }
 
-    // Browsers block sound until the visitor interacts. If they asked to
-    // keep music on, the first tap anywhere resumes it.
+    // Browsers hold audio back until the visitor touches the page, so any
+    // early gesture starts the track right away instead of many seconds in.
     if (musicOn()) {
-      const resume = () => {
-        removeEventListener('pointerdown', resume);
-        removeEventListener('keydown', resume);
-        tryPlay();
-      };
-      addEventListener('pointerdown', resume, { passive: true });
-      addEventListener('keydown', resume);
+      const kick = () => { if (!isPlaying) startMusic(); };
+      ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((t) =>
+        addEventListener(t, kick, { passive: true, capture: true })
+      );
     }
   }
 
@@ -249,7 +281,7 @@
         <div class="xi-sting">
           <img class="xi-sting-logo" src="/assets/logo-square.png" alt="Verdant Customs">
           <p class="xi-sting-kick">Verdant Customs · Christmas</p>
-          <h1 class="xi-sting-title">A livery<br><em>for the season.</em></h1>
+          <h1 class="xi-sting-title">Details That<br><em>Defines Style.</em></h1>
         </div>
       </section>
 
@@ -324,8 +356,8 @@
     introEl.querySelector('#xiSkip').addEventListener('click', closeIntro);
     const mbtn = introEl.querySelector('#xiMusic');
     if (mbtn) {
-      if (spotify && musicOn()) mbtn.classList.add('playing');
-      mbtn.addEventListener('click', () => { markOn(true); tryPlay(); });
+      mbtn.classList.toggle('playing', isPlaying);
+      mbtn.addEventListener('click', () => { markOn(true); tries = 0; startMusic(); });
     }
     document.addEventListener('keydown', onKey);
   }

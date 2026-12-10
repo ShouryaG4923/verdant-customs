@@ -12,8 +12,10 @@
 <link rel="icon" href="/assets/logo-square.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://open.spotify.com" crossorigin>
+<link rel="preconnect" href="https://embed-cdn.spotifycdn.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/christmas.css?v=22" data-xmas="1">
+<link rel="stylesheet" href="/christmas.css?v=24" data-xmas="1">
 <script>
   /* Christmas season runs 1 Dec – 5 Jan (or ?xmas=1 / ?xmas=0). */
   (function () {
@@ -26,7 +28,30 @@
     } catch (e) {}
   })();
 </script>
-<script src="/christmas.js?v=22" defer></script>
+<script>
+  /* Fetch the Spotify embed while the page is still parsing so the music
+     is already going by the time the intro fades in. */
+  (function () {
+    try {
+      var p = new URLSearchParams(location.search).get('xmas');
+      var n = new Date();
+      var on = p === '1' ? true : p === '0' ? false :
+        (n.getMonth() === 11 || (n.getMonth() === 0 && n.getDate() <= 5));
+      if (!on) return;
+      var q = window.__vcSpotify = { api: null, cbs: [] };
+      window.onSpotifyIframeApiReady = function (api) {
+        q.api = api;
+        var list = q.cbs.splice(0);
+        for (var i = 0; i < list.length; i++) { try { list[i](api); } catch (e) {} }
+      };
+      var s = document.createElement('script');
+      s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+      s.async = true;
+      document.head.appendChild(s);
+    } catch (e) {}
+  })();
+</script>
+<script src="/christmas.js?v=24" defer></script>
 <style>
 :root{
   --deep:#04120a; --bg:#071a0f; --card:#0b2214; --card-2:#10301d; --raised:#163b25;
