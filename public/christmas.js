@@ -1,9 +1,9 @@
 /* ============================================================
    Verdant Customs — Christmas season
    - Seasonal styling (1 Dec – 5 Jan, or ?xmas=1 / ?xmas=0)
-   - First-visit cinematic intro: a short, silent story about
-     ordering a Christmas uniform: the order, the DM, the ref,
-     "bet", fast delivery. Auto-starts, no sound, skippable.
+   - First-visit cinematic intro: a quiet, dom/css short about
+     a livery being drawn, applied and driven into the snow.
+     Auto-starts, no sound, skip any time (button / Esc).
    - Snowfall
    - Replay the intro with ?intro
    ============================================================ */
@@ -28,49 +28,200 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=18';
+    link.href = '/christmas.css?v=21';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
 
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const SEEN_KEY = 'verdant-xmas-intro-v5';
-  const TOTAL = 24000;
+  const SEEN_KEY = 'verdant-xmas-intro-v6';
+  const TOTAL = 21600;
 
-  /* ================= garments ================= */
-  // Drawn flat on purpose: clean product art, never a low-poly person.
-  function shirtSvg() {
-    return `
-      <svg class="xi-gar xi-gar-shirt" viewBox="0 0 120 132" aria-hidden="true">
-        <path d="M42 12 L20 22 L10 54 L28 61 L34 50 L34 118 Q60 124 86 118 L86 50 L92 61 L110 54 L100 22 L78 12 Q60 30 42 12 Z"
-              fill="#1d5a3d" stroke="#e6c061" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M42 12 Q60 33 78 12" fill="none" stroke="#f3e3b0" stroke-width="2.2"/>
-        <path d="M42 12 L50 25 L60 31 L70 25 L78 12" fill="#0e2b1c" stroke="#e6c061" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M35 100 Q60 106 85 100" fill="none" stroke="#e6c061" stroke-width="2" opacity=".65"/>
-        <path d="M14 50 L27 56" stroke="#ffe6a3" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M106 50 L93 56" stroke="#ffe6a3" stroke-width="1.5" stroke-linecap="round"/>
-        <g transform="translate(60 73)" stroke="#ffe6a3" stroke-width="1.4" stroke-linecap="round" opacity=".95">
-          <line x1="0" y1="-6.5" x2="0" y2="6.5"/>
-          <line x1="-5.6" y1="-3.3" x2="5.6" y2="3.3"/>
-          <line x1="-5.6" y1="3.3" x2="5.6" y2="-3.3"/>
-        </g>
-        <circle cx="46" cy="44" r="1.2" fill="#bff0d3"/>
-        <circle cx="74" cy="52" r="1" fill="#bff0d3"/>
-        <circle cx="52" cy="88" r="1" fill="#bff0d3"/>
-        <circle cx="70" cy="92" r="1.4" fill="#bff0d3" opacity=".8"/>
-      </svg>`;
+  /* ================= music ================= */
+  // Swap MUSIC.uri for any Spotify track/album/playlist URI.
+  const MUSIC = {
+    uri: 'spotify:playlist:37i9dQZF1DX0Yxoavh5qJV', // Christmas Hits
+    key: 'verdant-xmas-music',
+    width: 300,
+    height: 80,
+  };
+  let spotify = null;
+  let wantMusic = false;
+
+  function musicOn() {
+    try { return localStorage.getItem(MUSIC.key) !== '0'; } catch (_) { return true; }
   }
 
-  function pantsSvg() {
+  function markOn(on) {
+    try { localStorage.setItem(MUSIC.key, on ? '1' : '0'); } catch (_) {}
+  }
+
+  function tryPlay() {
+    if (!spotify) { wantMusic = true; return; }
+    wantMusic = false;
+    try { spotify.play(); } catch (_) {}
+  }
+
+  function mountMusic() {
+    if (document.getElementById('xmasMusic')) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'xmas-music';
+    bar.id = 'xmasMusic';
+    bar.innerHTML = `
+      <div class="xm-embed" id="xmEmbed"></div>
+      <button class="xm-close" id="xmClose" type="button" aria-label="Hide music" title="Hide music">×</button>`;
+    document.body.appendChild(bar);
+
+    bar.querySelector('#xmClose').addEventListener('click', () => {
+      try { spotify && spotify.pause(); } catch (_) {}
+      bar.classList.add('off');
+    });
+
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+      IFrameAPI.createController(
+        bar.querySelector('#xmEmbed'),
+        { uri: MUSIC.uri, width: String(MUSIC.width), height: String(MUSIC.height) },
+        (controller) => {
+          spotify = controller;
+
+          controller.addListener('playback_update', (e) => {
+            const playing = !!(e && e.data && !e.data.isPaused);
+            bar.classList.toggle('playing', playing);
+            const btn = document.getElementById('xiMusic');
+            if (btn) btn.classList.toggle('playing', playing);
+            if (playing) markOn(true);
+          });
+
+          if (wantMusic || musicOn()) tryPlay();
+        }
+      );
+    };
+
+    const s = document.createElement('script');
+    s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+    s.async = true;
+    document.body.appendChild(s);
+
+    // Browsers block sound until the visitor interacts. If they asked to
+    // keep music on, the first tap anywhere resumes it.
+    if (musicOn()) {
+      const resume = () => {
+        removeEventListener('pointerdown', resume);
+        removeEventListener('keydown', resume);
+        tryPlay();
+      };
+      addEventListener('pointerdown', resume, { passive: true });
+      addEventListener('keydown', resume);
+    }
+  }
+
+  /* ================= the car ================= */
+  function carSvg() {
     return `
-      <svg class="xi-gar xi-gar-pants" viewBox="0 0 120 132" aria-hidden="true">
-        <path d="M30 12 L90 12 L88 120 L66 120 L60 56 L54 120 L32 120 Z"
-              fill="#1d5a3d" stroke="#e6c061" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M30 12 L90 12 L89 25 L31 25 Z" fill="#143f2b" stroke="#e6c061" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M38 32 L35 114" stroke="#bff0d3" stroke-width="1.1" opacity=".28"/>
-        <path d="M82 32 L85 114" stroke="#bff0d3" stroke-width="1.1" opacity=".28"/>
-        <circle cx="60" cy="18.5" r="1.7" fill="#ffe6a3"/>
-      </svg>`;
+    <svg class="xi-car" viewBox="0 0 900 330" aria-hidden="true">
+      <defs>
+        <linearGradient id="vcBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a8f60"/>
+          <stop offset=".34" stop-color="#216345"/>
+          <stop offset=".72" stop-color="#123a27"/>
+          <stop offset="1" stop-color="#0a2418"/>
+        </linearGradient>
+        <linearGradient id="vcGlass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#a9e6cb" stop-opacity=".5"/>
+          <stop offset=".45" stop-color="#153f31" stop-opacity=".92"/>
+          <stop offset="1" stop-color="#06120e" stop-opacity=".96"/>
+        </linearGradient>
+        <linearGradient id="vcGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#b07a18"/>
+          <stop offset=".42" stop-color="#ffe6a3"/>
+          <stop offset=".72" stop-color="#e6b64b"/>
+          <stop offset="1" stop-color="#b07a18"/>
+        </linearGradient>
+        <linearGradient id="vcSheen" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="vcBodyClip">
+          <path d="M96 216 C96 190 112 178 140 172 L268 154 C306 112 350 92 412 90 L556 92 C610 96 656 116 690 146 L776 162 C812 170 828 188 826 210 L822 226 C818 238 806 244 790 244 L758 244 C758 200 730 178 684 178 C638 178 610 200 610 244 L334 244 C334 200 306 178 260 178 C214 178 186 200 186 244 L136 244 C110 244 96 232 96 216 Z"/>
+        </clipPath>
+      </defs>
+
+      <ellipse cx="460" cy="302" rx="372" ry="16" fill="#000" opacity=".4"/>
+
+      <!-- wheels sit behind the body so the arches read as cut-outs -->
+      <g class="xi-wheel" transform="translate(262 240)">
+        <circle r="66" fill="#040a07"/>
+        <circle r="55" fill="#0e1a14" stroke="#2b4a38" stroke-width="2.5"/>
+        <g class="xi-spin">
+          <circle r="38" fill="#07110b" stroke="#3c6a4f" stroke-width="2"/>
+          <g stroke="#9ab7a5" stroke-width="4" stroke-linecap="round">
+            <line x1="0" y1="-30" x2="0" y2="30"/><line x1="-30" y1="0" x2="30" y2="0"/>
+            <line x1="-21" y1="-21" x2="21" y2="21"/><line x1="-21" y1="21" x2="21" y2="-21"/>
+          </g>
+        </g>
+        <circle r="11" fill="#d9a12b"/><circle r="4.5" fill="#0b1a12"/>
+      </g>
+      <g class="xi-wheel" transform="translate(686 240)">
+        <circle r="66" fill="#040a07"/>
+        <circle r="55" fill="#0e1a14" stroke="#2b4a38" stroke-width="2.5"/>
+        <g class="xi-spin">
+          <circle r="38" fill="#07110b" stroke="#3c6a4f" stroke-width="2"/>
+          <g stroke="#9ab7a5" stroke-width="4" stroke-linecap="round">
+            <line x1="0" y1="-30" x2="0" y2="30"/><line x1="-30" y1="0" x2="30" y2="0"/>
+            <line x1="-21" y1="-21" x2="21" y2="21"/><line x1="-21" y1="21" x2="21" y2="-21"/>
+          </g>
+        </g>
+        <circle r="11" fill="#d9a12b"/><circle r="4.5" fill="#0b1a12"/>
+      </g>
+
+      <!-- body -->
+      <path d="M96 216 C96 190 112 178 140 172 L268 154 C306 112 350 92 412 90 L556 92 C610 96 656 116 690 146 L776 162 C812 170 828 188 826 210 L822 226 C818 238 806 244 790 244 L758 244 C758 200 730 178 684 178 C638 178 610 200 610 244 L334 244 C334 200 306 178 260 178 C214 178 186 200 186 244 L136 244 C110 244 96 232 96 216 Z" fill="url(#vcBody)"/>
+
+      <!-- rocker shadow -->
+      <path d="M186 244 L334 244 L758 244 L790 244 C806 244 818 238 822 226 L826 214 C826 228 820 240 806 244 L96 244 C96 244 96 232 96 216 L100 210 C104 228 118 238 136 244 Z" fill="#04120b" opacity=".6"/>
+
+      <!-- shoulder highlight -->
+      <path d="M146 178 C300 160 560 156 782 172" stroke="#b6ebcf" stroke-opacity=".4" stroke-width="2" fill="none"/>
+      <path d="M410 96 L552 98" stroke="#c8f2dd" stroke-opacity=".3" stroke-width="2" fill="none"/>
+
+      <!-- glass -->
+      <path d="M318 150 L374 104 Q400 98 428 98 L428 150 Z" fill="url(#vcGlass)"/>
+      <path d="M442 150 L442 98 L552 100 C592 108 624 126 648 148 Z" fill="url(#vcGlass)"/>
+      <path d="M455 106 L548 108 C578 115 602 128 620 142 L455 142 Z" fill="#a9e6cb" opacity=".07"/>
+      <rect x="428" y="98" width="14" height="52" fill="#081a12"/>
+      <path d="M318 150 L374 104 Q400 98 428 98 L428 150 Z" fill="none" stroke="#7fbfa2" stroke-opacity=".35" stroke-width="1.6"/>
+      <path d="M442 150 L442 98 L552 100 C592 108 624 126 648 148 Z" fill="none" stroke="#7fbfa2" stroke-opacity=".35" stroke-width="1.6"/>
+
+      <!-- door seam + handle -->
+      <path d="M438 156 L438 232" stroke="#06160f" stroke-opacity=".55" stroke-width="2"/>
+      <rect x="462" y="166" width="30" height="6" rx="3" fill="#d9a12b" opacity=".85"/>
+
+      <!-- livery, wiped on in the studio scene -->
+      <g class="xi-livery">
+        <g clip-path="url(#vcBodyClip)">
+          <path d="M92 228 C260 208 560 204 830 216 L830 250 L92 250 Z" fill="#2f7f56" opacity=".55"/>
+          <path d="M92 222 C260 202 560 198 830 210" stroke="#9be3bd" stroke-width="1.3" fill="none" opacity=".35"/>
+          <path d="M110 178 C330 162 560 162 812 176" stroke="url(#vcGold)" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <path d="M110 187 C342 173 566 173 812 185" stroke="#e6c061" stroke-width="1.1" fill="none" opacity=".6"/>
+          <text x="404" y="214" fill="url(#vcGold)" font-family="Outfit, ui-sans-serif, sans-serif" font-size="19" font-weight="700" letter-spacing="5">VERDANT</text>
+          <text x="406" y="227" fill="#cfe8d9" font-family="ui-monospace, monospace" font-size="6.8" letter-spacing="2.6" opacity=".72">CUSTOMS · EST. 2026</text>
+          <g transform="translate(374 206)">
+            <circle r="17" fill="#0c2a1b" stroke="url(#vcGold)" stroke-width="2.1"/>
+            <path d="M-6.5 -7.5 L0 7.5 L6.5 -7.5" stroke="#ffe6a3" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g transform="translate(748 200)" stroke="#ffe6a3" stroke-width="1.8" stroke-linecap="round" opacity=".85">
+            <line x1="0" y1="-11" x2="0" y2="11"/><line x1="-9.5" y1="-6" x2="9.5" y2="6"/><line x1="-9.5" y1="6" x2="9.5" y2="-6"/>
+            <path d="M0 -11 l3 4.5 M0 -11 l-3 4.5 M0 11 l3 -4.5 M0 11 l-3 -4.5" fill="none"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- lights -->
+      <path d="M806 180 q17 2 19 13 l-22 3 z" fill="#ffe6a3" opacity=".95"/>
+      <path d="M100 194 q-7 2 -6 11 l15 1 z" fill="#e05a4f" opacity=".9"/>
+    </svg>`;
   }
 
   /* ================= intro ================= */
@@ -99,75 +250,54 @@
         <div class="xi-sting">
           <img class="xi-sting-logo" src="/assets/logo-square.png" alt="Verdant Customs">
           <p class="xi-sting-kick">Verdant Customs · Christmas</p>
-          <h1 class="xi-sting-title">Ordered at<br><em>midnight.</em></h1>
+          <h1 class="xi-sting-title">A livery<br><em>for the season.</em></h1>
         </div>
       </section>
 
       <section class="xi-sc xi-s2">
-        <div class="xi-shop">
-          <div class="xi-shop-top">
-            <span>NEW ORDER</span>
-            <i class="xi-fast">⚡ Fast delivery · 24h</i>
+        <div class="xi-app">
+          <header class="xi-app-top">
+            <span class="xi-app-dots"><i></i><i></i><i></i></span>
+            <span class="xi-app-name">livery_studio — christmas_set.vc</span>
+            <span class="xi-app-live"><b></b>LIVE</span>
+          </header>
+          <div class="xi-canvas">
+            <div class="xi-car-hold">${carSvg()}</div>
+            <div class="xi-tip"><span class="a">Apply livery</span><span class="b">Livery applied</span><kbd>↵</kbd></div>
+            <span class="xi-click"></span>
+            <span class="xi-pointer"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-3 1.6-3.9-7L4.6 19z" fill="#fff" stroke="#0b130f" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
           </div>
-          <div class="xi-shop-item">
-            <span class="xi-thumb">${shirtSvg()}${pantsSvg()}</span>
-            <span class="xi-shop-meta">
-              <b>Christmas Uniform</b>
-              <span>Shirt + Pants · Size M</span>
-            </span>
-            <strong class="xi-price">$24</strong>
-          </div>
-          <button class="xi-buy" type="button" tabindex="-1">
-            <span class="a">Order now <i>→</i></span>
-            <span class="b">Order placed <i>✓</i></span>
-          </button>
+          <footer class="xi-layers">
+            <span class="on">Body</span><span>Gold</span><span>Snow</span><span>Decals</span>
+            <span class="xi-zoom">100%</span>
+          </footer>
         </div>
-        <p class="xi-cap">One order. <em>One night.</em></p>
+        <p class="xi-cap">Pine. Gold. Snow. <em>Layer by layer.</em></p>
       </section>
 
       <section class="xi-sc xi-s3">
-        <div class="xi-chat">
-          <header class="xi-chat-top">
-            <span class="xi-ava">V</span>
-            <span class="xi-chat-who"><b>Verdant Customs</b><i><b></b>online</i></span>
-            <span class="xi-chat-tag">DM</span>
-          </header>
-          <div class="xi-chat-body">
-            <div class="xi-bub me"><p>yo can you do a christmas uniform?</p></div>
-            <div class="xi-bub them"><p>yep — send a ref</p></div>
-            <div class="xi-bub me xi-ref">
-              <span class="xi-ref-img">${shirtSvg()}${pantsSvg()}</span>
-              <span class="xi-ref-name">christmas_set.png</span>
-            </div>
-            <div class="xi-bub me"><p>bet</p></div>
-            <div class="xi-typing" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="xi-bub them xi-last"><p>on it 🎄</p></div>
-          </div>
+        <div class="xi-street">
+          <div class="xi-moon"></div>
+          <div class="xi-skyline"></div>
+          <div class="xi-pines"></div>
+          <div class="xi-road"></div>
+          <div class="xi-drive">${carSvg()}<span class="xi-beam"></span></div>
         </div>
-        <p class="xi-cap">Send a ref. <em>We take it from there.</em></p>
+        <p class="xi-cap">Out of the studio. <em>Into the snow.</em></p>
       </section>
 
       <section class="xi-sc xi-s4">
-        <div class="xi-deliver">
-          <div class="xi-steps">
-            <span class="st">Designing</span>
-            <span class="st">Preview sent</span>
-            <span class="st">Delivered</span>
-          </div>
-          <div class="xi-dcard">
-            <span class="xi-dgarments">${shirtSvg()}${pantsSvg()}</span>
-            <div class="xi-dmeta">
-              <span class="xi-dpaid">PAID</span>
-              <h3>Christmas Uniform</h3>
-              <p>Shirt + Pants · Size M</p>
-              <div class="xi-dfoot">
-                <span>Delivered in <b>20 min</b></span>
-                <span class="xi-dstamp">✓</span>
-              </div>
-            </div>
-          </div>
+        <div class="xi-order">
+          <div class="xi-order-top"><span>ORDER</span><b>#VC-1224</b><i>PAID</i></div>
+          <h3>Delivered in time. <span class="xi-check">✓</span></h3>
+          <ul>
+            <li>Full livery set</li>
+            <li>Shirt + pants</li>
+            <li>Matching group logo</li>
+          </ul>
+          <div class="xi-order-foot"><span>Designer</span><b>Verdant Studio</b></div>
         </div>
-        <p class="xi-cap">Fast delivery. <em>No filler.</em></p>
+        <p class="xi-cap">Wrapped, checked, <em>ready to wear.</em></p>
       </section>
 
       <section class="xi-sc xi-s5">
@@ -181,6 +311,11 @@
         <p class="xi-tag">Verdant Customs · Details that define style.</p>
       </section>
 
+      <button class="xi-music" id="xiMusic" type="button">
+        <span class="xm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="a">Play music</span>
+        <span class="b">Playing</span>
+      </button>
       <button class="xi-skip" id="xiSkip" type="button">Skip intro <span>Esc</span></button>
       <div class="xi-prog" aria-hidden="true"><i></i></div>`;
 
@@ -188,6 +323,11 @@
     document.body.appendChild(introEl);
 
     introEl.querySelector('#xiSkip').addEventListener('click', closeIntro);
+    const mbtn = introEl.querySelector('#xiMusic');
+    if (mbtn) {
+      if (spotify && musicOn()) mbtn.classList.add('playing');
+      mbtn.addEventListener('click', () => { markOn(true); tryPlay(); });
+    }
     document.addEventListener('keydown', onKey);
   }
 
@@ -198,35 +338,50 @@
 
   const CUES = [
     [0, 'xi-s1'],
-    [3400, 'xi-s2'],
-    [9200, 'xi-s3'],
-    [15600, 'xi-s4'],
-    [20500, 'xi-s5'],
+    [3800, 'xi-s2'],
+    [10200, 'xi-s3'],
+    [15800, 'xi-s4'],
+    [18300, 'xi-s5'],
   ];
+
+  // the livery lands layer by layer, then the button confirms it
+  const LAYERS = [7250, 7550, 7850, 8150];
+  const TIP_AT = 8350;
   const CUT = 320;
 
   function play() {
     if (!introEl) return;
     const scenes = [...introEl.querySelectorAll('.xi-sc')];
+    const chips = [...introEl.querySelectorAll('.xi-layers span:not(.xi-zoom)')];
+    const tip = introEl.querySelector('.xi-tip');
     const start = performance.now();
     let active = -2;
+    let tipsDone = false;
 
-    // One clock drives the scene changes, so a backgrounded tab
-    // resumes in the right place instead of drifting or skipping.
+    // One clock drives every beat, so a backgrounded tab resumes in
+    // the right place instead of drifting or skipping a scene.
     function tick() {
       if (!introEl || closed) return;
       const t = performance.now() - start;
 
       if (t >= TOTAL) { closeIntro(); return; }
 
+      // find the scene we're in, then hold it back by CUT so the
+      // previous one fades out cleanly instead of dissolving on top
       let idx = 0;
       for (let i = 0; i < CUES.length; i++) if (t >= CUES[i][0]) idx = i;
-      // hold each scene back by CUT so the previous one fades out first
       const target = t >= CUES[idx][0] + (idx === 0 ? 0 : CUT) ? idx : -1;
       if (target !== active) {
         active = target;
         scenes.forEach((scene, i) => scene.classList.toggle('on', i === target));
       }
+
+      let lit = -1;
+      for (let i = 0; i < LAYERS.length; i++) if (t >= LAYERS[i]) lit = i;
+      for (let i = 0; i < chips.length; i++) {
+        chips[i].classList.toggle('on', i === 0 || i <= lit);
+      }
+      if (!tipsDone && t >= TIP_AT) { tipsDone = true; if (tip) tip.classList.add('done'); }
 
       raf = requestAnimationFrame(tick);
     }
@@ -306,6 +461,7 @@
 
   /* ================= boot ================= */
   startSnow();
+  mountMusic();
 
   let seen = false;
   try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch (_) {}
