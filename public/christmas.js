@@ -28,13 +28,12 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=21';
+    link.href = '/christmas.css?v=22';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
 
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const SEEN_KEY = 'verdant-xmas-intro-v6';
   const TOTAL = 21600;
 
   /* ================= music ================= */
@@ -394,7 +393,6 @@
     closed = true;
     stopTick();
     document.removeEventListener('keydown', onKey);
-    try { localStorage.setItem(SEEN_KEY, '1'); } catch (_) {}
     if (params.has('intro')) {
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
     }
@@ -463,11 +461,8 @@
   startSnow();
   mountMusic();
 
-  let seen = false;
-  try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch (_) {}
-  const replay = params.has('intro');
-
-  if (!reduced && (replay || !seen)) {
+  // Plays on every visit, not just the first one.
+  if (!reduced) {
     buildIntro();
     requestAnimationFrame(() => requestAnimationFrame(play));
   }
