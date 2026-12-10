@@ -3,8 +3,8 @@
    - Seasonal styling (1 Dec – 5 Jan, or ?xmas=1 / ?xmas=0)
    - First-visit cinematic intro with an "enter" screen
    - Snowfall
-   - Mini music player playing an original synth medley of
-     public-domain carols (no licensed recordings required)
+   - A soft music-box score under the film, then a Spotify
+     playlist player for the rest of the visit
    - Replay the intro with ?intro
    ============================================================ */
 (() => {
@@ -37,7 +37,9 @@
   const SEEN_KEY = 'verdant-xmas-intro-v3';
   const PLAYER_KEY = 'verdant-xmas-player-closed';
 
-  /* ================= music ================= */
+  /* ================= intro score ================= */
+  /* A soft music-box arrangement of "Silent Night" (public domain).
+     Low volume, low-passed and slow — it only plays under the film. */
   const NOTE_INDEX = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
   function freqOf(name) {
     const m = /^([A-G]#?)(-?\d)$/.exec(name);
@@ -46,103 +48,83 @@
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
-  const CAROLS = [
-    {
-      name: 'Jingle Bells',
-      notes: [
-        ['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['E4', 1], ['E4', 2],
-        ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', .5], ['E4', 4],
-        ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', .5], ['F4', 1], ['E4', 1],
-        ['E4', 1], ['E4', .5], ['E4', .5], ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1], ['D4', 1], ['G4', 2],
-      ],
-    },
-    {
-      name: 'Deck the Halls',
-      notes: [
-        ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1], ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
-        ['D4', 1], ['E4', 1], ['F4', 1], ['D4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['E4', 1],
-        ['C4', 1], ['C4', 1], ['D4', 1], ['E4', 1], ['D4', 1], ['C4', 1], ['D4', 1], ['E4', 1],
-        ['F4', 1], ['D4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['E4', 1], ['C5', 2],
-      ],
-    },
-    {
-      name: 'We Wish You a Merry Christmas',
-      notes: [
-        ['G4', 1], ['G4', .5], ['A4', .5], ['G4', 1], ['C5', 1], ['B4', 2],
-        ['G4', 1], ['G4', .5], ['A4', .5], ['G4', 1], ['D5', 1], ['C5', 2],
-        ['G4', 1], ['G4', .5], ['A4', .5], ['G4', 1], ['C5', 1], ['B4', 1], ['A4', 1],
-        ['F4', 1], ['F4', .5], ['G4', .5], ['E4', 1], ['C4', 1], ['D4', 1], ['E4', 1],
-        ['D4', 1], ['D4', .5], ['E4', .5], ['D4', 1], ['G4', 1], ['F#4', 1], ['G4', 2],
-      ],
-    },
-    {
-      name: 'Silent Night',
-      notes: [
-        ['G4', 2], ['A4', 1], ['G4', 1], ['E4', 3], ['G4', 2], ['A4', 1], ['G4', 1], ['E4', 3],
-        ['D5', 2], ['D5', 1], ['B4', 1], ['C5', 2], ['C5', 1], ['G4', 1], ['A4', 2], ['A4', 1], ['G4', 1], ['E4', 1], ['D4', 1], ['E4', 2],
-        ['G4', 2], ['A4', 1], ['G4', 1], ['E4', 3], ['G4', 2], ['A4', 1], ['G4', 1], ['E4', 3],
-        ['D5', 2], ['D5', 1], ['B4', 1], ['C5', 2], ['C5', 1], ['G4', 1], ['A4', 2], ['A4', 1], ['G4', 1], ['E4', 1], ['D4', 1], ['E4', 2],
-      ],
-    },
+  const MELODY = [
+    ['G4', 2], ['A4', 1], ['G4', 1], ['E4', 3],
+    ['G4', 2], ['A4', 1], ['G4', 1], ['E4', 3],
+    ['D5', 2], ['D5', 1], ['B4', 1], ['C5', 3],
+    ['C5', 2], ['G4', 1], ['A4', 1], ['A4', 1], ['G4', 1], ['E4', 1],
+    ['G4', 2], ['A4', 1], ['G4', 1], ['E4', 3],
+    ['D5', 2], ['D5', 1], ['B4', 1], ['C5', 3],
+    ['C5', 2], ['A4', 1], ['A4', 1], ['G4', 1], ['E4', 1], ['D4', 1],
+    ['E4', 4],
   ];
-
-  const BEAT = 60 / 112;
-  const GAP = 1.5;
+  const BEAT = 60 / 74;
+  const BAR = BEAT * 3;
   const CHORDS = [
     ['C3', 'E3', 'G3'],
+    ['C3', 'E3', 'G3'],
     ['G2', 'B2', 'D3'],
-    ['A2', 'C3', 'E3'],
+    ['C3', 'E3', 'G3'],
     ['F2', 'A2', 'C3'],
+    ['C3', 'E3', 'G3'],
+    ['G2', 'B2', 'D3'],
+    ['C3', 'E3', 'G3'],
   ];
 
   const TL = (() => {
     let t = 0;
     const events = [];
-    const sections = [];
-    for (const carol of CAROLS) {
-      sections.push({ name: carol.name, t });
-      for (const [note, beats] of carol.notes) {
-        const d = beats * BEAT;
-        if (note) events.push({ t, dur: d, f: freqOf(note) });
-        t += d;
-      }
-      t += GAP;
+    for (const [note, beats] of MELODY) {
+      const d = beats * BEAT;
+      if (note) events.push({ t, dur: d, f: freqOf(note) });
+      t += d;
     }
-    return { events, sections, total: t };
+    return { events, total: t };
   })();
 
   const Music = {
     ctx: null,
     master: null,
     playing: false,
-    muted: false,
+    level: 0.62,
     elapsed: 0,
     anchor: 0,
-    timer: 0,
     nodes: [],
+    stopTimer: 0,
 
     ensure() {
       if (this.ctx) return true;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       const ctx = new AC();
+
       const master = ctx.createGain();
-      master.gain.value = 0.85;
+      master.gain.value = this.level;
+
+      const warm = ctx.createBiquadFilter();
+      warm.type = 'lowpass';
+      warm.frequency.value = 4200;
+      warm.Q.value = 0.4;
+
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -18;
-      comp.knee.value = 22;
-      comp.ratio.value = 6;
-      comp.attack.value = 0.004;
-      comp.release.value = 0.22;
-      master.connect(comp);
+      comp.threshold.value = -28;
+      comp.knee.value = 26;
+      comp.ratio.value = 3;
+      comp.attack.value = 0.012;
+      comp.release.value = 0.32;
+
+      master.connect(warm);
+      warm.connect(comp);
       comp.connect(ctx.destination);
+
       const conv = ctx.createConvolver();
-      conv.buffer = this.impulse(ctx, 2.4, 2.8);
+      conv.buffer = this.impulse(ctx, 2.6, 2.2);
       const wet = ctx.createGain();
-      wet.gain.value = 0.36;
+      wet.gain.value = 0.28;
       master.connect(conv);
       conv.connect(wet);
       wet.connect(ctx.destination);
+
       this.ctx = ctx;
       this.master = master;
       return true;
@@ -162,67 +144,71 @@
     voice(f, when, dur) {
       const ctx = this.ctx;
       const g = ctx.createGain();
-      const end = when + Math.max(0.22, Math.min(dur * 1.9, 1.9));
+      const end = when + Math.max(0.75, Math.min(dur * 2.1, 2.6));
       g.gain.setValueAtTime(0.0001, when);
-      g.gain.exponentialRampToValueAtTime(0.16, when + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.07, when + 0.028);
       g.gain.exponentialRampToValueAtTime(0.0001, end);
       g.connect(this.master);
 
-      const o1 = ctx.createOscillator();
-      o1.type = 'triangle';
-      o1.frequency.setValueAtTime(f, when);
-      const o2 = ctx.createOscillator();
-      o2.type = 'sine';
-      o2.frequency.setValueAtTime(f * 2, when);
-      const g2 = ctx.createGain();
-      g2.gain.value = 0.22;
-      const o3 = ctx.createOscillator();
-      o3.type = 'sine';
-      o3.frequency.setValueAtTime(f * 3, when);
-      const g3 = ctx.createGain();
-      g3.gain.value = 0.07;
-      o1.connect(g);
-      o2.connect(g2); g2.connect(g);
-      o3.connect(g3); g3.connect(g);
-      for (const o of [o1, o2, o3]) { o.start(when); o.stop(end + 0.06); this.nodes.push(o); }
+      // pure bell partials: fundamental, soft octave, a whisper of twelfth
+      const parts = [
+        { f, type: 'sine', gain: 1 },
+        { f: f * 2, type: 'sine', gain: 0.16 },
+        { f: f * 3, type: 'sine', gain: 0.025 },
+      ];
+      for (const part of parts) {
+        const o = ctx.createOscillator();
+        const og = ctx.createGain();
+        o.type = part.type;
+        o.frequency.setValueAtTime(part.f, when);
+        og.gain.value = part.gain;
+        o.connect(og);
+        og.connect(g);
+        o.start(when);
+        o.stop(end + 0.08);
+        this.nodes.push(o);
+      }
     },
 
     pad(freqs, when, dur) {
       const ctx = this.ctx;
       const g = ctx.createGain();
-      const attack = 0.5;
-      const release = 0.75;
-      const peak = 0.032;
+      const attack = 0.85;
+      const release = 1.2;
+      const peak = 0.02;
       g.gain.setValueAtTime(0.0001, when);
       g.gain.exponentialRampToValueAtTime(peak, when + attack);
       g.gain.setValueAtTime(peak, Math.max(when + attack, when + dur - release));
       g.gain.exponentialRampToValueAtTime(0.0001, when + dur + release);
-      g.connect(this.master);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 760;
+      g.connect(lp);
+      lp.connect(this.master);
       for (const f of freqs) {
         const o = ctx.createOscillator();
         o.type = 'sine';
         o.frequency.setValueAtTime(f, when);
         o.connect(g);
         o.start(when);
-        o.stop(when + dur + release + 0.06);
+        o.stop(when + dur + release + 0.08);
         this.nodes.push(o);
       }
     },
 
     schedule(from) {
       const ctx = this.ctx;
-      const base = ctx.currentTime + 0.06;
+      const base = ctx.currentTime + 0.08;
       this.nodes = [];
       for (const ev of TL.events) {
         if (ev.t + ev.dur <= from) continue;
         this.voice(ev.f, base + Math.max(0, ev.t - from), ev.dur);
       }
-      const bar = 4 * BEAT;
       let i = 0;
-      for (let t = 0; t < TL.total; t += bar, i++) {
-        if (t + bar <= from) continue;
-        const chord = CHORDS[i % CHORDS.length].map(freqOf);
-        this.pad(chord, base + Math.max(0, t - from), Math.min(bar, TL.total - t));
+      const total = TL.events.length ? TL.events[TL.events.length - 1].t + 4 * BEAT : 0;
+      for (let t = 0; t < total; t += BAR, i++) {
+        if (t + BAR <= from) continue;
+        this.pad(CHORDS[i % CHORDS.length].map(freqOf), base + Math.max(0, t - from), BAR);
       }
     },
 
@@ -230,23 +216,20 @@
       if (this.playing) return;
       if (!this.ensure()) return;
       try { await this.ctx.resume(); } catch (_) {}
-      if (this.elapsed >= TL.total - 0.25) this.elapsed = 0;
-      this.schedule(this.elapsed);
-      this.anchor = this.ctx.currentTime - this.elapsed;
+      this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.master.gain.setTargetAtTime(this.level, this.ctx.currentTime, 0.15);
+      this.schedule(0);
+      this.anchor = this.ctx.currentTime;
       this.playing = true;
-      this.armEnd();
-      startTick();
-      paintPlay();
+      clearTimeout(this.stopTimer);
     },
 
     pause() {
-      if (!this.playing || !this.ctx) return;
-      this.elapsed = this.now();
+      if (!this.ctx) return;
       this.playing = false;
-      clearTimeout(this.timer);
+      clearTimeout(this.stopTimer);
       this.stopNodes();
       try { this.ctx.suspend(); } catch (_) {}
-      paintPlay();
     },
 
     toggle() {
@@ -254,9 +237,26 @@
       else this.play();
     },
 
-    now() {
-      if (!this.ctx || !this.playing) return this.elapsed;
-      return Math.min(TL.total, Math.max(0, this.ctx.currentTime - this.anchor));
+    /** Lower the score so a chosen Spotify track takes the foreground. */
+    duck() {
+      if (!this.ctx) return;
+      this.master.gain.setTargetAtTime(0.12, this.ctx.currentTime, 0.35);
+    },
+
+    unduck() {
+      if (!this.ctx || !this.playing) return;
+      this.master.gain.setTargetAtTime(this.level, this.ctx.currentTime, 0.5);
+    },
+
+    /** Fade the score out and stop it once the film finishes. */
+    fadeOut(seconds = 1.6) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setValueAtTime(this.master.gain.value || this.level, t);
+      this.master.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+      clearTimeout(this.stopTimer);
+      this.stopTimer = setTimeout(() => this.pause(), seconds * 1000 + 120);
     },
 
     stopNodes() {
@@ -265,121 +265,156 @@
       for (const n of this.nodes) { try { n.stop(ctx.currentTime); } catch (_) {} }
       this.nodes = [];
     },
-
-    armEnd() {
-      clearTimeout(this.timer);
-      const remain = Math.max(0, TL.total - this.now());
-      this.timer = setTimeout(() => {
-        if (!this.playing) return;
-        this.stopNodes();
-        this.playing = false;
-        this.elapsed = 0;
-        this.play();
-      }, remain * 1000 + 500);
-    },
-
-    setMuted(m) {
-      this.muted = m;
-      if (this.master && this.ctx) {
-        this.master.gain.setTargetAtTime(m ? 0.0001 : 0.85, this.ctx.currentTime, 0.03);
-      }
-    },
-
-    sectionAt(t) {
-      let name = TL.sections[0] ? TL.sections[0].name : '';
-      for (const s of TL.sections) if (t >= s.t) name = s.name;
-      return name;
-    },
   };
 
-  /* ================= player UI ================= */
-  const PLAY_PATH = '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>';
-  const PAUSE_PATH = '<rect x="6" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3"/>';
+  /* ================= Spotify ================= */
+  const SPOTIFY = {
+    title: 'Verdant Christmas',
+    playlists: [
+      { key: 'hits', name: 'Christmas Hits', note: 'The big ones', id: '37i9dQZF1DX0Yxoavh5qJV' },
+      { key: 'classics', name: 'Christmas Classics', note: 'Bing & co.', id: '37i9dQZF1DX6R7QUWePReA' },
+      { key: 'jazz', name: 'Christmas Jazz', note: 'Warm & low', id: '37i9dQZF1DX5D4gDh3HAsM' },
+      { key: 'cozy', name: 'Cozy Christmas Jazz', note: 'Dinner-table calm', id: '37i9dQZF1DWU0r6G8OGirN' },
+    ],
+  };
+  const SPOTIFY_KEY = 'verdant-xmas-spotify';
+  const SPOTIFY_LIST_KEY = 'verdant-xmas-spotify-list';
+  const SPOTIFY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 0 1-.33-1.46c4.57-1.04 8.5-.6 11.66 1.34.35.22.46.68.25 1.03zm1.23-2.74a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6.44.27.58.85.31 1.29zm.1-2.85C14.07 8.5 7.9 8.29 4.2 9.41a1.12 1.12 0 1 1-.65-2.15C7.8 6 14.6 6.24 19.05 8.87a1.12 1.12 0 0 1-1.12 1.94z"/></svg>';
+  const CLOSE_PATH = '<path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4L10.6 12l-4.9 4.9a1 1 0 1 0 1.4 1.4L12 13.4l4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/>';
 
-  let playerEl = null;
-  let tickRaf = 0;
+  let spotifyEl = null;
+  let spotifyPill = null;
+  let spotifyList = 0;
 
-  function paintPlay() {
-    if (!playerEl) return;
-    const btn = playerEl.querySelector('#xpPlay');
-    btn.innerHTML = '<svg viewBox="0 0 24 24">' + (Music.playing ? PAUSE_PATH : PLAY_PATH) + '</svg>';
-    btn.setAttribute('aria-label', Music.playing ? 'Pause Christmas music' : 'Play Christmas music');
+  try {
+    const saved = Number(localStorage.getItem(SPOTIFY_LIST_KEY));
+    if (Number.isInteger(saved) && saved >= 0 && saved < SPOTIFY.playlists.length) spotifyList = saved;
+  } catch (_) {}
+
+  function spotifyEmbed(list) {
+    return 'https://open.spotify.com/embed/playlist/' + list.id +
+      '?utm_source=generator&theme=0';
   }
 
-  function startTick() {
-    if (tickRaf) return;
-    const loop = () => {
-      if (!playerEl || !Music.playing) { tickRaf = 0; return; }
-      const e = Music.now();
-      const bar = playerEl.querySelector('#xpBar');
-      if (bar) bar.style.width = (e / TL.total * 100).toFixed(2) + '%';
-      const sub = playerEl.querySelector('#xpSub');
-      if (sub) {
-        const name = Music.sectionAt(e);
-        if (sub.textContent !== name) sub.textContent = name;
-      }
-      tickRaf = requestAnimationFrame(loop);
-    };
-    tickRaf = requestAnimationFrame(loop);
+  function spotifyLink(list) {
+    return 'https://open.spotify.com/playlist/' + list.id;
   }
 
-  function showPlayer() {
-    if (playerEl) return;
-    try { if (sessionStorage.getItem(PLAYER_KEY) === '1') return; } catch (_) {}
+  function buildSpotify() {
+    if (spotifyEl) return spotifyEl;
 
-    playerEl = document.createElement('div');
-    playerEl.className = 'xmas-player';
-    playerEl.id = 'xmasPlayer';
-    playerEl.innerHTML = `
-      <button class="xp-play" id="xpPlay" aria-label="Play Christmas music">
-        <svg viewBox="0 0 24 24">${PLAY_PATH}</svg>
-      </button>
-      <div class="xp-meta">
-        <b>Verdant Christmas Medley</b>
-        <span id="xpSub">Jingle Bells · Deck the Halls · We Wish You…</span>
-        <div class="xp-bar"><i id="xpBar"></i></div>
+    spotifyEl = document.createElement('aside');
+    spotifyEl.className = 'xmas-spotify';
+    spotifyEl.id = 'xmasSpotify';
+    spotifyEl.setAttribute('aria-label', 'Verdant Christmas music on Spotify');
+    spotifyEl.innerHTML = `
+      <div class="xs-top">
+        <div class="xs-id">
+          <span class="xs-mark">${SPOTIFY_ICON}</span>
+          <div><b>${SPOTIFY.title}</b><span>Playing from Spotify</span></div>
+        </div>
+        <div class="xs-tools">
+          <a class="xs-open" id="xsOpen" href="#" target="_blank" rel="noopener">Open Spotify</a>
+          <button class="xs-x" id="xsClose" type="button" aria-label="Close music player">
+            <svg viewBox="0 0 24 24">${CLOSE_PATH}</svg>
+          </button>
+        </div>
       </div>
-      <button class="xp-icon" id="xpMute" aria-label="Mute" title="Mute">
-        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12z"/></svg>
-      </button>
-      <button class="xp-icon" id="xpReplay" aria-label="Replay intro" title="Replay intro">
-        <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
-      </button>
-      <button class="xp-icon" id="xpClose" aria-label="Close player" title="Close">
-        <svg viewBox="0 0 24 24"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4L10.6 12l-4.9 4.9a1 1 0 1 0 1.4 1.4L12 13.4l4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>
-      </button>`;
-    document.body.appendChild(playerEl);
-    requestAnimationFrame(() => playerEl && playerEl.classList.add('in'));
+      <div class="xs-lists" id="xsLists" role="tablist" aria-label="Christmas playlists"></div>
+      <div class="xs-frame">
+        <iframe id="xsFrame" title="Spotify player" loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      </div>
+      <p class="xs-note">Pick a playlist, press play in the player. Playback stays inside Spotify.</p>`;
+    document.body.appendChild(spotifyEl);
 
-    playerEl.querySelector('#xpPlay').onclick = () => Music.toggle();
-    playerEl.querySelector('#xpMute').onclick = (ev) => {
-      const b = ev.currentTarget;
-      Music.setMuted(!Music.muted);
-      b.classList.toggle('off', Music.muted);
-      b.title = Music.muted ? 'Unmute' : 'Mute';
-      b.setAttribute('aria-label', b.title);
-    };
-    playerEl.querySelector('#xpReplay').onclick = () => {
-      closePlayer(false);
-      buildIntro(true);
-    };
-    playerEl.querySelector('#xpClose').onclick = () => {
-      try { sessionStorage.setItem(PLAYER_KEY, '1'); } catch (_) {}
-      closePlayer(true);
-    };
-    paintPlay();
-    if (Music.playing) startTick();
+    const lists = spotifyEl.querySelector('#xsLists');
+    SPOTIFY.playlists.forEach((list, i) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'xs-chip';
+      chip.dataset.i = String(i);
+      chip.setAttribute('role', 'tab');
+      chip.innerHTML = `<b>${list.name}</b><span>${list.note}</span>`;
+      chip.addEventListener('click', () => choosePlaylist(i));
+      lists.appendChild(chip);
+    });
+
+    spotifyEl.querySelector('#xsClose').addEventListener('click', closeSpotify);
+
+    const frame = spotifyEl.querySelector('#xsFrame');
+    frame.addEventListener('load', () => frame.parentElement.classList.add('ready'));
+
+    // A press inside the player means the visitor is using Spotify:
+    // let their track lead and keep our score quiet.
+    spotifyEl.addEventListener('pointerdown', () => Music.duck(), { once: true });
+
+    choosePlaylist(spotifyList);
+    return spotifyEl;
   }
 
-  function closePlayer(stop) {
-    if (stop) Music.pause();
-    const node = playerEl;
-    playerEl = null;
-    if (node) {
-      node.classList.remove('in');
-      setTimeout(() => node.remove(), 500);
+  function choosePlaylist(index) {
+    const list = SPOTIFY.playlists[index];
+    if (!list || !spotifyEl) return;
+    spotifyList = index;
+    const frame = spotifyEl.querySelector('#xsFrame');
+    if (frame && frame.getAttribute('src') !== spotifyEmbed(list)) {
+      frame.parentElement.classList.remove('ready');
+      frame.setAttribute('src', spotifyEmbed(list));
     }
-    if (tickRaf) { cancelAnimationFrame(tickRaf); tickRaf = 0; }
+    const open = spotifyEl.querySelector('#xsOpen');
+    if (open) open.href = spotifyLink(list);
+    spotifyEl.querySelectorAll('.xs-chip').forEach(chip => {
+      const on = Number(chip.dataset.i) === index;
+      chip.setAttribute('aria-selected', on ? 'true' : 'false');
+      chip.tabIndex = on ? 0 : -1;
+    });
+    try { localStorage.setItem(SPOTIFY_LIST_KEY, String(index)); } catch (_) {}
+  }
+
+  function showPill() {
+    if (spotifyPill) {
+      spotifyPill.classList.add('in');
+      return;
+    }
+    spotifyPill = document.createElement('button');
+    spotifyPill.type = 'button';
+    spotifyPill.className = 'xmas-spotify-pill';
+    spotifyPill.id = 'xmasSpotifyPill';
+    spotifyPill.innerHTML = `${SPOTIFY_ICON}<span>Christmas music</span>`;
+    spotifyPill.addEventListener('click', openSpotify);
+    document.body.appendChild(spotifyPill);
+    requestAnimationFrame(() => spotifyPill && spotifyPill.classList.add('in'));
+  }
+
+  function hidePill() {
+    if (!spotifyPill) return;
+    spotifyPill.classList.remove('in');
+  }
+
+  function openSpotify() {
+    buildSpotify();
+    spotifyEl.classList.add('in');
+    hidePill();
+    Music.duck();
+  }
+
+  function closeSpotify() {
+    try { sessionStorage.setItem(SPOTIFY_KEY, '1'); } catch (_) {}
+    if (spotifyEl) spotifyEl.classList.remove('in');
+    showPill();
+    Music.unduck();
+  }
+
+  function showPlayer(auto = true) {
+    try {
+      if (sessionStorage.getItem(SPOTIFY_KEY) === '1') {
+        showPill();
+        return;
+      }
+    } catch (_) {}
+    if (auto) openSpotify();
+    else showPill();
   }
 
   /* ================= intro ================= */
@@ -447,10 +482,10 @@
           <div class="xi-cd"><b data-cd="secs">--</b><span>sec</span></div>
         </div>
         <div class="xi-actions">
-          <button class="xi-btn primary" id="xiStart" type="button">Enter with sound</button>
+          <button class="xi-btn primary" id="xiStart" type="button">Enter with music</button>
           <button class="xi-btn" id="xiSilent" type="button">Continue without sound</button>
         </div>
-        <p class="xi-hint">Best with headphones · replay any time</p>
+        <p class="xi-hint">Soft score during the film · Spotify playlists after</p>
       </div>
       <div class="xi-scenes" id="xiScenes" hidden>
         <section class="xi-scene on" data-i="0" style="opacity:1;transform:none">
@@ -463,7 +498,8 @@
     document.body.appendChild(introEl);
 
     introEl.querySelector('#xiStart').onclick = () => {
-      Music.play();
+      const usingSpotify = !!(spotifyEl && spotifyEl.classList.contains('in'));
+      if (!usingSpotify) Music.play();
       runScenes();
     };
     introEl.querySelector('#xiSilent').onclick = () => runScenes();
@@ -512,6 +548,7 @@
       node.classList.add('out');
       setTimeout(() => node.remove(), 800);
     }
+    Music.fadeOut(1.8);
     showPlayer();
   }
 
@@ -581,6 +618,6 @@
   if (!reduced && (replay || !seen)) {
     buildIntro();
   } else {
-    showPlayer();
+    showPlayer(false);
   }
 })();
