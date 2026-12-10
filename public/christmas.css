@@ -69,6 +69,13 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
 }
 .xi-sc.on{opacity:1;transform:none;transition:opacity .85s var(--ease),transform .9s var(--ease)}
 
+/* Before the film: the mark alone, while the track gets ready */
+.xmas-intro.hold .xi-s1{opacity:1;transform:none}
+.xmas-intro.hold .xi-sting-logo{animation:xiHoldIn .9s var(--ease) both}
+.xmas-intro.hold .xi-sting-kick,
+.xmas-intro.hold .xi-sting-title{opacity:0}
+@keyframes xiHoldIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
 .xi-cap{
   margin:0;font-size:clamp(15px,1.55vw,19px);line-height:1.35;letter-spacing:-.01em;
   color:#c9dccf;text-shadow:0 2px 18px rgba(0,0,0,.5);
@@ -347,8 +354,8 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
   display:block;height:100%;width:100%;
   background:linear-gradient(90deg,#d9a12b,#ffe6a3);
   transform:scaleX(0);transform-origin:0 50%;
-  animation:xiProg 21.6s linear forwards;
 }
+.xmas-intro.run .xi-prog i{animation:xiProg 21.6s linear forwards}
 @keyframes xiProg{to{transform:scaleX(1)}}
 
 .xi-music{

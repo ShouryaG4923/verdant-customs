@@ -28,7 +28,7 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=24';
+    link.href = '/christmas.css?v=31';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
@@ -64,13 +64,30 @@
     if (btn) btn.classList.toggle('playing', isPlaying);
   }
 
+  // The intro waits for this so picture and sound start together instead of
+  // the music crawling in a second or two behind the first frame.
+  let musicLive = false;
+  const liveWaiters = [];
+  function whenMusicLive(cb) {
+    if (musicLive) cb();
+    else liveWaiters.push(cb);
+  }
+  function musicLiveNow() {
+    if (musicLive) return;
+    musicLive = true;
+    liveWaiters.splice(0).forEach((cb) => { try { cb(); } catch (_) {} });
+  }
+
   // Ask for playback straight away, then keep nudging for a few seconds:
   // the embed often needs a beat before it accepts the request.
-  function startMusic() {
+  function startMusic(fromStart) {
     if (!spotify) return;
     tries++;
-    try { spotify.play(); } catch (_) {}
-    if (!isPlaying && tries < 40) setTimeout(startMusic, 400);
+    try {
+      if (fromStart) spotify.playFromStart();
+      else spotify.play();
+    } catch (_) {}
+    if (!isPlaying && tries < 40) setTimeout(() => startMusic(false), 400);
   }
 
   function mountMusic() {
@@ -99,7 +116,9 @@
 
           // The embed drops early commands until it has booted, so start
           // the track the moment it reports ready, not on page load.
-          controller.addListener('ready', () => { if (musicOn()) startMusic(); });
+          controller.addListener('ready', () => {
+            if (musicOn()) startMusic(true);
+          });
 
           controller.addListener('playback_update', (e) => {
             const d = e && e.data;
@@ -112,6 +131,10 @@
               tries = 0;
               markOn(true);
               paintMusic();
+              // Sound is actually running, not merely requested.
+              if (!d.isBuffering && d.position > 0.12) {
+                musicLiveNow();
+              }
             } else {
               // A playlist pauses for a moment between tracks, so wait a
               // beat before flipping the controls back to "Play music".
@@ -269,7 +292,7 @@
     if (introEl) return;
 
     introEl = document.createElement('div');
-    introEl.className = 'xmas-intro';
+    introEl.className = 'xmas-intro hold';
     introEl.id = 'xmasIntro';
     introEl.setAttribute('role', 'dialog');
     introEl.setAttribute('aria-label', 'Verdant Customs Christmas intro');
@@ -496,6 +519,32 @@
   // Plays on every visit, not just the first one.
   if (!reduced) {
     buildIntro();
-    requestAnimationFrame(() => requestAnimationFrame(play));
+
+    // Hold on the brand mark until the track is genuinely running, then
+    // start the film on the same beat so picture and sound stay together.
+    // Falls through after 3.2s if the browser is blocking audio.
+    let opened = false;
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      if (musicOn() && !isPlaying) startMusic(true);
+      if (introEl) {
+        // Show frame one before dropping the hold, so the scene never
+        // dips back to transparent between the two states.
+        const first = introEl.querySelector('.xi-s1');
+        if (first) first.classList.add('on');
+        introEl.classList.remove('hold');
+        introEl.classList.add('run');
+      }
+      // Start the clock now, in the same frame the track goes live, so the
+      // film cannot drift behind the music if paint is delayed.
+      play();
+    };
+    if (musicOn()) {
+      whenMusicLive(open);
+      setTimeout(open, 3200);
+    } else {
+      open();
+    }
   }
 })();
