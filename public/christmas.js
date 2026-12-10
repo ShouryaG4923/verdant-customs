@@ -28,13 +28,13 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=2';
+    link.href = '/christmas.css?v=3';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
 
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const SEEN_KEY = 'verdant-xmas-intro-v2';
+  const SEEN_KEY = 'verdant-xmas-intro-v3';
   const PLAYER_KEY = 'verdant-xmas-player-closed';
 
   /* ================= music ================= */
@@ -439,7 +439,7 @@
         <div class="xi-logo"><img src="/assets/logo-square.png" alt="Verdant Customs"></div>
         <p class="xi-kicker">Verdant Customs presents</p>
         <h1 class="xi-title">Merry <span>Christmas</span></h1>
-        <p class="xi-sub">A Christmas countdown before you step inside.</p>
+        <p class="xi-sub">A little Christmas story before you step inside.</p>
         <div class="xi-count" id="xiCount" aria-label="Time until Christmas">
           <div class="xi-cd"><b data-cd="days">--</b><span>days</span></div>
           <div class="xi-cd"><b data-cd="hours">--</b><span>hrs</span></div>
@@ -455,13 +455,7 @@
       <div class="xi-scenes" id="xiScenes" hidden>
         <section class="xi-scene on" data-i="0" style="opacity:1;transform:none">
           <div class="xi-frame">
-            <video class="xi-video" id="xiVideo" src="/assets/verdant-christmas-countdown.mp4" poster="/assets/verdant-christmas-countdown.jpg" playsinline preload="auto"></video>
-            <div class="xi-live" aria-hidden="true">
-              <div class="xi-cd"><b data-cd="days">--</b><span>days</span></div>
-              <div class="xi-cd"><b data-cd="hours">--</b><span>hrs</span></div>
-              <div class="xi-cd"><b data-cd="mins">--</b><span>min</span></div>
-              <div class="xi-cd"><b data-cd="secs">--</b><span>sec</span></div>
-            </div>
+            <video class="xi-video" id="xiVideo" src="/assets/verdant-christmas-story.mp4" poster="/assets/verdant-christmas-story.jpg" playsinline preload="none"></video>
           </div>
         </section>
       </div>
@@ -505,7 +499,7 @@
     }
 
     // fallback timer in case video doesn't fire onended or is unsupported
-    introTimers.push(setTimeout(closeIntro, 17000));
+    introTimers.push(setTimeout(closeIntro, 29500));
   }
 
   function closeIntro() {
