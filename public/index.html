@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/christmas.css?v=9" data-xmas="1">
+<link rel="stylesheet" href="/christmas.css?v=15" data-xmas="1">
 <script>
   /* Christmas season runs 1 Dec – 5 Jan (or ?xmas=1 / ?xmas=0). */
   (function () {
@@ -26,7 +26,7 @@
     } catch (e) {}
   })();
 </script>
-<script src="/christmas.js?v=9" defer></script>
+<script src="/christmas.js?v=15" defer></script>
 <style>
 :root{
   --deep:#04120a; --bg:#071a0f; --card:#0b2214; --card-2:#10301d; --raised:#163b25;
@@ -486,7 +486,7 @@ footer .fnav{display:flex;gap:16px;flex-wrap:wrap}
 .m-leaf{transform-origin:76px 52px}
 
 /* ============ custom cursor ============ */
-.cur-ring,.cur-dot{position:fixed;top:0;left:0;z-index:210;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .25s,width .22s var(--ease),height .22s var(--ease),margin .22s var(--ease),background-color .2s,border-color .2s}
+.cur-ring,.cur-dot{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .25s,width .22s var(--ease),height .22s var(--ease),margin .22s var(--ease),background-color .2s,border-color .2s}
 .cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid rgba(126,242,155,.7)}
 .cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--accent);box-shadow:0 0 10px rgba(61,219,93,.9)}
 body.cur-on .cur-ring,body.cur-on .cur-dot{opacity:1}
