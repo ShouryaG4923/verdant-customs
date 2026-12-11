@@ -166,11 +166,27 @@ async function cleanupExtras(guild, previous, layout) {
   }
 }
 
+/** Look up which panel key (if any) already owns a message. */
+function panelOwner(messageId, exceptKey) {
+  const panels = store.data?.settings?.panels || {};
+  return Object.keys(panels).find(
+    name =>
+      name !== exceptKey &&
+      panels[name]?.messageId === messageId &&
+      panels[name]?.channelId
+  );
+}
+
 async function upsertPanel(channel, key, payload) {
   const existing = store.panel(key);
-  if (existing?.channelId && existing.channelId !== channel.id) {
+  if (
+    existing?.channelId &&
+    existing.channelId !== channel.id &&
+    !panelOwner(existing.messageId, key)
+  ) {
     // The panel moved to another channel in a later layout version. Remove the
-    // old copy so the same panel is never posted twice.
+    // old copy so the same panel is never posted twice. A message that another
+    // panel still points at is left alone.
     const previous = await channel.guild.channels
       .fetch(existing.channelId)
       .catch(() => null);
@@ -192,11 +208,12 @@ async function upsertPanel(channel, key, payload) {
 
   // Data files are ephemeral on the web host, so the stored message id can be
   // lost on a deploy. Reuse the newest matching panel instead of stacking a
-  // duplicate under the old one.
+  // duplicate under the old one — but never steal a message another panel owns.
   const recent = await channel.messages.fetch({ limit: 25 }).catch(() => null);
   const reusable = recent
     ?.filter(message => message.author?.id === channel.client?.user?.id)
-    .find(message => message.components?.length > 0);
+    .filter(message => message.components?.length > 0)
+    .find(message => !panelOwner(message.id, key));
   if (reusable) {
     await reusable
       .edit({ components: payload.components, allowedMentions: payload.allowedMentions })
