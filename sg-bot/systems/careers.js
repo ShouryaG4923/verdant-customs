@@ -67,8 +67,8 @@ async function openModal(interaction) {
       new ActionRowBuilder().addComponents(
         new TextInputBuilder()
           .setCustomId("position")
-          .setLabel(`Position (${POSITIONS.join(", ")})`)
-          .setPlaceholder("Designer")
+          .setLabel("Position")
+          .setPlaceholder(`Designer, Support, Packer, Editor or Manager`)
           .setMaxLength(30)
           .setRequired(true)
           .setStyle(TextInputStyle.Short)
