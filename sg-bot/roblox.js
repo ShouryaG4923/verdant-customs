@@ -155,6 +155,7 @@ function calculateTax(amount, pct = 30) {
 module.exports = {
   lookupUsername,
   lookupDock,
+  dockVerifyUrl,
   getUser,
   avatarUrl,
   calculateTax,
