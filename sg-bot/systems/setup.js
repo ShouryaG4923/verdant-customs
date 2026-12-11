@@ -57,6 +57,21 @@ function staffOverwrites(guild, staffRoles) {
   ];
 }
 
+/** Read for everyone, posting only once the member holds Verified. */
+function communityOverwrites(guild, staffRoles, verifiedRole) {
+  const overwrites = [
+    overwrite(guild.roles.everyone.id, READ_ALLOW, [
+      P.SendMessages,
+      P.SendMessagesInThreads,
+      P.CreatePublicThreads,
+      P.CreatePrivateThreads,
+    ]),
+  ];
+  if (verifiedRole) overwrites.push(overwrite(verifiedRole.id, OPEN_ALLOW));
+  for (const role of staffRoles) overwrites.push(overwrite(role.id, STAFF_ALLOW));
+  return overwrites;
+}
+
 async function ensureRole(guild, name) {
   const style = ROLE_STYLES[name] || {};
   let role = guild.roles.cache.find(item => item.name.toLowerCase() === name.toLowerCase());
@@ -256,6 +271,7 @@ async function postPanels(guild) {
 
   const definitions = [
     ["dashboard", channels.home, ui.dashboardPanel(layout, statusMap)],
+    ["verify", channels.verify, ui.verifyPanel()],
     ["store", channels.store, ui.storePanel()],
     ["packages", channels.packages || channels.store, ui.packagesPanel()],
     ["supporters", channels.supporters, ui.supportersPanel(store.data.orders)],
@@ -339,6 +355,7 @@ async function setupGuild(guild) {
   const channels = {};
   const definitions = [
     ["home", LAYOUT.channels.home, categories.home, true, "Start here — verify and order.", "dashboard"],
+    ["verify", LAYOUT.channels.verify, categories.home, true, "Verify your Roblox account to unlock orders."],
     ["store", LAYOUT.channels.store, categories.home, true, "Clothing packages and prices."],
     ["packages", LAYOUT.channels.packages, categories.marketplace, true, "Bundles and add-ons."],
     ["supporters", LAYOUT.channels.supporters, categories.home, true, "Customers who support the studio.", "suggestions"],
@@ -360,14 +377,12 @@ async function setupGuild(guild) {
   ];
 
   for (const [key, name, parent, readOnly, topic, renameFrom, privateChannel] of definitions) {
-    channels[key] = await ensureTextChannel(
-      guild,
-      name,
-      parent,
-      privateChannel ? staffOnly() : publicOverwrites(guild, staffRoles, { readOnly }),
-      topic,
-      renameFrom
-    );
+    const perms = privateChannel
+      ? staffOnly()
+      : key === "chat" || key === "media"
+        ? communityOverwrites(guild, staffRoles, roles.verified)
+        : publicOverwrites(guild, staffRoles, { readOnly });
+    channels[key] = await ensureTextChannel(guild, name, parent, perms, topic, renameFrom);
   }
 
   const layout = {

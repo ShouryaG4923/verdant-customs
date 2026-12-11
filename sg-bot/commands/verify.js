@@ -7,12 +7,12 @@ const ui = require("../ui");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("verify")
-    .setDescription("Verify your Roblox username"),
+    .setDescription("Link your Roblox account with Dock"),
 
   async execute(interaction) {
     if (!interaction.inGuild()) {
       return interaction.reply(ui.errorPanel("Verification is only available inside the server."));
     }
-    return verification.showModal(interaction);
+    return verification.start(interaction);
   },
 };

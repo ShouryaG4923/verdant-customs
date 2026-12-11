@@ -31,10 +31,41 @@ async function lookupDock(discordId, guildId) {
   const key = (process.env.DOCK_API_KEY || process.env.DOCKSYS_API_KEY || "").trim();
   if (!key) return null;
 
-  // Try the v1 user endpoint first (matches verify-system zip)
+  const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
+
+  // v2: current contract. Returns the Roblox ID linked to this Discord user.
+  try {
+    const url = new URL("https://api.docksys.xyz/v2/verifications/discord");
+    url.searchParams.set("discordId", String(discordId));
+    if (guildId) url.searchParams.set("guildId", String(guildId));
+    const response = await fetch(url, {
+      headers,
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    if (response?.ok) {
+      const body = await response.json().catch(() => null);
+      const link = body?.data;
+      if (link?.robloxId) {
+        const user = await getUser(link.robloxId);
+        if (user) {
+          return {
+            id: String(link.robloxId),
+            username: user.name,
+            displayName: user.displayName || user.name,
+          };
+        }
+      }
+      // Linked is false: the member has not completed Dock verification yet.
+      if (link && link.linked === false) return null;
+    }
+  } catch {
+    /* fall through to v1 */
+  }
+
+  // v1: legacy endpoint kept for keys that only work there.
   try {
     const v1Res = await fetch(`https://api.docksys.xyz/v1/user?id=${discordId}`, {
-      headers: { Authorization: `Bearer ${key}` },
+      headers,
       signal: AbortSignal.timeout(8000),
     }).catch(() => null);
 
@@ -51,17 +82,16 @@ async function lookupDock(discordId, guildId) {
         }
       }
     }
-  } catch (err) {
-    // fall through to legacy endpoint
+  } catch {
+    /* fall through to the public route */
   }
 
-  // Fallback: public discord-to-roblox endpoint
   const url = new URL("https://api.docksys.xyz/api/v1/public/discord-to-roblox");
   url.searchParams.set("discordId", String(discordId));
-  url.searchParams.set("guildId", String(guildId));
+  url.searchParams.set("guildId", String(guildId || ""));
 
   const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${key}` },
+    headers,
     signal: AbortSignal.timeout(8000),
   }).catch(() => null);
   if (!response || !response.ok) return null;
@@ -78,6 +108,14 @@ async function lookupDock(discordId, guildId) {
     username: user.name,
     displayName: user.displayName || user.name,
   };
+}
+
+/** Public Dock verification link. Sets the member up without asking for a username. */
+function dockVerifyUrl(discordId, guildId) {
+  const url = new URL("https://api.docksys.xyz/v2/verifications/discord");
+  url.searchParams.set("discordId", String(discordId));
+  if (guildId) url.searchParams.set("guildId", String(guildId));
+  return url.toString();
 }
 
 async function getUser(userId) {

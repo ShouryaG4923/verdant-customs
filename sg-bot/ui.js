@@ -761,12 +761,38 @@ function verifyPanel() {
     ],
     actions: [
       [
-        button("sg:verify:start", "Begin Verification", ButtonStyle.Primary, { emoji: EMOJI.verified }),
-        linkButton("Change Account", "https://docksys.xyz/account", EMOJI.activity),
+        button("sg:verify:start", "Verify with Dock", ButtonStyle.Primary, { emoji: EMOJI.verified }),
+        linkButton("Dock Account", "https://docksys.xyz/account", EMOJI.activity),
       ],
     ],
     note: "Never share your password or Roblox cookie",
   });
+}
+
+/** Dock's hosted verification page for this member. No password ever touches Discord. */
+function verificationStart(url, note = "") {
+  const container = new ContainerBuilder().setAccentColor(BRAND.green);
+  container.addSectionComponents(
+    section(
+      [
+        `## ${EMOJI.verified} Verify with Dock`,
+        "Dock links your Discord account to Roblox on its own secure page.",
+        "Open the link, finish the steps there, then press **Check Verification**.",
+        note ? `\n${note}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      BRAND.logo
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      linkButton("Open Dock Verification", url, EMOJI.activity),
+      button("sg:verify:check", "Check Verification", ButtonStyle.Success, { emoji: EMOJI.check })
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  return ephemeral(container);
 }
 
 function verificationConfirm(user) {
@@ -1520,7 +1546,7 @@ function coursePanel() {
       {
         title: `${EMOJI.info} Pricing`,
         body: [
-          item("Full course", "250 R$ + tax"),
+          item("Full course", "600 R$ + tax"),
           item("Single lesson", "60 R$ + tax"),
           item("Group session (3+)", "200 R$ each"),
         ],
@@ -2185,6 +2211,7 @@ module.exports = {
   welcomeCard,
   statusBoard,
   verifyPanel,
+  verificationStart,
   reviewPanel,
   pricesPanel,
   servicePickerPanel,
