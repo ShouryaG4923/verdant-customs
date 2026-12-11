@@ -110,12 +110,13 @@ async function lookupDock(discordId, guildId) {
   };
 }
 
-/** Public Dock verification link. Sets the member up without asking for a username. */
-function dockVerifyUrl(discordId, guildId) {
-  const url = new URL("https://api.docksys.xyz/v2/verifications/discord");
-  url.searchParams.set("discordId", String(discordId));
-  if (guildId) url.searchParams.set("guildId", String(guildId));
-  return url.toString();
+/** SG Studios' own Dock verification page. Configurable, with the studio's link as the default. */
+const DOCK_VERIFY_URL =
+  (process.env.SG_DOCK_VERIFY_URL || "").trim() ||
+  "https://docksys.xyz/verify?pid=PID-pIHFevSC&sid=vsn_2maBeZuvV4l7lxQ1M0WYpx";
+
+function dockVerifyUrl() {
+  return DOCK_VERIFY_URL;
 }
 
 async function getUser(userId) {

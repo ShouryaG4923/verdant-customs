@@ -90,7 +90,7 @@ async function ensureVerified(interaction) {
 
   await interaction.reply(
     ui.errorPanel(
-      "You need the **Verified** role before ordering. Open the home panel and choose **Verification** to verify your username."
+      "You need the **Verified** role before ordering. Open the **#verify** channel and press **Verify with Dock**, then **Check Verification**."
     )
   );
   return false;
