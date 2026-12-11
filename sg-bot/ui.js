@@ -349,7 +349,7 @@ function dashboardPanel(layout, statusMap) {
       {
         title: `${EMOJI.info} The basics`,
         body: [
-          item("Pricing", `uniforms **${PRICE}**, tax on top.`),
+          item("Pricing", "RP and Staff **150 R$**, Race **200 R$**, tax on top."),
           item("Payment", `${PAYMENT_SPLIT}. Tax is paid on top.`),
           item("Revisions", REVISIONS),
         ],
