@@ -5,12 +5,12 @@ const ai = require("../systems/ai");
 const store = require("../data");
 const ui = require("../ui");
 const { isStaff } = require("../permissions");
-const { BRAND, PRICE, PRICE_SINGLE, PAYMENT_SPLIT, REVISIONS } = require("../config");
+const { BRAND, PRICE, PAYMENT_SPLIT, REVISIONS } = require("../config");
 
 function contextBlob() {
   return [
     `Studio: ${BRAND.name} (Roblox clothing design).`,
-    `Sets: ${PRICE}. Single shirt or pants: ${PRICE_SINGLE}.`,
+    `RP and Staff uniforms 150 R$. Race uniforms 200 R$. Tax on top.`,
     `Payment: ${PAYMENT_SPLIT}. Roblox tax is paid on top.`,
     `Revisions: ${REVISIONS}.`,
     "Verification links Discord to Roblox and unlocks ordering.",

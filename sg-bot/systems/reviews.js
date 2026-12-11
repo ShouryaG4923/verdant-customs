@@ -44,7 +44,7 @@ function buildReviewModal(order) {
 
   const productInput = new TextInputBuilder()
     .setCustomId("reviewProduct")
-    .setPlaceholder("Uniform set, hoodie, full group set…")
+    .setPlaceholder("RP uniform, race uniform, staff uniform…")
     .setRequired(true)
     .setStyle(TextInputStyle.Short)
     .setMaxLength(100);

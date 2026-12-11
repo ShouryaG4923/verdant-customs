@@ -232,7 +232,7 @@ const KB = Object.freeze([
   {
     match: /\b(price|pricing|cost|how much|rate|rs|robux)\b/i,
     answer:
-      "**Pricing** · Sets are 100–120 R$ + tax. A single shirt or pants is 85 R$ + tax. Bundles are listed in the Store channel. Tax is paid on top.",
+      "**Pricing** · RP uniform 150 R$ + tax, Race uniform 200 R$ + tax, Staff uniform 150 R$ + tax. Bundles are listed in the Packages channel. Tax is paid on top.",
   },
   {
     match: /\b(pay|payment|deposit|game ?pass|split)\b/i,
@@ -251,7 +251,7 @@ const KB = Object.freeze([
   {
     match: /\b(deliver|delivery|how long|days|eta|deadline)\b/i,
     answer:
-      "**Delivery** · A single piece takes 2–3 days, a set 3–5 days, bundles 5–10. Timings are estimates and run from the confirmed deposit.",
+      "**Delivery** · An RP or Staff uniform takes 2–3 days, a Race uniform 3–5 days, bundles 5–10. Timings are estimates and run from the confirmed deposit.",
   },
   {
     match: /\b(verif|link|roblox account|dock)\b/i,

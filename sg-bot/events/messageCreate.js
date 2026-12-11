@@ -4,7 +4,7 @@ const { Events } = require("discord.js");
 const ai = require("../systems/ai");
 const store = require("../data");
 const ui = require("../ui");
-const { BRAND, PRICE, PRICE_SINGLE, PAYMENT_SPLIT, REVISIONS } = require("../config");
+const { BRAND, PRICE, PAYMENT_SPLIT, REVISIONS } = require("../config");
 
 /**
  * Opt-in message listening.
@@ -35,7 +35,7 @@ function resolveRoles(teams, layout) {
 function context() {
   return [
     `Studio: ${BRAND.name}.`,
-    `Sets ${PRICE}. Single shirt or pants ${PRICE_SINGLE}.`,
+    `RP and Staff uniforms 150 R$. Race uniforms 200 R$. Tax on top.`,
     `Payment ${PAYMENT_SPLIT}, tax on top. ${REVISIONS}.`,
     "Verify Roblox from Home to unlock ordering.",
     "No refunds after work starts; studio cancellations return the deposit.",

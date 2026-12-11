@@ -22,7 +22,6 @@ const {
   EMOJI,
   GUILD_ID,
   PRICE,
-  PRICE_SINGLE,
   PAYMENT_SPLIT,
   REVISIONS,
   SERVICES,
@@ -337,7 +336,7 @@ function dashboardPanel(layout, statusMap) {
     title: `${EMOJI.founder} Home`,
     intro: [
       `Welcome to **${BRAND.name}** — a clothing design studio that works one order at a time.`,
-      "Custom uniforms, sets, hoodies and single pieces, designed to your reference and standards.",
+      "Custom RP, race and staff uniforms, designed to your reference and standards.",
     ],
     sections: [
       {
@@ -351,7 +350,7 @@ function dashboardPanel(layout, statusMap) {
       {
         title: `${EMOJI.info} The basics`,
         body: [
-          item("Pricing", `sets **${PRICE}**, single piece **${PRICE_SINGLE}**.`),
+          item("Pricing", `uniforms **${PRICE}**, tax on top.`),
           item("Payment", `${PAYMENT_SPLIT}. Tax is paid on top.`),
           item("Revisions", REVISIONS),
         ],
@@ -393,7 +392,7 @@ function storePanel() {
   return sheet({
     title: `${EMOJI.ticket} Store`,
     intro: [
-      "Clothing sets, bundles and add-ons — designed to order, paid in Robux through the studio's profile.",
+      "RP, race and staff uniforms plus bundles — designed to order, paid in Robux through the studio's profile.",
     ],
     sections: [
       {
@@ -438,7 +437,7 @@ function orderPanel(layout, statusMap) {
   return sheet({
     title: `${EMOJI.designer} Services`,
     intro: [
-      "Our services are built to order — uniforms, sets, hoodies and single pieces, each one designed to your reference and standards.",
+      "Our uniforms are built to order — RP, race and staff sets, each one designed to your reference and standards.",
       "Pick a service below to begin. A private ticket opens with a designer, and nothing is charged until you approve the quote.",
     ],
     sections: [
@@ -510,7 +509,7 @@ function newsletterPanel() {
       },
       {
         title: `${EMOJI.orderstatus} Order status`,
-        body: `All clothing services are open · sets **${PRICE}** · single shirt or pants **${PRICE_SINGLE}**`,
+        body: `All uniforms are open · RP **150 R$** · Race **200 R$** · Staff **150 R$** (+ tax)`,
       },
     ],
     actions: [
@@ -563,7 +562,7 @@ function termsPanel() {
       {
         title: `${EMOJI.ticket} Payment & refunds`,
         body: [
-          item("Upfront", `payment is required before work begins. Sets are **${PRICE}**, a single piece **${PRICE_SINGLE}**.`),
+          item("Upfront", "payment is required before work begins. RP and Staff uniforms are **150 R$**, Race uniforms **200 R$**, tax on top."),
           item("Customer orders", "full refund until work starts, none after."),
           item("Packages", "refund only if the file is broken or wrong and we cannot fix it."),
           item("Chargebacks", "a chargeback ends in a permanent ban from the server."),
@@ -607,7 +606,7 @@ function howToOrderPanel() {
         title: `${EMOJI.check} The steps`,
         body: [
           item("01", "Verify your Roblox username with **Link Roblox**."),
-          item("02", `Pick a service — sets are **${PRICE}**, a single piece **${PRICE_SINGLE}**.`),
+          item("02", "Pick a uniform — RP **150 R$**, Race **200 R$**, Staff **150 R$**, tax on top."),
           item("03", "Send your details and a clear reference image or link."),
           item("04", "Pay the **50% deposit** — work starts once it clears."),
           item("05", `Approve the design — **${REVISIONS}** are included.`),
@@ -1316,7 +1315,7 @@ function commandList() {
     "**/help** · show this command list",
     "**/ping** · bot latency",
     "",
-    "-# Clothing sets 100–120 R$ + tax · single shirt or pants 85 R$ + tax",
+    "-# Uniforms 150–200 R$ + tax",
     "-# 50% deposit · 50% on completion · 3 changes included",
     "-# Everything is built with Discord Components V2.",
   ];
@@ -1364,7 +1363,7 @@ function commandSheet() {
         ],
       },
     ],
-    note: `Sets ${PRICE} · single piece ${PRICE_SINGLE} · ${PAYMENT_SPLIT}`,
+    note: `Uniforms ${PRICE} · ${PAYMENT_SPLIT}`,
   };
 }
 
@@ -1486,9 +1485,9 @@ function portfolioPanel() {
       {
         title: `${EMOJI.check} What we design`,
         body: [
-          item("Uniforms", "full group sets and staff outfits."),
-          item("Tops", "shirts, hoodies and layered pieces."),
-          item("Bottoms", "pants, shorts and matching sets."),
+          item("RP uniform", "the everyday roleplay set."),
+          item("Race uniform", "racing suit and matching livery."),
+          item("Staff uniform", "the staff team outfit."),
         ],
       },
     ],
@@ -1845,8 +1844,8 @@ function paymentInfoPanel() {
         `## ${EMOJI.ticket} Payments`,
         "All payments run through a **game pass** on the studio's profile. The bot checks ownership automatically.",
         "",
-        `**Clothing sets** · ${PRICE}`,
-        `**Single shirt or pants** · ${PRICE_SINGLE}`,
+        `**RP & Staff uniform** · 150 R$ + tax`,
+        `**Race uniform** · 200 R$ + tax`,
         `**Split** · ${PAYMENT_SPLIT}`,
         `**Revisions** · ${REVISIONS}`,
         "",

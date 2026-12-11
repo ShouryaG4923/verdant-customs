@@ -24,6 +24,9 @@ const EMOJI = Object.freeze({
   announcements: "<:announcements:1578761727716364338>",
   fire: "<:fire:1578761668173766817>",
   designer: "<:designer:1578761752751902720>",
+  rpuniform: "<:rpuniform:1581025465336992015>",
+  raceuniform: "<:raceuniform:1581025469975887895>",
+  staffuniform: "<:staffuniform:1581025473041797171>",
   customer: "<:customer:1578763414095011960>",
   client: "<:client:1578763404984975410>",
   support: "<:support:1578763463168102400>",
@@ -135,7 +138,7 @@ const ROLE_NAMES = Object.freeze({
 const STAFF_ROLE_NAMES = Object.freeze([ROLE_NAMES.management, ROLE_NAMES.designer]);
 
 const LAYOUT = Object.freeze({
-  version: 7,
+  version: 8,
   categories: {
     home: "🏠・Home",
     studio: "🎨・SG's Studios",
@@ -178,60 +181,36 @@ const LAYOUT = Object.freeze({
   },
 });
 
-const PRICE = "100–120 R$ + tax";
-const PRICE_SINGLE = "85 R$ + tax";
+const PRICE = "150–200 R$ + tax";
+const PRICE_SINGLE = "150 R$ + tax";
 const PAYMENT_SPLIT = "50% deposit · 50% on completion";
 const REVISIONS = "3 changes included";
 
+/**
+ * The studio sells three uniforms. Every order, price and status line reads
+ * from this list, so the shop stays consistent everywhere it is shown.
+ */
 const SERVICES = Object.freeze([
   {
-    key: "uniform",
-    label: "Uniform Set",
-    description: "Full set — top and bottom",
-    price: PRICE,
-    emoji: EMOJI.uniformdesigner,
+    key: "rp",
+    label: "RP Uniform",
+    description: "Roleplay uniform, top and bottom",
+    price: "150 R$ + tax",
+    emoji: EMOJI.rpuniform,
   },
   {
-    key: "set",
-    label: "Shirt & Pants Set",
-    description: "Matching shirt and pants set",
-    price: PRICE,
-    emoji: EMOJI.designer,
+    key: "race",
+    label: "Race Uniform",
+    description: "Racing suit with matching livery",
+    price: "200 R$ + tax",
+    emoji: EMOJI.raceuniform,
   },
   {
-    key: "hoodie",
-    label: "Hoodie / Jacket",
-    description: "Hoodie, jacket or layered top",
-    price: PRICE,
-    emoji: EMOJI.clothingteacher,
-  },
-  {
-    key: "shirt",
-    label: "Shirt Only",
-    description: "A single shirt design",
-    price: PRICE_SINGLE,
-    emoji: EMOJI.designer,
-  },
-  {
-    key: "pants",
-    label: "Pants Only",
-    description: "A single pants design",
-    price: PRICE_SINGLE,
-    emoji: EMOJI.uniformdesigner,
-  },
-  {
-    key: "group",
-    label: "Group Uniform",
-    description: "Matching sets for a group — bulk discounts",
-    price: PRICE,
-    emoji: EMOJI.staffteam,
-  },
-  {
-    key: "other",
-    label: "Other / Custom",
-    description: "Something else — tell us what you need",
-    price: "Custom quote",
-    emoji: EMOJI.plus,
+    key: "staff",
+    label: "Staff Uniform",
+    description: "Staff team outfit",
+    price: "150 R$ + tax",
+    emoji: EMOJI.staffuniform,
   },
 ]);
 
@@ -248,16 +227,16 @@ const SERVICE_STATUS = Object.freeze({
 const BUNDLES = Object.freeze([
   {
     key: "starter",
-    label: "Starter Piece",
-    short: "Starter",
-    service: "shirt",
-    price: PRICE_SINGLE,
-    tagline: "One piece, done properly.",
+    label: "RP Uniform",
+    short: "RP",
+    service: "rp",
+    price: "150 R$ + tax",
+    tagline: "The everyday uniform, done properly.",
     days: "2-3 days",
     revisions: "2 revisions",
-    emoji: EMOJI.designer,
+    emoji: EMOJI.rpuniform,
     includes: [
-      "One shirt **or** one pants",
+      "Full RP uniform, top and bottom",
       "Front and back design",
       "Colours matched to your reference",
       "PNG upload plus the project file",
@@ -265,17 +244,17 @@ const BUNDLES = Object.freeze([
   },
   {
     key: "signature",
-    label: "Signature Set",
-    short: "Signature",
-    service: "set",
-    price: PRICE,
-    tagline: "The full outfit, top to bottom.",
+    label: "Race Uniform",
+    short: "Race",
+    service: "race",
+    price: "200 R$ + tax",
+    tagline: "The full racing set, livery and all.",
     days: "3-5 days",
     revisions: "3 revisions",
-    emoji: EMOJI.uniformdesigner,
+    emoji: EMOJI.raceuniform,
     popular: true,
     includes: [
-      "Matching shirt and pants set",
+      "Full race uniform with matching livery",
       "Custom shading and fabric detail",
       "Colour variants for the same design",
       "PNG upload plus the project file",
@@ -285,31 +264,31 @@ const BUNDLES = Object.freeze([
     key: "duo",
     label: "Duo Bundle",
     short: "Duo",
-    service: "uniform",
-    price: "190 R$ + tax",
-    tagline: "Two matching sets, one theme.",
+    service: "rp",
+    price: "300 R$ + tax",
+    tagline: "RP and Race, one theme.",
     days: "5-7 days",
     revisions: "4 revisions",
-    emoji: EMOJI.staffteam,
+    emoji: EMOJI.staffuniform,
     includes: [
-      "Two full sets sharing one theme",
-      "One redesign of either set",
+      "One RP uniform and one race uniform",
+      "Shared colours and theme",
       "Matching accessories on request",
-      "Saves 20 R$ against two sets",
+      "Saves 50 R$ against both separately",
     ],
   },
   {
     key: "squad",
     label: "Squad Bundle",
     short: "Squad",
-    service: "group",
-    price: "From 450 R$ + tax",
-    tagline: "A whole group, dressed as one.",
+    service: "staff",
+    price: "From 600 R$ + tax",
+    tagline: "A whole staff team, dressed as one.",
     days: "7-10 days",
     revisions: "8 revisions",
-    emoji: EMOJI.customer,
+    emoji: EMOJI.staffuniform,
     includes: [
-      "Five full sets with rank variations",
+      "Five staff uniforms with rank variations",
       "Matching group logo",
       "Priority slot in the order queue",
       "Bulk rate for anything extra",
