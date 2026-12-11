@@ -312,7 +312,7 @@ function dashboardPanel(layout, statusMap) {
     .addOptions(
       new StringSelectMenuOptionBuilder()
         .setLabel("Guidelines")
-        .setDescription("How we keep SG's Studios friendly")
+        .setDescription("Server rules")
         .setValue("guidelines")
         .setEmoji(EMOJI.news),
       new StringSelectMenuOptionBuilder()
@@ -335,8 +335,7 @@ function dashboardPanel(layout, statusMap) {
   return sheet({
     title: `${EMOJI.founder} Home`,
     intro: [
-      `Welcome to **${BRAND.name}** — a clothing design studio that works one order at a time.`,
-      "Custom RP, race and staff uniforms, designed to your reference and standards.",
+      "Clothing studio for RP, race and staff uniforms.",
     ],
     sections: [
       {
@@ -392,7 +391,7 @@ function storePanel() {
   return sheet({
     title: `${EMOJI.ticket} Store`,
     intro: [
-      "RP, race and staff uniforms plus bundles — designed to order, paid in Robux through the studio's profile.",
+      "RP, Race and Staff uniforms. Prices in Robux, tax on top.",
     ],
     sections: [
       {
@@ -437,8 +436,7 @@ function orderPanel(layout, statusMap) {
   return sheet({
     title: `${EMOJI.designer} Services`,
     intro: [
-      "Our uniforms are built to order — RP, race and staff sets, each one designed to your reference and standards.",
-      "Pick a service below to begin. A private ticket opens with a designer, and nothing is charged until you approve the quote.",
+      "Pick a uniform below. A private ticket opens with a designer; nothing is charged until you approve the quote.",
     ],
     sections: [
       {
@@ -474,9 +472,7 @@ function supportersPanel(orders) {
 
   return sheet({
     title: `${EMOJI.xmas_heart} Supporters`,
-    intro: [
-      "Thank you to every customer who has trusted SG's Studios with their clothing. Your support keeps the studio going.",
-    ],
+    intro: ["Completed orders from our customers."],
     sections: [
       {
         title: `${EMOJI.check} Recent supporters`,
@@ -497,15 +493,15 @@ function supportersPanel(orders) {
 function newsletterPanel() {
   return sheet({
     title: `${EMOJI.news} Newsletter`,
-    intro: ["Studio news, theme updates and open positions — all in one place."],
+    intro: ["Studio news and open positions."],
     sections: [
       {
         title: `${EMOJI.xmas_snowflake} Holiday theme`,
-        body: "SG's Studios is dressed for the season. Expect festive colours, snow and a warm welcome all December.",
+        body: "Festive colours and snow all December.",
       },
       {
         title: `${EMOJI.staff} Staff positions`,
-        body: "We are looking for clothing designers to join the team. Open a ticket if you are interested — joining the team unlocks Robux bonuses for our highest-performing designers.",
+        body: "Clothing designers wanted. Open a ticket to apply.",
       },
       {
         title: `${EMOJI.orderstatus} Order status`,
@@ -524,7 +520,7 @@ function newsletterPanel() {
 function guidelinesPanel() {
   return sheet({
     title: `${EMOJI.news} Guidelines`,
-    intro: ["These rules keep SG's Studios a calm place to work and order. They apply to everyone."],
+    intro: ["Server rules for everyone."],
     sections: [
       {
         title: `${EMOJI.check} Behaviour`,
@@ -556,7 +552,7 @@ function termsPanel() {
   return sheet({
     title: `${EMOJI.ticket} Terms of Service`,
     intro: [
-      "By ordering or buying from SG's Studios you agree to these terms. These are the main points — anything unclear can be confirmed in your ticket before you pay.",
+      "These terms apply to every order and package. Anything unclear can be confirmed in your ticket before you pay.",
     ],
     sections: [
       {
@@ -600,7 +596,7 @@ function termsPanel() {
 function howToOrderPanel() {
   return sheet({
     title: `${EMOJI.info} How to Order`,
-    intro: ["Seven steps from first message to finished files. Nothing is charged until you approve the quote."],
+    intro: ["Seven steps from request to delivery."],
     sections: [
       {
         title: `${EMOJI.check} The steps`,
@@ -828,7 +824,7 @@ function reviewPanel() {
   return sheet({
     title: `${EMOJI.xmas_star} Reviews`,
     intro: [
-      "Ordered from SG's Studios? Share your experience with the community. Reviews help other customers and help us keep improving every order.",
+      "Share your experience with a completed order.",
     ],
     sections: [
       {
@@ -854,7 +850,7 @@ function reviewPanel() {
 function pricesPanel() {
   return sheet({
     title: `💰 Price Guide`,
-    intro: ["Clothing pricing — Roblox tax is added on top. Bulk orders get a discount."],
+    intro: ["Prices in Robux, tax added on top."],
     sections: [
       {
         title: `${EMOJI.orderstatus} Clothing`,
@@ -902,9 +898,7 @@ function packagesPanel() {
 
   return sheet({
     title: `${EMOJI.ticket} Packages`,
-    intro: [
-      "Every bundle includes the design files, a private ticket with your designer and progress updates. Tax is added on top.",
-    ],
+    intro: ["Files, a private ticket with your designer and progress updates. Tax on top."],
     sections: [
       ...bundleSections,
       {
@@ -1410,7 +1404,7 @@ function communityPanel() {
   return sheet({
     title: `${EMOJI.bell} Community`,
     intro: [
-      `Welcome to the **${BRAND.name}** community — studio news, shared designs and events land here.`,
+      "Studio news, shared designs and events.",
     ],
     sections: [
       {
@@ -1447,7 +1441,7 @@ function communityPanel() {
 function eventsPanel() {
   return sheet({
     title: `${EMOJI.xmas_gift} Events & Giveaways`,
-    intro: ["Drops, giveaway rounds and seasonal events land here."],
+    intro: ["Drops, giveaways and seasonal events."],
     sections: [
       {
         title: `${EMOJI.xmas_star} How giveaways work`,
@@ -1473,7 +1467,7 @@ function careersPanel() {
   return sheet({
     title: `${EMOJI.staffteam} Careers`,
     intro: [
-      "We are always looking for people who care about the details. Applications are reviewed by **Management** and answered by DM.",
+      "Applications are reviewed by **Management** and answered by DM.",
     ],
     sections: [
       {
@@ -1509,8 +1503,7 @@ function portfolioPanel() {
   return sheet({
     title: `${EMOJI.designer} Portfolio`,
     intro: [
-      "Every set below was designed one order at a time by the studio team.",
-      "Press **Open Gallery** to browse our recent work, or start an order and we will design something for you.",
+      "Recent studio work. Open the gallery or start an order.",
     ],
     sections: [
       {
@@ -1536,7 +1529,7 @@ function coursePanel() {
   return sheet({
     title: `${EMOJI.clothingteacher || EMOJI.designer} Clothing Course`,
     intro: [
-      `Learn to design Roblox clothing with **${BRAND.name}** — shading, templates, and the habits that make designs sell.`,
+      "Shading, templates and feedback from studio designers.",
     ],
     sections: [
       {
@@ -1573,8 +1566,7 @@ function supportPanel() {
   return sheet({
     title: `${EMOJI.support} Support`,
     intro: [
-      `Welcome to **${BRAND.name} Support** — the fastest way to reach the team. Whether it is an order, a payment or your Roblox account, pick a topic and we will open a **private ticket** for you.`,
-      "-# Need the rules or prices first? They are linked at the bottom of this panel.",
+      "Pick a topic and open a private ticket.",
     ],
     sections: [
       {
@@ -1616,8 +1608,8 @@ function supportAssistPanel() {
     text(
       [
         `## ${EMOJI.support} Get Assistance`,
-        "Pick the topic you need help with and we will open a private ticket.",
-        "Not sure where it fits? Choose **General question** and tell us in the form.",
+        "Pick a topic. A private ticket opens with the team.",
+        "Not sure where it fits? Choose **General question**.",
       ].join("\n")
     )
   );
@@ -1636,7 +1628,7 @@ function supportAssistPanel() {
 function staffPanel(summary = {}) {
   return sheet({
     title: `${EMOJI.staffteam} Staff Dashboard`,
-    intro: ["Live numbers for the studio floor. Everything here is staff-only."],
+    intro: ["Live studio numbers."],
     sections: [
       {
         title: `${EMOJI.orderstatus} Right now`,

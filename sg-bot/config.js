@@ -138,7 +138,7 @@ const ROLE_NAMES = Object.freeze({
 const STAFF_ROLE_NAMES = Object.freeze([ROLE_NAMES.management, ROLE_NAMES.designer]);
 
 const LAYOUT = Object.freeze({
-  version: 11,
+  version: 12,
   categories: {
     home: "🏠・Home",
     studio: "🎨・SG's Studios",
