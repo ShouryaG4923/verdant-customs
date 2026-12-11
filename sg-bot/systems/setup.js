@@ -4,6 +4,7 @@ const { ChannelType, PermissionFlagsBits } = require("discord.js");
 const { LAYOUT, ROLE_NAMES } = require("../config");
 const store = require("../data");
 const ui = require("../ui");
+const { dockVerifyUrl } = require("../roblox");
 
 const ROLE_STYLES = Object.freeze({
   [ROLE_NAMES.founder]: { colors: { primaryColor: 0xe81d1e }, hoist: true, mentionable: false },
@@ -271,7 +272,7 @@ async function postPanels(guild) {
 
   const definitions = [
     ["dashboard", channels.home, ui.dashboardPanel(layout, statusMap)],
-    ["verify", channels.verify, ui.verifyPanel()],
+    ["verify", channels.verify, ui.verifyPanel(dockVerifyUrl())],
     ["store", channels.store, ui.storePanel()],
     ["packages", channels.packages || channels.store, ui.packagesPanel()],
     ["supporters", channels.supporters, ui.supportersPanel(store.data.orders)],

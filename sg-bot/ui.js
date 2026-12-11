@@ -743,7 +743,11 @@ function statusBoard(statusMap) {
   });
 }
 
-function verifyPanel() {
+function verifyPanel(dockUrl = "") {
+  const startButton = dockUrl
+    ? linkButton("Verify with Dock", dockUrl, EMOJI.verified)
+    : button("sg:verify:start", "Verify with Dock", ButtonStyle.Primary, { emoji: EMOJI.verified });
+
   return sheet({
     title: `${EMOJI.verified} Verification`,
     intro: [
@@ -761,7 +765,8 @@ function verifyPanel() {
     ],
     actions: [
       [
-        button("sg:verify:start", "Verify with Dock", ButtonStyle.Primary, { emoji: EMOJI.verified }),
+        startButton,
+        button("sg:verify:check", "Check Verification", ButtonStyle.Success, { emoji: EMOJI.check }),
         linkButton("Dock Account", "https://docksys.xyz/account", EMOJI.activity),
       ],
     ],
