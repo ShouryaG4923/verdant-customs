@@ -168,6 +168,17 @@ async function cleanupExtras(guild, previous, layout) {
 
 async function upsertPanel(channel, key, payload) {
   const existing = store.panel(key);
+  if (existing?.channelId && existing.channelId !== channel.id) {
+    // The panel moved to another channel in a later layout version. Remove the
+    // old copy so the same panel is never posted twice.
+    const previous = await channel.guild.channels
+      .fetch(existing.channelId)
+      .catch(() => null);
+    const stale = previous?.isTextBased()
+      ? await previous.messages.fetch(existing.messageId).catch(() => null)
+      : null;
+    if (stale) await stale.delete().catch(() => null);
+  }
   if (existing?.messageId && existing.channelId === channel.id) {
     const message = await channel.messages.fetch(existing.messageId).catch(() => null);
     if (message) {
@@ -229,7 +240,7 @@ async function postPanels(guild) {
   const definitions = [
     ["dashboard", channels.home, ui.dashboardPanel(layout, statusMap)],
     ["store", channels.store, ui.storePanel()],
-    ["packages", channels.store, ui.packagesPanel()],
+    ["packages", channels.packages || channels.store, ui.packagesPanel()],
     ["supporters", channels.supporters, ui.supportersPanel(store.data.orders)],
     ["newsletter", channels.newsletter, ui.newsletterPanel()],
     ["community", channels.community, ui.communityPanel()],
@@ -312,6 +323,7 @@ async function setupGuild(guild) {
   const definitions = [
     ["home", LAYOUT.channels.home, categories.home, true, "Start here — verify and order.", "dashboard"],
     ["store", LAYOUT.channels.store, categories.home, true, "Clothing packages and prices."],
+    ["packages", LAYOUT.channels.packages, categories.marketplace, true, "Bundles and add-ons."],
     ["supporters", LAYOUT.channels.supporters, categories.home, true, "Customers who support the studio.", "suggestions"],
     ["newsletter", LAYOUT.channels.newsletter, categories.studio, true, "Studio news and updates.", "announcements"],
     ["community", LAYOUT.channels.community, categories.studio, true, "Community updates and events.", "welcome"],

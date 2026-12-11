@@ -259,7 +259,7 @@ const KB = Object.freeze([
       "**Verification** · Link your Roblox account from the Home channel with **Link Roblox**, or run `/verify`. It takes a minute and unlocks ordering.",
   },
   {
-    match: /\b(career|job|apply|designer|staff)\b/i,
+    match: /\b(career|careers|job|jobs|apply|application|recruit|hiring)\b/i,
     answer:
       "**Careers** · Applications run through the Careers channel or **/careers**. One application at a time; management replies by DM.",
   },

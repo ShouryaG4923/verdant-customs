@@ -135,7 +135,7 @@ const ROLE_NAMES = Object.freeze({
 const STAFF_ROLE_NAMES = Object.freeze([ROLE_NAMES.management, ROLE_NAMES.designer]);
 
 const LAYOUT = Object.freeze({
-  version: 5,
+  version: 6,
   categories: {
     home: "🏠・Home",
     studio: "🎨・SG's Studios",
@@ -147,6 +147,7 @@ const LAYOUT = Object.freeze({
   channels: {
     home: "home",
     store: "store",
+    packages: "packages",
     supporters: "supporters",
     newsletter: "newsletter",
     community: "community",
