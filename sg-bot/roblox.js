@@ -105,13 +105,47 @@ async function lookupDock(discordId, guildId) {
   return status.user || null;
 }
 
-/** SG Studios' own Dock verification page. Configurable, with the studio's link as the default. */
-const DOCK_VERIFY_URL =
-  (process.env.SG_DOCK_VERIFY_URL || "").trim() ||
-  "https://docksys.xyz/verify?pid=PID-pIHFevSC&sid=vsn_2maBeZuvV4l7lxQ1M0WYpx";
+/** The studio's Dock integration. Sessions created with it expire, so each click makes a new one. */
+const DOCK_PID = (process.env.SG_DOCK_PID || "").trim() || "PID-UG7tvn5l";
 
-function dockVerifyUrl() {
-  return DOCK_VERIFY_URL;
+function dockVerifyUrl(sessionId, pid = DOCK_PID) {
+  const url = new URL("https://docksys.xyz/verify");
+  url.searchParams.set("pid", pid);
+  if (sessionId) url.searchParams.set("sid", sessionId);
+  return url.toString();
+}
+
+/**
+ * Create a fresh hosted verification session for one member.
+ * Returns { url, id } or { error }.
+ */
+async function createDockSession(discordId, guildId) {
+  const key = (process.env.DOCK_API_KEY || process.env.DOCKSYS_API_KEY || "").trim();
+  if (!key) return { error: "Dock API key is not configured." };
+
+  const response = await fetch("https://api.docksys.xyz/v2/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      pid: DOCK_PID,
+      clientId: String(discordId),
+      guildId: guildId ? String(guildId) : undefined,
+    }),
+    signal: AbortSignal.timeout(10000),
+  }).catch(() => null);
+
+  if (!response) return { error: "Dock could not be reached. Try again in a moment." };
+
+  const body = await response.json().catch(() => null);
+  const data = body?.data;
+  if (response.ok && data?.id) {
+    return { id: data.id, url: dockVerifyUrl(data.id, data.pid || DOCK_PID) };
+  }
+  return { error: body?.error?.message || `Dock returned ${response.status}.` };
 }
 
 async function getUser(userId) {
@@ -151,6 +185,7 @@ module.exports = {
   lookupUsername,
   lookupDock,
   lookupDockStatus,
+  createDockSession,
   dockVerifyUrl,
   getUser,
   avatarUrl,

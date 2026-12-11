@@ -739,11 +739,7 @@ function statusBoard(statusMap) {
   });
 }
 
-function verifyPanel(dockUrl = "") {
-  const startButton = dockUrl
-    ? linkButton("Verify with Dock", dockUrl, EMOJI.verified)
-    : button("sg:verify:start", "Verify with Dock", ButtonStyle.Primary, { emoji: EMOJI.verified });
-
+function verifyPanel() {
   return sheet({
     title: `${EMOJI.verified} Verification`,
     intro: [
@@ -761,7 +757,7 @@ function verifyPanel(dockUrl = "") {
     ],
     actions: [
       [
-        startButton,
+        button("sg:verify:start", "Verify with Dock", ButtonStyle.Primary, { emoji: EMOJI.verified }),
         button("sg:verify:check", "Check Verification", ButtonStyle.Success, { emoji: EMOJI.check }),
         linkButton("Dock Account", "https://docksys.xyz/account", EMOJI.activity),
       ],
@@ -801,12 +797,12 @@ function verificationConfirm(user) {
   container.addSectionComponents(
     section(
       [
-        `## ${EMOJI.warning} Existing Linked Account`,
+        `## ${EMOJI.warning} Account Already Linked`,
         `You're currently linked to **${user.displayName}** (${user.username}).`,
         "",
         `ID: ${user.id}`,
         "",
-        "Starting a new verification will replace this link. Continue?",
+        "Press **Continue** to get the Verified role, or **Change Account** on Dock.",
       ].join("\n"),
       user.avatar
     )

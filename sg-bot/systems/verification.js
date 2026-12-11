@@ -10,7 +10,7 @@ const {
 const { ROLE_NAMES } = require("../config");
 const store = require("../data");
 const ui = require("../ui");
-const { lookupUsername, lookupDockStatus, dockVerifyUrl, avatarUrl } = require("../roblox");
+const { lookupUsername, lookupDockStatus, createDockSession, avatarUrl } = require("../roblox");
 const { botCanManageRole } = require("../permissions");
 const { logError, sendLog } = require("../logging");
 
@@ -98,27 +98,29 @@ async function start(interaction) {
   if (!interaction.inGuild() || !interaction.guild) {
     return interaction.reply(ui.errorPanel("Verification is only available inside the server."));
   }
-
-  const url = dockVerifyUrl(interaction.user.id, interaction.guild.id);
-  const key = dockKey();
-
-  // No key: still send the member to Dock so the link exists, and say plainly
-  // that the bot cannot read it back yet.
-  if (!key) {
+  if (!dockKey()) {
     return interaction.reply(
-      ui.verificationStart(
-        url,
-        "Dock verification is not connected on the bot yet. Staff need to add the Dock API key before a check can pass."
+      ui.errorPanel(
+        "Dock verification is not connected yet. Ask an administrator to add the Dock API key, then try again."
       )
     );
   }
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 });
-  const { user: dock, error } = await lookupDockStatus(interaction.user.id, interaction.guild.id);
-  if (!dock) return interaction.editReply(ui.verificationStart(url, error || ""));
 
-  const avatar = await avatarUrl(dock.id);
-  return interaction.editReply(ui.verificationConfirm({ ...dock, avatar }));
+  const { user: dock } = await lookupDockStatus(interaction.user.id, interaction.guild.id);
+  if (dock) {
+    const avatar = await avatarUrl(dock.id);
+    return interaction.editReply(ui.verificationConfirm({ ...dock, avatar }));
+  }
+
+  const session = await createDockSession(interaction.user.id, interaction.guild.id);
+  if (!session.url) {
+    return interaction.editReply(
+      ui.errorPanel(session.error || "Dock could not start a verification session. Try again in a moment.")
+    );
+  }
+  return interaction.editReply(ui.verificationStart(session.url));
 }
 
 async function check(interaction) {
@@ -136,11 +138,17 @@ async function check(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 });
   const { user: dock, error } = await lookupDockStatus(interaction.user.id, interaction.guild.id);
   if (!dock) {
+    const session = await createDockSession(interaction.user.id, interaction.guild.id);
+    if (session.url) {
+      return interaction.editReply(
+        ui.verificationStart(
+          session.url,
+          error || "No linked Roblox account was found yet. Finish the Dock steps, then press **Check Verification** again."
+        )
+      );
+    }
     return interaction.editReply(
-      ui.verificationStart(
-        dockVerifyUrl(interaction.user.id, interaction.guild.id),
-        error || "No linked Roblox account was found yet. Finish the Dock steps, then press **Check Verification** again."
-      )
+      ui.errorPanel(error || session.error || "No linked Roblox account was found yet.")
     );
   }
 
