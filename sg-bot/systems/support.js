@@ -10,14 +10,39 @@ const {
 } = require("discord.js");
 const store = require("../data");
 const ui = require("../ui");
+const ai = require("./ai");
 const { isStaff } = require("../permissions");
 const { logError, sendLog } = require("../logging");
 const { buildOverwrites, staffRoles } = require("./orders");
 
-function buildSupportModal() {
+/** Turn AI team keys into the role mentions we can actually ping. */
+function resolveRoles(teams, layout) {
+  const ids = ai.teamIds(teams, layout);
+  const guildRoles = layout?.roles || {};
+  return ids.map(id => {
+    const key = Object.keys(guildRoles).find(name => guildRoles[name] === id);
+    const label = ai.TEAMS[key] || key || "Staff";
+    return { id, name: label };
+  });
+}
+
+/** Read a ticket back so the AI can summarise the real conversation. */
+async function transcript(channel, limit = 40) {
+  const messages = await channel.messages.fetch({ limit }).catch(() => null);
+  if (!messages) return "";
+  return [...messages.values()]
+    .reverse()
+    .filter(message => !message.author?.bot && message.content?.trim())
+    .map(message => `${message.author.username}: ${message.content.trim()}`)
+    .join("\n")
+    .slice(-3500);
+}
+
+function buildSupportModal(categoryKey) {
+  const category = ui.supportCategory(categoryKey);
   const modal = new ModalBuilder()
-    .setCustomId("sg:support:modal")
-    .setTitle("Open a support ticket");
+    .setCustomId(`sg:support:modal${category ? `:${category.key}` : ""}`)
+    .setTitle(category ? `Support · ${category.label}`.slice(0, 45) : "Open a support ticket");
 
   const subject = new TextInputBuilder()
     .setCustomId("subject")
@@ -45,7 +70,7 @@ function buildSupportModal() {
   return modal;
 }
 
-async function start(interaction) {
+async function start(interaction, categoryKey = null) {
   if (!interaction.inGuild() || !interaction.guild) {
     return interaction.reply(ui.errorPanel("Support tickets can only be opened inside the server."));
   }
@@ -68,7 +93,18 @@ async function start(interaction) {
     });
   }
 
-  return interaction.showModal(buildSupportModal());
+  return interaction.showModal(buildSupportModal(categoryKey));
+}
+
+/** The topic select under the support panels: pick a category, then the form. */
+async function handleSelect(interaction) {
+  if (interaction.customId !== "sg:support:menu") return null;
+  const value = interaction.values[0];
+  const category = ui.supportCategory(value);
+  if (!category) {
+    return interaction.reply(ui.errorPanel("That topic is not available. Pick another one."));
+  }
+  return start(interaction, category.key);
 }
 
 async function handleModal(interaction) {
@@ -80,6 +116,7 @@ async function handleModal(interaction) {
 
   const subject = interaction.fields.getTextInputValue("subject").trim();
   const details = interaction.fields.getTextInputValue("details").trim();
+  const category = ui.supportCategory(interaction.customId.split(":")[3]);
   if (subject.length < 3 || details.length < 10) {
     return interaction.editReply(ui.errorPanel("Add a subject and a few details before opening a ticket."));
   }
@@ -97,7 +134,9 @@ async function handleModal(interaction) {
       name: `support-${ui.pad(number)}`,
       type: ChannelType.GuildText,
       parent: parent?.id,
-      topic: `SG's Studios support #${ui.pad(number)} · ${interaction.user.tag} · ${subject}`,
+      topic: `SG's Studios support #${ui.pad(number)} · ${interaction.user.tag} · ${
+        category ? category.label : "General question"
+      } · ${subject}`,
       permissionOverwrites: buildOverwrites(interaction.guild, interaction.user.id, roles),
       reason: `Support ticket #${ui.pad(number)} opened by ${interaction.user.tag}`,
     });
@@ -116,6 +155,8 @@ async function handleModal(interaction) {
     guildId: interaction.guild.id,
     userId: interaction.user.id,
     channelId: channel.id,
+    category: category ? category.key : "general",
+    categoryLabel: category ? category.label : "General question",
     subject,
     details,
     status: "open",
@@ -145,8 +186,68 @@ async function handleModal(interaction) {
   await sendLog(
     interaction.guild,
     "Support Ticket",
-    `**#${ui.pad(ticket.number)}** · ${subject}\nCustomer: <@${ticket.userId}>\nChannel: <#${channel.id}>`
+    `**#${ui.pad(ticket.number)}** · ${ticket.categoryLabel}\n${subject}\nCustomer: <@${ticket.userId}>\nChannel: <#${channel.id}>`
   );
+
+  // One concise routing note. It never repeats itself after this point.
+  try {
+    const layout = store.layout();
+    const triage = await ai.triage({
+      category: ticket.category,
+      categoryLabel: ticket.categoryLabel,
+      subject,
+      details,
+    });
+    await channel.send(
+      ui.supportAutoReply({
+        ticket,
+        triage,
+        roles: resolveRoles(triage.teams, layout),
+      })
+    );
+    await store.updateSupport(ticket.id, { triage });
+  } catch (error) {
+    logError("support/triage", error);
+  }
+}
+
+/** Staff (or the owner) asks the assistant to read the ticket and escalate it. */
+async function assist(interaction) {
+  const id = interaction.customId.split(":")[3];
+  const ticket = store.supportById(id);
+  if (!ticket || ticket.channelId !== interaction.channelId) {
+    return interaction.reply(ui.errorPanel("That ticket no longer exists in this channel."));
+  }
+  if (ticket.userId !== interaction.user.id && !isStaff(interaction.member)) {
+    return interaction.reply(ui.errorPanel("Only the ticket owner or staff can use AI Assist."));
+  }
+  if (ticket.status !== "open") {
+    return interaction.reply(ui.errorPanel("This ticket is already closed."));
+  }
+
+  await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 });
+  const layout = store.layout();
+  const notes = await transcript(interaction.channel);
+  const triage = ai.escalation({
+    ticket,
+    requestedBy: interaction.user.id,
+    details: notes || ticket.details,
+  });
+
+  await interaction.editReply(
+    ui.supportEscalation({
+      ticket,
+      triage,
+      roles: resolveRoles(triage.teams, layout),
+      requestedBy: interaction.user.id,
+    })
+  );
+
+  await sendLog(
+    interaction.guild,
+    "Ticket Escalated",
+    `**#${ui.pad(ticket.number)}** · ${ticket.categoryLabel}\nRequested by <@${interaction.user.id}>`
+  ).catch(() => null);
 }
 
 async function close(interaction) {
@@ -188,12 +289,16 @@ async function close(interaction) {
 async function handleButton(interaction) {
   const parts = interaction.customId.split(":");
   if (parts[2] === "start") return start(interaction);
+  if (parts[2] === "help") return interaction.reply(ui.supportAssistPanel());
+  if (parts[2] === "ai") return assist(interaction);
   if (parts[2] === "close") return close(interaction);
   return null;
 }
 
 module.exports = {
   start,
+  assist,
   handleButton,
+  handleSelect,
   handleModal,
 };

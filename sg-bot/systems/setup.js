@@ -229,6 +229,7 @@ async function postPanels(guild) {
   const definitions = [
     ["dashboard", channels.home, ui.dashboardPanel(layout, statusMap)],
     ["store", channels.store, ui.storePanel()],
+    ["packages", channels.store, ui.packagesPanel()],
     ["supporters", channels.supporters, ui.supportersPanel(store.data.orders)],
     ["newsletter", channels.newsletter, ui.newsletterPanel()],
     ["community", channels.community, ui.communityPanel()],

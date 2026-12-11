@@ -11,6 +11,7 @@ const info = require("../systems/info");
 const payments = require("../systems/payments");
 const support = require("../systems/support");
 const portfolio = require("../systems/portfolio");
+const packages = require("../systems/packages");
 const giveaways = require("../systems/giveaways");
 const careers = require("../systems/careers");
 const ledger = require("../systems/ledger");
@@ -32,6 +33,7 @@ async function route(interaction, client) {
   if (interaction.isButton()) {
     const scope = parts[1];
     if (scope === "order") return orders.handleButton(interaction);
+    if (scope === "pack") return packages.handleButton(interaction);
     if (scope === "verify") return verification.handleButton(interaction);
     if (scope === "review") return reviews.handleButton(interaction);
     if (scope === "pay") return payments.handleButton(interaction);
@@ -88,6 +90,7 @@ async function route(interaction, client) {
     if (parts[1] === "order" || parts[1] === "store") return orders.handleSelect(interaction);
     if (parts[1] === "review") return reviews.handleSelect(interaction);
     if (parts[1] === "home") return info.handleSelect(interaction);
+    if (parts[1] === "support") return support.handleSelect(interaction);
     return;
   }
 

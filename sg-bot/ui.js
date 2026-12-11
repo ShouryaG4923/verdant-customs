@@ -27,6 +27,8 @@ const {
   REVISIONS,
   SERVICES,
   SERVICE_STATUS,
+  BUNDLES,
+  ADDONS,
   SITE,
 } = require("./config");
 
@@ -153,6 +155,77 @@ function footer(extra) {
   return `-# ${BRAND.footer}${extra ? ` · ${extra}` : ""}`;
 }
 
+/**
+ * Everything a customer can raise a ticket about. The key is stored on the
+ * ticket so staff can see the topic before they even open the channel.
+ */
+const SUPPORT_CATEGORIES = Object.freeze([
+  {
+    key: "order",
+    label: "Order help",
+    description: "Changes, delivery or a problem with your order",
+    emoji: EMOJI.orderstatus,
+  },
+  {
+    key: "payment",
+    label: "Payment or purchase",
+    description: "A game pass that is not showing, refunds or receipts",
+    emoji: EMOJI.ticket,
+  },
+  {
+    key: "package",
+    label: "Package or download",
+    description: "Files, bundles or a download that will not open",
+    emoji: EMOJI.plus,
+  },
+  {
+    key: "account",
+    label: "Account or verification",
+    description: "Roblox linking, roles or account access",
+    emoji: EMOJI.verified,
+  },
+  {
+    key: "partnership",
+    label: "Partnership",
+    description: "Groups, collabs and sponsored work",
+    emoji: EMOJI.staffteam,
+  },
+  {
+    key: "report",
+    label: "Report a concern",
+    description: "Report a member, a designer or a bad experience",
+    emoji: EMOJI.warning,
+  },
+  {
+    key: "general",
+    label: "General question",
+    description: "Anything not covered above",
+    emoji: EMOJI.info,
+  },
+]);
+
+function supportCategory(key) {
+  return SUPPORT_CATEGORIES.find(category => category.key === key) || null;
+}
+
+function supportMenu(customId = "sg:support:menu") {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(customId)
+    .setPlaceholder("Choose a topic…")
+    .setMinValues(1)
+    .setMaxValues(1);
+  for (const category of SUPPORT_CATEGORIES) {
+    menu.addOptions(
+      new StringSelectMenuOptionBuilder()
+        .setLabel(category.label)
+        .setDescription(category.description.slice(0, 100))
+        .setValue(category.key)
+        .setEmoji(category.emoji)
+    );
+  }
+  return row(menu);
+}
+
 function serviceSelect(customId = "sg:order:service") {
   const menu = new StringSelectMenuBuilder()
     .setCustomId(customId)
@@ -251,17 +324,20 @@ function storePanel() {
     text(
       [
         `## ${EMOJI.ticket} Store`,
-        "Welcome to our Store. Clothing sets are **" + PRICE + "**.",
-        `Single shirt or pants is **${PRICE_SINGLE}**. Group orders get bulk discounts.`,
-        `**${PAYMENT_SPLIT}** · **${REVISIONS}**`,
-        "Pick a service below and start an order — a private ticket opens with a designer.",
+        "Clothing sets, bundles and add-ons — designed to order, paid in Robux through the studio's profile.",
+        "",
+        "### How it works",
+        "**1** Verify your Roblox account once with **Link Roblox**.",
+        "**2** Pick a service below and press **Start Order**.",
+        "**3** Pay the 50% deposit by game pass — we design and deliver in your ticket.",
+        "",
+        "-# Refunds follow the purchase terms. Roblox tax is added on top of every price.",
       ].join("\n")
     )
   );
-  container.addSeparatorComponents(divider());
   const menu = new StringSelectMenuBuilder()
     .setCustomId("sg:store:select")
-    .setPlaceholder("Browse our clothing services…")
+    .setPlaceholder("View products…")
     .setMinValues(1)
     .setMaxValues(1);
   for (const service of SERVICES) {
@@ -273,16 +349,38 @@ function storePanel() {
         .setEmoji(service.emoji)
     );
   }
-  container.addActionRowComponents(row(menu));
+  container.addActionRowComponents(
+    row(menu)
+  );
   container.addActionRowComponents(
     row(
-      button("sg:order:start", "Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
-      button("sg:portfolio:view", "Portfolio", ButtonStyle.Secondary, { emoji: EMOJI.designer })
+      button("sg:pay:mine", "My Purchases", ButtonStyle.Primary, { emoji: EMOJI.customer }),
+      button("sg:order:start", "Start Order", ButtonStyle.Secondary, { emoji: EMOJI.ticket }),
+      button("sg:prices:view", "Price Guide", ButtonStyle.Secondary, { emoji: EMOJI.orderstatus })
     )
   );
-  container.addTextDisplayComponents(text(footer()));
+  container.addActionRowComponents(
+    row(
+      button("sg:verify:start", "Link Roblox", ButtonStyle.Secondary, { emoji: EMOJI.verified }),
+      linkButton("Our Site", SITE, EMOJI.designer)
+    )
+  );
+  container.addTextDisplayComponents(text(footer("Ordering one service per ticket")));
   container.addMediaGalleryComponents(footerGallery());
   return payload(container);
+}
+
+function statusBlocks(statusMap) {
+  const map = statusMap || {};
+  const icons = { open: EMOJI.active, delayed: EMOJI.warning, closed: EMOJI.cross };
+  return SERVICES.map(service => {
+    const key = map[service.key] || "open";
+    const status = SERVICE_STATUS[key] || SERVICE_STATUS.open;
+    return [
+      `${service.emoji} **${service.label}** · ${icons[key] || EMOJI.dot} ${status.label}`,
+      `-# ${service.description}`,
+    ].join("\n");
+  }).join("\n");
 }
 
 function orderPanel(layout, statusMap) {
@@ -292,22 +390,40 @@ function orderPanel(layout, statusMap) {
     text(
       [
         `## ${EMOJI.designer} Services`,
-        "You can place your high-quality commission right here! We tailor our products to your standards, the right way.",
+        "Our services are built to order — uniforms, sets, hoodies and single pieces, each one designed to your reference and standards.",
         "",
-        `**Clothing sets · ${PRICE}**`,
-        `**Single shirt or pants · ${PRICE_SINGLE}**`,
-        `**${PAYMENT_SPLIT}** · **${REVISIONS}**`,
+        "Pick a service below to begin. A private ticket opens with a designer, and nothing is charged until you approve the quote.",
+        "",
+        "-# By requesting a service you agree to our purchase terms.",
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(serviceSelect());
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `### ${EMOJI.orderstatus} Service Status`,
+        statusBlocks(statusMap),
       ].join("\n")
     )
   );
   container.addSeparatorComponents(divider());
   container.addTextDisplayComponents(
-    text(`✅ **Services are Open** — place your order below.`)
+    text(
+      [
+        `### ${EMOJI.info} Before Ordering`,
+        `${EMOJI.check} **Payment upfront** · work starts once the 50% deposit clears.`,
+        `${EMOJI.check} **Respect** · treat the team politely. Abusive tickets are closed.`,
+        `${EMOJI.check} **Delays** · timings are estimates and can shift with the queue.`,
+      ].join("\n")
+    )
   );
   container.addActionRowComponents(
     row(
-      button("sg:order:start", "Begin Order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
-      button("sg:order:queue", "View Queue", ButtonStyle.Secondary, { emoji: EMOJI.orderstatus })
+      button("sg:prices:view", "Pricing", ButtonStyle.Primary, { emoji: EMOJI.orderstatus }),
+      button("sg:terms", "Terms", ButtonStyle.Secondary, { emoji: EMOJI.ticket }),
+      button("sg:order:queue", "Queue", ButtonStyle.Secondary, { emoji: EMOJI.activity })
     )
   );
   container.addTextDisplayComponents(text(footer()));
@@ -406,23 +522,57 @@ function guidelinesPanel() {
 function termsPanel() {
   const container = new ContainerBuilder().setAccentColor(BRAND.color);
   container.addMediaGalleryComponents(bannerGallery());
-  container.addSectionComponents(
-    section(
+  container.addTextDisplayComponents(
+    text(
       [
-        `## ${EMOJI.ticket} Purchase Terms`,
-        `• Clothing sets cost **${PRICE}**. Single shirt or pants costs **${PRICE_SINGLE}**.`,
-        "• Group and bulk orders receive a discount — confirm the final quote in your ticket.",
-        `• Payment is split **50% before work starts** and **50% on completion**. The Roblox tax is paid on top.`,
-        `• **${REVISIONS}** per design. Extra changes or a full redesign may cost more.`,
-        "• Send a clear reference image or link with your order. We match the reference you approve.",
-        "• No refunds after work has started. If we cancel your order, your deposit is refunded in full.",
-        "• Chargebacks result in a permanent ban and removal from the server.",
-        "• Do not claim SG's Studios designs as your own or resell them.",
-      ].join("\n"),
-      BRAND.logo
+        `## ${EMOJI.ticket} Terms of Service`,
+        "By ordering or buying from SG's Studios you agree to these terms. These are the main points — anything unclear can be confirmed in your ticket before you pay.",
+      ].join("\n")
     )
   );
-  container.addTextDisplayComponents(text(footer()));
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `### ${EMOJI.ticket} Payment & refunds`,
+        `**Upfront** — Payment is required before work begins. Sets are **${PRICE}**, a single piece **${PRICE_SINGLE}**.`,
+        "**Customer orders** — Full refund until work starts, none after.",
+        "**Packages** — Refund only if the file is broken or wrong and we cannot fix it.",
+        "**Chargebacks** — A chargeback ends in a permanent ban from the server.",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `### ${EMOJI.check} Your order`,
+        `**Revisions** — ${REVISIONS}. Changes to the request itself may cost extra.`,
+        "**Delivery** — Times are estimates, not guarantees.",
+        "**Inactivity** — 3 days without a reply and we may cancel the order.",
+        "**References** — We match the reference you approve, not a later idea.",
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `### ${EMOJI.designer} Usage`,
+        "**Your work** — Use, edit, share or resell the design you paid for.",
+        "**Credit** — Never claim that you made our work.",
+        "**Resale** — Do not resell SG's Studios designs as your own catalogue.",
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button("sg:guidelines", "Guidelines", ButtonStyle.Secondary, { emoji: EMOJI.news }),
+      button("sg:howto", "How to Order", ButtonStyle.Secondary, { emoji: EMOJI.info }),
+      button("sg:services", "Services", ButtonStyle.Primary, { emoji: EMOJI.designer })
+    )
+  );
+  container.addTextDisplayComponents(text(footer("Terms apply to every order and package")));
   container.addMediaGalleryComponents(footerGallery());
   return payload(container);
 }
@@ -702,6 +852,99 @@ function servicePickerPanel() {
     text(`## ${EMOJI.ticket} Start an order\nPick the service you need — the next step asks for your brief.`)
   );
   container.addActionRowComponents(serviceSelect());
+  container.addTextDisplayComponents(text(footer()));
+  return ephemeral(container);
+}
+
+function bundleByKey(key) {
+  return BUNDLES.find(bundle => bundle.key === key) || null;
+}
+
+/** Marketplace catalogue: bundles, prices and add-ons. */
+function packagesPanel() {
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addMediaGalleryComponents(bannerGallery());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.ticket} Packages`,
+        "Every bundle includes the design files, a private ticket with your designer and progress updates.",
+        "Roblox tax is added on top. Prices are in R$.",
+      ].join("\n")
+    )
+  );
+
+  for (const bundle of BUNDLES) {
+    container.addSeparatorComponents(divider());
+    container.addTextDisplayComponents(
+      text(
+        [
+          `### ${bundle.emoji} ${bundle.label}${bundle.popular ? "  ·  most popular" : ""}`,
+          `**${bundle.price}**  ·  ${bundle.days}  ·  ${bundle.revisions}`,
+          `-# ${bundle.includes[0]} · ${bundle.includes[1]}`,
+        ].join("\n")
+      )
+    );
+  }
+
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `### ${EMOJI.plus} Add-ons`,
+        ...ADDONS.map(addon => `**${addon.label}** · ${addon.price} · -# ${addon.note}`),
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      ...BUNDLES.map(bundle =>
+        button(`sg:pack:view:${bundle.key}`, bundle.short, ButtonStyle.Secondary, {
+          emoji: bundle.emoji,
+        })
+      )
+    )
+  );
+  container.addActionRowComponents(
+    row(
+      button("sg:order:start", "Start an order", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
+      button("sg:prices:view", "Full price guide", ButtonStyle.Secondary, { emoji: EMOJI.orderstatus })
+    )
+  );
+  container.addTextDisplayComponents(text(footer()));
+  container.addMediaGalleryComponents(footerGallery());
+  return payload(container);
+}
+
+/** Detail card for one bundle, shown privately. */
+function bundlePanel(bundle) {
+  if (!bundle) return errorPanel("That bundle is no longer available.");
+  const container = new ContainerBuilder().setAccentColor(bundle.popular ? BRAND.amber : BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${bundle.emoji} ${bundle.label}`,
+        `**${bundle.price}**  ·  ${bundle.days}  ·  ${bundle.revisions}`,
+        `-# ${bundle.tagline}`,
+      ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(bundle.includes.map(item => `• ${item}`).join("\n"))
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(`-# ${PAYMENT_SPLIT} · Prices in Robux, tax on top.`)
+  );
+  container.addActionRowComponents(
+    row(
+      button(`sg:pack:order:${bundle.key}`, "Order this bundle", ButtonStyle.Success, {
+        emoji: EMOJI.ticket,
+      }),
+      button("sg:pack:menu", "All packages", ButtonStyle.Secondary, { emoji: EMOJI.arrow })
+    )
+  );
   container.addTextDisplayComponents(text(footer()));
   return ephemeral(container);
 }
@@ -1086,6 +1329,7 @@ function commandList() {
     "**/verify** · verify your Roblox username",
     "**/login** · get a one-time website login code",
     "**/support** · open a support ticket",
+    "**/ai** · ask the studio assistant or summarise a ticket",
     "**/review** · review a completed order",
     "**/credit** · check your studio credit",
     "**/embed** · build a custom Components V2 panel (staff)",
@@ -1294,30 +1538,80 @@ function supportPanel() {
     text(
       [
         `## ${EMOJI.support} Support`,
-        "Need help with an order, a payment or your verification? Open a private ticket and a staff member will answer.",
+        `Welcome to **${BRAND.name} Support** — the fastest way to reach the team. Whether it is an order, a payment or your Roblox account, pick a topic and we will open a **private ticket** for you.`,
         "",
-        "### Before you open a ticket",
-        `${EMOJI.check} Check the **FAQ** and **Purchase Terms** first.`,
-        `${EMOJI.check} One ticket per issue — do not open several.`,
-        `${EMOJI.check} Never share passwords or Roblox cookies.`,
-        "",
-        "### Ticket types",
-        `${EMOJI.ticket} **Order help** — changes, delivery or a problem with a designer.`,
-        `${EMOJI.ticket} **Payment help** — a game pass you bought that is not showing.`,
-        `${EMOJI.ticket} **Verification help** — your Roblox account will not link.`,
-        `${EMOJI.ticket} **Something else** — anything not covered above.`,
+        "-# Need the rules or prices first? They are linked at the bottom of this panel.",
       ].join("\n")
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `### ${EMOJI.info} How can we help?`,
+        `${EMOJI.orderstatus} **Order help** · changes, delivery or a problem with your order`,
+        `${EMOJI.ticket} **Payment or purchase** · a game pass that is not showing, refunds or receipts`,
+        `${EMOJI.plus} **Package or download** · files, bundles or a download that will not open`,
+        `${EMOJI.verified} **Account or verification** · Roblox linking, roles or account access`,
+        `${EMOJI.staffteam} **Partnership** · groups, collabs and sponsored work`,
+        `${EMOJI.warning} **Report a concern** · report a member, a designer or a bad experience`,
+        `${EMOJI.info} **General question** · anything not covered above`,
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(supportMenu());
+  container.addActionRowComponents(
+    row(
+      button("sg:support:help", "Get Assistance", ButtonStyle.Primary, { emoji: EMOJI.support }),
+      button("sg:support:start", "Support Ticket", ButtonStyle.Secondary, { emoji: EMOJI.ticket }),
+      button("sg:services", "Services", ButtonStyle.Secondary, { emoji: EMOJI.designer })
     )
   );
   container.addActionRowComponents(
     row(
-      button("sg:support:start", "Open a Ticket", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
+      button("sg:careers:apply", "Careers", ButtonStyle.Secondary, { emoji: EMOJI.staffteam }),
+      button("sg:verify:start", "Link Roblox", ButtonStyle.Secondary, { emoji: EMOJI.verified }),
+      button("sg:howto", "Get Set Up", ButtonStyle.Secondary, { emoji: EMOJI.arrow })
+    )
+  );
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(
+    text(
+      [
+        `### ${EMOJI.warning} Before you contact us`,
+        `${EMOJI.check} **One issue per ticket** · keep the conversation in one place so nothing gets lost.`,
+        `${EMOJI.check} **Stay active** · tickets with no reply for 24 hours may be closed automatically.`,
+        `${EMOJI.check} **Stay safe** · never share your password, Roblox cookie or 2FA codes.`,
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(text(footer("We reply in the order tickets arrive")));
+  container.addMediaGalleryComponents(footerGallery());
+  return payload(container);
+}
+
+/** Private shortcut opened by "Get Assistance" — same topics, no scrolling. */
+function supportAssistPanel() {
+  const container = new ContainerBuilder().setAccentColor(BRAND.color);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.support} Get Assistance`,
+        "Pick the topic you need help with and we will open a private ticket.",
+        "Not sure where it fits? Choose **General question** and tell us in the form.",
+      ].join("\n")
+    )
+  );
+  container.addActionRowComponents(supportMenu());
+  container.addActionRowComponents(
+    row(
+      button("sg:support:start", "Open Ticket", ButtonStyle.Primary, { emoji: EMOJI.ticket }),
+      button("sg:howto", "Get Set Up", ButtonStyle.Secondary, { emoji: EMOJI.arrow }),
       button("sg:help", "Commands", ButtonStyle.Secondary, { emoji: EMOJI.info })
     )
   );
   container.addTextDisplayComponents(text(footer()));
-  container.addMediaGalleryComponents(footerGallery());
-  return payload(container);
+  return ephemeral(container);
 }
 
 function staffPanel(summary = {}) {
@@ -1732,6 +2026,7 @@ function paymentListPanel(payments) {
 /* ---------------------------------------------------------------- support */
 
 function supportCard(ticket) {
+  const category = supportCategory(ticket.category);
   const container = new ContainerBuilder().setAccentColor(BRAND.blue);
   container.addMediaGalleryComponents(bannerGallery());
   container.addSectionComponents(
@@ -1739,6 +2034,7 @@ function supportCard(ticket) {
       [
         `# ${EMOJI.support} Support — <@${ticket.userId}>`,
         `**Ticket** · #${pad(ticket.number)}`,
+        `**Topic** · ${category ? `${category.emoji} ${category.label}` : `${EMOJI.info} General question`}`,
         `**Subject** · ${clean(ticket.subject, 100)}`,
         `**Status** · ${EMOJI.dot} Open`,
         "",
@@ -1753,6 +2049,9 @@ function supportCard(ticket) {
   );
   container.addActionRowComponents(
     row(
+      button(`sg:support:ai:${ticket.id}`, "AI Assist", ButtonStyle.Secondary, {
+        emoji: EMOJI.bot,
+      }),
       button(`sg:support:close:${ticket.id}`, "Close Ticket", ButtonStyle.Danger, {
         emoji: EMOJI.cross,
       })
@@ -1781,6 +2080,64 @@ function supportThanks(ticket, channelId) {
   );
   container.addTextDisplayComponents(text(footer()));
   return ephemeral(container);
+}
+
+function supportAutoReply({ ticket, triage, roles = [] }) {
+  const mentions = roles.map(role => `<@&${role.id}>`).join(" · ") || "the support team";
+  const container = new ContainerBuilder().setAccentColor(BRAND.blue);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.bot} Automated Response`,
+        `Hello <@${ticket.userId}>, this is **${BRAND.name}'s Automated Response System**. ${triage.greeting}`,
+        "",
+        `**Routed to** · ${mentions}`,
+        `**Reason** · ${clean(triage.reason, 200)}`,
+        `**Summary** · ${clean(triage.summary, 300)}`,
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(
+    text(`-# We reply in the order tickets arrive. Please avoid repeated pings.`)
+  );
+  return payload(container, {
+    allowedMentions: {
+      parse: [],
+      users: [ticket.userId],
+      roles: roles.map(role => role.id),
+    },
+  });
+}
+
+function supportEscalation({ ticket, triage, roles = [], requestedBy }) {
+  const mentions = roles.map(role => `<@&${role.id}>`).join(" · ") || "staff";
+  const container = new ContainerBuilder().setAccentColor(BRAND.amber);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.warning} Escalated`,
+        `${mentions} — you are needed in this ticket.`,
+        "",
+        `**Why** · ${clean(triage.reason, 200)}`,
+        `**Summary** · ${clean(triage.summary, 300)}`,
+        "",
+        `-# Requested by <@${requestedBy || ticket.userId}>`,
+      ].join("\n")
+    )
+  );
+  return payload(container, {
+    allowedMentions: {
+      parse: [],
+      roles: roles.map(role => role.id),
+    },
+  });
+}
+
+function supportAnswer({ text: body }) {
+  const container = new ContainerBuilder().setAccentColor(BRAND.blue);
+  container.addTextDisplayComponents(text(`## ${EMOJI.bot} Response\n${clean(body, 900)}`));
+  container.addTextDisplayComponents(text(footer("Automated · a staff member can follow up")));
+  return payload(container);
 }
 
 function supportClosed(ticket) {
@@ -1838,6 +2195,9 @@ module.exports = {
   reviewPanel,
   pricesPanel,
   servicePickerPanel,
+  packagesPanel,
+  bundlePanel,
+  bundleByKey,
   reviewSelectPanel,
   taxPanel,
   orderCard,
@@ -1860,6 +2220,10 @@ module.exports = {
   careersPanel,
   coursePanel,
   supportPanel,
+  supportAssistPanel,
+  SUPPORT_CATEGORIES,
+  supportCategory,
+  supportMenu,
   staffPanel,
   salesPanel,
   payoutsPanel,
@@ -1876,5 +2240,8 @@ module.exports = {
   paymentListPanel,
   supportCard,
   supportThanks,
+  supportAutoReply,
+  supportEscalation,
+  supportAnswer,
   supportClosed,
 };

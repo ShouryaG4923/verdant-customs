@@ -135,7 +135,7 @@ const ROLE_NAMES = Object.freeze({
 const STAFF_ROLE_NAMES = Object.freeze([ROLE_NAMES.management, ROLE_NAMES.designer]);
 
 const LAYOUT = Object.freeze({
-  version: 4,
+  version: 5,
   categories: {
     home: "🏠・Home",
     studio: "🎨・SG's Studios",
@@ -240,6 +240,90 @@ const SERVICE_STATUS = Object.freeze({
   closed: { label: "Closed", emoji: EMOJI.cross },
 });
 
+/**
+ * Marketplace bundles. Each bundle maps to a service so the order ticket still
+ * carries the service the designer works from.
+ */
+const BUNDLES = Object.freeze([
+  {
+    key: "starter",
+    label: "Starter Piece",
+    short: "Starter",
+    service: "shirt",
+    price: PRICE_SINGLE,
+    tagline: "One piece, done properly.",
+    days: "2-3 days",
+    revisions: "2 revisions",
+    emoji: EMOJI.designer,
+    includes: [
+      "One shirt **or** one pants",
+      "Front and back design",
+      "Colours matched to your reference",
+      "PNG upload plus the project file",
+    ],
+  },
+  {
+    key: "signature",
+    label: "Signature Set",
+    short: "Signature",
+    service: "set",
+    price: PRICE,
+    tagline: "The full outfit, top to bottom.",
+    days: "3-5 days",
+    revisions: "3 revisions",
+    emoji: EMOJI.uniformdesigner,
+    popular: true,
+    includes: [
+      "Matching shirt and pants set",
+      "Custom shading and fabric detail",
+      "Colour variants for the same design",
+      "PNG upload plus the project file",
+    ],
+  },
+  {
+    key: "duo",
+    label: "Duo Bundle",
+    short: "Duo",
+    service: "uniform",
+    price: "190 R$ + tax",
+    tagline: "Two matching sets, one theme.",
+    days: "5-7 days",
+    revisions: "4 revisions",
+    emoji: EMOJI.staffteam,
+    includes: [
+      "Two full sets sharing one theme",
+      "One redesign of either set",
+      "Matching accessories on request",
+      "Saves 20 R$ against two sets",
+    ],
+  },
+  {
+    key: "squad",
+    label: "Squad Bundle",
+    short: "Squad",
+    service: "group",
+    price: "From 450 R$ + tax",
+    tagline: "A whole group, dressed as one.",
+    days: "7-10 days",
+    revisions: "8 revisions",
+    emoji: EMOJI.customer,
+    includes: [
+      "Five full sets with rank variations",
+      "Matching group logo",
+      "Priority slot in the order queue",
+      "Bulk rate for anything extra",
+    ],
+  },
+]);
+
+/** Optional extras a customer can add to any bundle. */
+const ADDONS = Object.freeze([
+  { key: "rush", label: "Rush delivery", note: "Ready within 24 hours", price: "+30%" },
+  { key: "revision", label: "Extra revision", note: "One more round of changes", price: "+15 R$" },
+  { key: "gfx", label: "GFX promo render", note: "A poster of your finished set", price: "+40 R$" },
+  { key: "logo", label: "Matching logo", note: "Group or team mark for the set", price: "+25 R$" },
+]);
+
 const DATA_FILE = env("SG_DATA_FILE", path.join(__dirname, "data", "store.json"));
 
 module.exports = {
@@ -261,6 +345,8 @@ module.exports = {
   LAYOUT,
   SERVICES,
   SERVICE_STATUS,
+  BUNDLES,
+  ADDONS,
   DATA_FILE,
   SITE,
 };

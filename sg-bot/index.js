@@ -27,11 +27,19 @@ const {
   Partials,
 } = require("discord.js");
 
+const intents = [
+  GatewayIntentBits.Guilds,
+  GatewayIntentBits.GuildMembers,
+];
+
+// Reading message text is a privileged intent. It is only requested when the
+// operator has turned it on in the Discord developer portal.
+if (process.env.SG_AI_READ_MESSAGES === "true") {
+  intents.push(GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent);
+}
+
 const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMembers,
-  ],
+  intents,
   partials: [Partials.GuildMember, Partials.User],
 });
 

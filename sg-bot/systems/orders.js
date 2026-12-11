@@ -758,6 +758,7 @@ module.exports = {
   createOrderForUser,
   OrderError,
   serviceByKey,
+  showOrderModal,
   staffRoles,
   buildOverwrites,
 };
