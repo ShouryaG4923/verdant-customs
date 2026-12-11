@@ -27,9 +27,9 @@ async function lookupUsername(username) {
   };
 }
 
-async function lookupDock(discordId, guildId) {
+async function lookupDockStatus(discordId, guildId) {
   const key = (process.env.DOCK_API_KEY || process.env.DOCKSYS_API_KEY || "").trim();
-  if (!key) return null;
+  if (!key) return { error: "Dock API key is not configured." };
 
   const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
 
@@ -38,10 +38,8 @@ async function lookupDock(discordId, guildId) {
     const url = new URL("https://api.docksys.xyz/v2/verifications/discord");
     url.searchParams.set("discordId", String(discordId));
     if (guildId) url.searchParams.set("guildId", String(guildId));
-    const response = await fetch(url, {
-      headers,
-      signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(8000) }).catch(() => null);
+
     if (response?.ok) {
       const body = await response.json().catch(() => null);
       const link = body?.data;
@@ -49,14 +47,25 @@ async function lookupDock(discordId, guildId) {
         const user = await getUser(link.robloxId);
         if (user) {
           return {
-            id: String(link.robloxId),
-            username: user.name,
-            displayName: user.displayName || user.name,
+            user: {
+              id: String(link.robloxId),
+              username: user.name,
+              displayName: user.displayName || user.name,
+            },
           };
         }
       }
-      // Linked is false: the member has not completed Dock verification yet.
-      if (link && link.linked === false) return null;
+      if (link && link.linked === false) {
+        return { error: "No Roblox account is linked to this Discord yet." };
+      }
+      return { error: "Dock did not return a linked account." };
+    }
+
+    if (response) {
+      const body = await response.json().catch(() => null);
+      const message = body?.error?.message;
+      if (message) return { error: message };
+      return { error: `Dock returned ${response.status}.` };
     }
   } catch {
     /* fall through to v1 */
@@ -75,39 +84,25 @@ async function lookupDock(discordId, guildId) {
         const user = await getUser(v1Data.robloxId);
         if (user) {
           return {
-            id: String(v1Data.robloxId),
-            username: v1Data.username || user.name,
-            displayName: user.displayName || v1Data.username || user.name,
+            user: {
+              id: String(v1Data.robloxId),
+              username: v1Data.username || user.name,
+              displayName: user.displayName || v1Data.username || user.name,
+            },
           };
         }
       }
     }
   } catch {
-    /* fall through to the public route */
+    /* report the generic error below */
   }
 
-  const url = new URL("https://api.docksys.xyz/api/v1/public/discord-to-roblox");
-  url.searchParams.set("discordId", String(discordId));
-  url.searchParams.set("guildId", String(guildId || ""));
+  return { error: "Dock could not be reached. Try again in a moment." };
+}
 
-  const response = await fetch(url, {
-    headers,
-    signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
-  if (!response || !response.ok) return null;
-
-  const body = await response.json().catch(() => null);
-  const robloxId = body?.data?.robloxId;
-  if (!robloxId) return null;
-
-  const user = await getUser(robloxId);
-  if (!user) return null;
-
-  return {
-    id: String(robloxId),
-    username: user.name,
-    displayName: user.displayName || user.name,
-  };
+async function lookupDock(discordId, guildId) {
+  const status = await lookupDockStatus(discordId, guildId);
+  return status.user || null;
 }
 
 /** SG Studios' own Dock verification page. Configurable, with the studio's link as the default. */
@@ -155,6 +150,7 @@ function calculateTax(amount, pct = 30) {
 module.exports = {
   lookupUsername,
   lookupDock,
+  lookupDockStatus,
   dockVerifyUrl,
   getUser,
   avatarUrl,

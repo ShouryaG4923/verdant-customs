@@ -10,7 +10,7 @@ const {
 const { ROLE_NAMES } = require("../config");
 const store = require("../data");
 const ui = require("../ui");
-const { lookupUsername, lookupDock, dockVerifyUrl, avatarUrl } = require("../roblox");
+const { lookupUsername, lookupDockStatus, dockVerifyUrl, avatarUrl } = require("../roblox");
 const { botCanManageRole } = require("../permissions");
 const { logError, sendLog } = require("../logging");
 
@@ -114,8 +114,8 @@ async function start(interaction) {
   }
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 });
-  const dock = await lookupDock(interaction.user.id, interaction.guild.id);
-  if (!dock) return interaction.editReply(ui.verificationStart(url));
+  const { user: dock, error } = await lookupDockStatus(interaction.user.id, interaction.guild.id);
+  if (!dock) return interaction.editReply(ui.verificationStart(url, error || ""));
 
   const avatar = await avatarUrl(dock.id);
   return interaction.editReply(ui.verificationConfirm({ ...dock, avatar }));
@@ -134,12 +134,12 @@ async function check(interaction) {
   }
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 });
-  const dock = await lookupDock(interaction.user.id, interaction.guild.id);
+  const { user: dock, error } = await lookupDockStatus(interaction.user.id, interaction.guild.id);
   if (!dock) {
     return interaction.editReply(
       ui.verificationStart(
         dockVerifyUrl(interaction.user.id, interaction.guild.id),
-        "No linked Roblox account was found yet. Finish the Dock steps, then press **Check Verification** again."
+        error || "No linked Roblox account was found yet. Finish the Dock steps, then press **Check Verification** again."
       )
     );
   }
@@ -159,11 +159,11 @@ async function check(interaction) {
 async function continueDock(interaction) {
   await interaction.deferUpdate();
 
-  const dock = await lookupDock(interaction.user.id, interaction.guild.id);
+  const { user: dock, error } = await lookupDockStatus(interaction.user.id, interaction.guild.id);
   if (!dock) {
     return interaction.editReply(
       ui.errorPanel(
-        "I could not find your linked Roblox account anymore. Link one at https://docksys.xyz/account and try again."
+        error || "I could not find your linked Roblox account anymore. Try the Dock link again."
       )
     );
   }
