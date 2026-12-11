@@ -1029,6 +1029,7 @@ function orderButtons(order) {
   if (!["completed", "cancelled", "closed"].includes(order.status)) {
     manage.push(button(`sg:order:edit:${id}`, "Edit Details", ButtonStyle.Secondary, { emoji: EMOJI.news }));
   }
+  manage.push(button(`sg:order:assist:${id}`, "AI Assist", ButtonStyle.Secondary, { emoji: EMOJI.bot }));
   manage.push(button(`sg:order:info:${id}`, "User Information", ButtonStyle.Secondary, { emoji: EMOJI.customer }));
   if (order.status !== "closed") {
     manage.push(button(`sg:order:close:${id}`, "Close", ButtonStyle.Danger, { emoji: EMOJI.muted }));
@@ -2121,6 +2122,33 @@ function supportAutoReply({ ticket, triage, roles = [] }) {
   });
 }
 
+/** One routing note per order. Same shape as the support card, order wording. */
+function orderAutoReply({ order, triage, roles = [] }) {
+  const mentions = roles.map(role => `<@&${role.id}>`).join(" · ") || "the design team";
+  const container = new ContainerBuilder().setAccentColor(BRAND.blue);
+  container.addTextDisplayComponents(
+    text(
+      [
+        `## ${EMOJI.bot} Order Received`,
+        `Hello <@${order.userId}>, your brief is logged and routed.`,
+        "",
+        `**Routed to** · ${mentions}`,
+        `**Summary** · ${clean(triage.summary, 300)}`,
+      ].join("\n")
+    )
+  );
+  container.addTextDisplayComponents(
+    text(`-# A designer replies here in the order tickets arrive.`)
+  );
+  return payload(container, {
+    allowedMentions: {
+      parse: [],
+      users: [order.userId],
+      roles: roles.map(role => role.id),
+    },
+  });
+}
+
 function supportEscalation({ ticket, triage, roles = [], requestedBy }) {
   const mentions = roles.map(role => `<@&${role.id}>`).join(" · ") || "staff";
   const container = new ContainerBuilder().setAccentColor(BRAND.amber);
@@ -2256,5 +2284,6 @@ module.exports = {
   supportAutoReply,
   supportEscalation,
   supportAnswer,
+  orderAutoReply,
   supportClosed,
 };

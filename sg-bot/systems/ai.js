@@ -230,6 +230,10 @@ function escalation({ ticket, requestedBy, details }) {
  */
 const KB = Object.freeze([
   {
+    match: /\b(course|learn|teach|tutorial|lesson)\b/i,
+    answer: "**Course** · Full course 600 R$ + tax. Open the Course channel for the topics and the start button.",
+  },
+  {
     match: /\b(price|pricing|cost|how much|rate|rs|robux)\b/i,
     answer:
       "**Pricing** · RP uniform 150 R$ + tax, Race uniform 200 R$ + tax, Staff uniform 150 R$ + tax. Bundles are listed in the Packages channel. Tax is paid on top.",
@@ -254,9 +258,17 @@ const KB = Object.freeze([
       "**Delivery** · An RP or Staff uniform takes 2–3 days, a Race uniform 3–5 days, bundles 5–10. Timings are estimates and run from the confirmed deposit.",
   },
   {
-    match: /\b(verif|link|roblox account|dock)\b/i,
+    match: /\b(file|files|download|png|template|missing)\b/i,
+    answer: "**Files** · Templates are sent in your order ticket. If a file is broken or missing, open a support ticket with the order number.",
+  },
+  {
+    match: /\b(verif|verify|verification|link|linked|roblox account|dock)\b/i,
     answer:
-      "**Verification** · Link your Roblox account from the Home channel with **Link Roblox**, or run `/verify`. It takes a minute and unlocks ordering.",
+      "**Verification** · Press **Verify with Dock** in the Verification channel, finish the steps on the Dock page, then press **Check Verification**. It unlocks ordering.",
+  },
+  {
+    match: /\b(course|learn|teach|tutorial|lesson)\b/i,
+    answer: "**Course** · Full course 600 R$ + tax. Open the Course channel for the topics and the start button.",
   },
   {
     match: /\b(career|careers|job|jobs|apply|application|recruit|hiring)\b/i,

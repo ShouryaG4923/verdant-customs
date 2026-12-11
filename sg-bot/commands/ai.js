@@ -13,8 +13,9 @@ function contextBlob() {
     `RP and Staff uniforms 150 R$. Race uniforms 200 R$. Tax on top.`,
     `Payment: ${PAYMENT_SPLIT}. Roblox tax is paid on top.`,
     `Revisions: ${REVISIONS}.`,
-    "Verification links Discord to Roblox and unlocks ordering.",
+    "Verification links Discord to Roblox and unlocks ordering. Press Verify with Dock in the Verification channel, then Check Verification.",
     "Ordering: verify, open the Store, pick a service, send a brief and reference.",
+    "Course: full course 600 R$ + tax.",
     "No refunds once work has started. If the studio cancels, the deposit is returned.",
   ].join(" ");
 }
@@ -82,22 +83,36 @@ module.exports = {
 
     if (subcommand === "summarize") {
       const ticket = store.supportByChannel(interaction.channelId);
-      if (!ticket) {
-        return ui.respondError(interaction, "This channel is not a support ticket.");
+      const order = ticket ? null : store.orderByChannel(interaction.channelId);
+      if (!ticket && !order) {
+        return ui.respondError(interaction, "This channel is not a ticket or an order.");
       }
-      if (ticket.userId !== interaction.user.id && !isStaff(interaction.member)) {
-        return ui.respondError(interaction, "Only the ticket owner or staff can summarise this ticket.");
+      const subject = ticket || {
+        category: "order",
+        subject: `${order.serviceLabel} · #${ui.pad(order.number)}`,
+        details: [
+          order.description,
+          order.references ? `Reference: ${order.references}` : "",
+          order.budget ? `Budget: ${order.budget}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        userId: order.userId,
+        number: order.number,
+      };
+      if (subject.userId !== interaction.user.id && !isStaff(interaction.member)) {
+        return ui.respondError(interaction, "Only the ticket owner or staff can summarise this channel.");
       }
       await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 });
       const layout = store.layout();
       const triage = ai.escalation({
-        ticket,
+        ticket: subject,
         requestedBy: interaction.user.id,
-        details: (await transcript(interaction.channel)) || ticket.details,
+        details: (await transcript(interaction.channel)) || subject.details,
       });
       return interaction.editReply(
         ui.supportEscalation({
-          ticket,
+          ticket: subject,
           triage,
           roles: resolveRoles(triage.teams, layout),
           requestedBy: interaction.user.id,

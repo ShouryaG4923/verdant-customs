@@ -14,11 +14,43 @@ const store = require("../data");
 const ui = require("../ui");
 const { isStaff } = require("../permissions");
 const { logError, sendLog } = require("../logging");
+const ai = require("./ai");
 
 const P = PermissionFlagsBits;
 
 function serviceByKey(key) {
   return SERVICES.find(service => service.key === key) || null;
+}
+
+function resolveRoles(teams) {
+  const layout = store.layout();
+  const roles = layout?.roles || {};
+  return ai.teamIds(teams, layout).map(id => ({
+    id,
+    name: ai.TEAMS[Object.keys(roles).find(name => roles[name] === id)] || "Staff",
+  }));
+}
+
+async function transcript(channel, limit = 40) {
+  const messages = await channel.messages.fetch({ limit }).catch(() => null);
+  if (!messages) return "";
+  return [...messages.values()]
+    .reverse()
+    .filter(message => !message.author?.bot && message.content?.trim())
+    .map(message => `${message.author.username}: ${message.content.trim()}`)
+    .join("\n")
+    .slice(-3500);
+}
+
+/** Orders and support tickets share the triage shape. */
+function orderBrief(order) {
+  return [
+    order.description,
+    order.references ? `Reference: ${order.references}` : "",
+    order.budget ? `Budget: ${order.budget}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 class OrderError extends Error {
@@ -290,6 +322,22 @@ async function createOrderForUser({
     await store.updateOrder(order.id, { status: "cancelled", cancelReason: "Welcome message failed" });
     await channel.delete("Order welcome message failed").catch(() => null);
     throw new OrderError("The order channel could not be prepared. Please try again.");
+  }
+
+  // One routing note. It never repeats after this point.
+  try {
+    const triage = await ai.triage({
+      category: "order",
+      categoryLabel: service.label,
+      subject: `${service.label} · #${ui.pad(order.number)}`,
+      details: orderBrief(order),
+    });
+    await channel.send(
+      ui.orderAutoReply({ order, triage, roles: resolveRoles(triage.teams) })
+    );
+    await store.updateOrder(order.id, { triage });
+  } catch (error) {
+    logError("orders/triage", error);
   }
 
   await sendLog(
@@ -714,6 +762,49 @@ async function handleStart(interaction) {
   return interaction.reply(ui.servicePickerPanel());
 }
 
+async function handleAssist(interaction) {
+  const id = interaction.customId.split(":")[3];
+  const order = store.orderById(id);
+  if (!order || order.channelId !== interaction.channelId) {
+    return interaction.reply(ui.errorPanel("That order no longer exists in this channel."));
+  }
+  if (order.userId !== interaction.user.id && !isStaff(interaction.member)) {
+    return interaction.reply(ui.errorPanel("Only the customer or staff can use AI Assist."));
+  }
+  if (["cancelled", "closed"].includes(order.status)) {
+    return interaction.reply(ui.errorPanel("This order is already closed."));
+  }
+
+  await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 });
+  const brief = {
+    category: "order",
+    subject: `${order.serviceLabel} · #${ui.pad(order.number)}`,
+    details: orderBrief(order),
+    userId: order.userId,
+    number: order.number,
+  };
+  const triage = ai.escalation({
+    ticket: brief,
+    requestedBy: interaction.user.id,
+    details: (await transcript(interaction.channel)) || brief.details,
+  });
+
+  await interaction.editReply(
+    ui.supportEscalation({
+      ticket: brief,
+      triage,
+      roles: resolveRoles(triage.teams),
+      requestedBy: interaction.user.id,
+    })
+  );
+
+  await sendLog(
+    interaction.guild,
+    "Order Escalated",
+    `**#${ui.pad(order.number)}** · ${order.serviceLabel}\nRequested by <@${interaction.user.id}>`
+  ).catch(() => null);
+}
+
 async function handleButton(interaction) {
   const action = interaction.customId.split(":")[2];
   if (action === "start") return handleStart(interaction);
@@ -723,6 +814,7 @@ async function handleButton(interaction) {
   if (action === "cancel") return handleCancelButton(interaction);
   if (action === "close") return handleClose(interaction);
   if (action === "edit") return handleEditButton(interaction);
+  if (action === "assist") return handleAssist(interaction);
   if (action === "info") return handleUserInfo(interaction);
   if (action === "queue") return handleQueue(interaction);
   if (action === "review") {
