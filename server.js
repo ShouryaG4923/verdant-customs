@@ -25,8 +25,8 @@ const SECRET = env('SESSION_SECRET', crypto.randomBytes(32).toString('hex'));
 const D_CLIENT = env('DISCORD_CLIENT_ID', '');
 const D_SECRET = env('DISCORD_CLIENT_SECRET', '');
 const D_REDIRECT = env('DISCORD_REDIRECT_URI', `${BASE_URL}/api/auth/discord/callback`);
-const D_GUILD = env('DISCORD_GUILD_ID', '');
-const D_VERIFIED_ROLE = env('DISCORD_VERIFIED_ROLE_ID', '');
+const D_GUILD = env('DISCORD_GUILD_ID', env('GUILD_ID', ''));
+const D_VERIFIED_ROLE = env('DISCORD_VERIFIED_ROLE_ID', env('VERIFIED_ROLE_ID', ''));
 const STAFF_IDS = new Set(env('STAFF_IDS', '').split(',').map(s => s.trim()).filter(Boolean));
 const DESIGNER_IDS = new Set(env('DESIGNER_IDS', '').split(',').map(s => s.trim()).filter(Boolean));
 const DEV_LOGIN = env('DEV_LOGIN', D_CLIENT ? '0' : '1') === '1';
@@ -352,18 +352,26 @@ function managementIds() {
  */
 const RANK_ORDER = { member: 0, designer: 1, staff: 2, executive: 3 };
 
-const EXEC_ROLES = ['executive', 'co-executive', 'assistant executive', 'executive board', 'owner', 'founder'];
+const EXEC_ROLES = [
+  'executive', 'co-executive', 'assistant executive', 'executive board', 'owner', 'founder',
+  'management', 'senior manager', 'manager',
+];
 const STAFF_ROLES = [
-  'manager', 'supervisor', 'high rank', 'oversight team', 'oversight',
-  'staff team', 'staff of the month', 'on leave', 'reduced activity', 'leave of absence',
-  'support specialist', 'senior support', 'support', 'junior support', 'support intern',
-  'client relations', 'quality assurance team',
+  'team lead', 'recognized staff', 'verdant staff', 'high rank',
+  'oversight team', 'senior oversight', 'oversight', 'quality assurance',
+  'senior support', 'support agent', 'trial agent', 'support specialist',
+  'support', 'junior support', 'support intern', 'client relations',
+  'supervisor', 'staff team', 'staff of the month', 'on leave', 'reduced activity',
+  'leave of absence', 'staff suspension', 'under investigation',
+  'head of livery', 'head of graphics', 'head of clothing', 'head of els',
+  'head of discord sevices', 'head of discord services', 'head of photography',
 ];
 const DESIGNER_ROLES = [
   'creative team', 'veteran designer', 'lead designer', 'senior designer', 'designer', 'junior designer',
-  'design intern', 'discord designer', 'graphic designer', 'livery designer', 'uniform designer',
+  'intern', 'design intern', 'discord designer', 'graphic designer', 'livery designer', 'uniform designer',
   'gfx designer', 'logo designer', 'banner designer', 'web developer', 'bot developer',
   'photographer', 'package team', 'packer', 'clothing teacher', 'bot development teacher',
+  'liveries', 'clothing', 'graphics', 'discord', 'els', 'photography',
 ];
 
 function rankFromRoleNames(names) {
