@@ -564,15 +564,35 @@ app.get('/api/auth/discord', (req, res) => {
   }).toString());
 });
 
+/* Discord blocks this host's region for the token endpoint, so the exchange
+   can be relayed through a service in a region Discord allows. */
+async function exchangeCode(code) {
+  const bridge = env('OAUTH_BRIDGE_URL');
+  if (bridge) {
+    return fetch(bridge, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-bridge-key': env('OAUTH_BRIDGE_KEY') },
+      body: JSON.stringify({ code, redirect_uri: D_REDIRECT }),
+      signal: AbortSignal.timeout(20000),
+    });
+  }
+  return fetch('https://discord.com/api/oauth2/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: D_CLIENT, client_secret: D_SECRET, grant_type: 'authorization_code',
+      code, redirect_uri: D_REDIRECT,
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+}
+
 app.get('/api/auth/discord/callback', async (req, res) => {
   try {
     const { code, state } = req.query;
     if (!code || state !== req.session.dstate) return res.redirect('/?auth=failed');
     delete req.session.dstate;
-    const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
-      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_id: D_CLIENT, client_secret: D_SECRET, grant_type: 'authorization_code', code, redirect_uri: D_REDIRECT }),
-    });
+    const tokenRes = await exchangeCode(code);
     if (!tokenRes.ok) {
       const detail = await tokenRes.text().catch(() => '');
       console.error(`oauth token exchange failed ${tokenRes.status}: ${detail.slice(0, 300)}`);
@@ -620,16 +640,8 @@ app.get('/api/ping', (req, res) => res.type('text/plain').send('pong'));
 app.get('/api/diag/oauth', async (req, res) => {
   if (!env('DIAG_KEY') || String(req.query.key || '') !== env('DIAG_KEY')) return res.status(404).end();
   try {
-    const r = await fetch('https://discord.com/api/oauth2/token', {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: D_CLIENT, client_secret: D_SECRET, grant_type: 'authorization_code',
-        code: 'diag-probe', redirect_uri: D_REDIRECT,
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-    res.json({ status: r.status, body: (await r.text()).slice(0, 300) });
+    const r = await exchangeCode('diag-probe');
+    res.json({ via: env('OAUTH_BRIDGE_URL') ? 'bridge' : 'direct', status: r.status, body: (await r.text()).slice(0, 300) });
   } catch (e) {
     res.json({ error: e.message });
   }

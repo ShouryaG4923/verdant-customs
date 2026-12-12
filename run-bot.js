@@ -34,6 +34,51 @@ if (process.env.RENDER === "true" && process.env.PORT) {
   http
     .createServer((req, res) => {
       res.setHeader("content-type", "application/json");
+      if (req.method === "POST" && req.url === "/bridge/oauth") {
+        const key = (process.env.BRIDGE_KEY || "").trim();
+        if (!key || req.headers["x-bridge-key"] !== key) {
+          res.statusCode = 401;
+          return res.end(JSON.stringify({ error: "unauthorized" }));
+        }
+        let raw = "";
+        req.on("data", chunk => {
+          if (raw.length + chunk.length > 4096) {
+            res.statusCode = 413;
+            res.end(JSON.stringify({ error: "too large" }));
+            req.destroy();
+            return;
+          }
+          raw += chunk;
+        });
+        req.on("end", async () => {
+          try {
+            const { code, redirect_uri: redirectUri } = JSON.parse(raw || "{}");
+            if (!code || !redirectUri) {
+              res.statusCode = 400;
+              return res.end(JSON.stringify({ error: "code and redirect_uri required" }));
+            }
+            const upstream = await fetch("https://discord.com/api/oauth2/token", {
+              method: "POST",
+              headers: { "content-type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams({
+                client_id: process.env.CLIENT_ID || process.env.DISCORD_CLIENT_ID || "",
+                client_secret: process.env.DISCORD_CLIENT_SECRET || "",
+                grant_type: "authorization_code",
+                code,
+                redirect_uri: redirectUri,
+              }),
+              signal: AbortSignal.timeout(15000),
+            });
+            const text = await upstream.text();
+            res.statusCode = upstream.status;
+            res.end(text);
+          } catch (error) {
+            res.statusCode = 502;
+            res.end(JSON.stringify({ error: error.message }));
+          }
+        });
+        return;
+      }
       if (req.url === "/api/health") {
         return res.end(
           JSON.stringify({
