@@ -558,7 +558,7 @@ app.get('/api/auth/discord', (req, res) => {
   if (!D_CLIENT) return res.status(500).json({ error: 'Discord OAuth not configured. Paste DISCORD_CLIENT_ID / SECRET into .env' });
   const state = crypto.randomBytes(16).toString('hex');
   req.session.dstate = state;
-  const scope = encodeURIComponent(['identify', D_GUILD ? 'guilds.members.read' : ''].filter(Boolean).join(' '));
+  const scope = ['identify', D_GUILD ? 'guilds.members.read' : ''].filter(Boolean).join(' ');
   res.redirect('https://discord.com/oauth2/authorize?' + new URLSearchParams({
     client_id: D_CLIENT, response_type: 'code', scope, redirect_uri: D_REDIRECT, state, prompt: 'consent',
   }).toString());
