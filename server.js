@@ -597,8 +597,12 @@ function stateValid(state) {
   return Number.isFinite(at) && Date.now() - at < STATE_TTL;
 }
 
+const authFail = (res, reason) => res.redirect('/?auth=failed' + (reason ? `&r=${encodeURIComponent(reason)}` : ''));
+
 app.get('/api/auth/discord', (req, res) => {
   if (!D_CLIENT) return res.status(500).json({ error: 'Discord OAuth not configured. Paste DISCORD_CLIENT_ID / SECRET into .env' });
+  res.set('Cache-Control', 'no-store');
+  console.log(`[oauth] start from ${String(req.headers['user-agent'] || '').slice(0, 70)}`);
   const scope = ['identify', D_GUILD ? 'guilds.members.read' : ''].filter(Boolean).join(' ');
   res.redirect('https://discord.com/oauth2/authorize?' + new URLSearchParams({
     client_id: D_CLIENT, response_type: 'code', scope, redirect_uri: D_REDIRECT, state: newState(), prompt: 'consent',
@@ -638,27 +642,29 @@ async function exchangeCode(code) {
 app.get('/api/auth/discord/callback', async (req, res) => {
   try {
     const { code, state, error: denied } = req.query;
+    res.set('Cache-Control', 'no-store');
+    console.log(`[oauth] callback code=${code ? 'yes' : 'no'} state=${state ? 'yes' : 'no'} error=${denied || 'none'}`);
     if (denied) {
       console.error(`oauth denied by user: ${denied}`);
       return res.redirect('/?auth=denied');
     }
     if (!code) {
       console.error('oauth callback without a code');
-      return res.redirect('/?auth=failed');
+      return authFail(res, 'nocode');
     }
     if (!stateValid(state)) {
       console.error(`oauth state rejected (${typeof state === 'string' ? state.slice(0, 40) : 'missing'})`);
-      return res.redirect('/?auth=failed');
+      return authFail(res, 'state');
     }
     const tokenRes = await exchangeCode(code);
     if (!tokenRes.ok) {
       const detail = await tokenRes.text().catch(() => '');
       console.error(`oauth token exchange failed ${tokenRes.status}: ${detail.slice(0, 300)}`);
-      throw new Error('token exchange failed');
+      return authFail(res, `token${tokenRes.status}`);
     }
     const tok = await tokenRes.json();
     const me = await (await fetch('https://discord.com/api/users/@me', { headers: { authorization: `Bearer ${tok.access_token}` } })).json();
-    if (!me.id) return res.redirect('/?auth=failed');
+    if (!me.id) return authFail(res, 'user');
     let verified = 0;
     if (D_GUILD && D_VERIFIED_ROLE) {
       try {
@@ -671,7 +677,7 @@ app.get('/api/auth/discord/callback', async (req, res) => {
     await syncRankFromDiscord(user, tok.access_token, clientIp(req));
     signIn(req, res, user.discord_id);
     res.redirect('/?auth=ok');
-  } catch (e) { console.error('oauth error', e.message); res.redirect('/?auth=failed'); }
+  } catch (e) { console.error('oauth error', e.message); authFail(res, 'crash'); }
 });
 
 app.post('/api/auth/logout', (req, res) => {
@@ -1490,6 +1496,11 @@ app.post('/api/upload', requireDesigner, (req, res) => {
 });
 
 /* ---------- static ---------- */
+/* The app shell is a single HTML file; never let a browser run a stale copy. */
+app.use((req, res, next) => {
+  if (req.path === '/' || req.path === '/index.html') res.set('Cache-Control', 'no-store, must-revalidate');
+  next();
+});
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d' }));
 app.use(express.static(path.join(ROOT, 'public')));
 app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));

@@ -1207,7 +1207,7 @@ $('#yr').textContent = new Date().getFullYear();
 (async function boot() {
   const params = new URLSearchParams(location.search);
   if (params.get('auth') === 'ok') { history.replaceState(null, '', location.pathname); toast('Signed in with Discord', 'ok'); }
-  if (params.get('auth') === 'failed') { history.replaceState(null, '', location.pathname); toast('Discord sign-in failed — try again', 'err'); }
+  if (params.get('auth') === 'failed') { const r = params.get('r'); history.replaceState(null, '', location.pathname); toast('Discord sign-in failed' + (r ? ' (' + r + ')' : '') + ' — try again', 'err'); }
   if (params.get('auth') === 'denied') { history.replaceState(null, '', location.pathname); toast('Discord sign-in cancelled', 'err'); }
   await Promise.all([loadMe(), loadCore()]);
   renderAuth();
