@@ -524,9 +524,34 @@ app.use(session({
 let lastInboundAt = Date.now();
 app.use((req, res, next) => { lastInboundAt = Date.now(); next(); });
 
+/* The session store lives in memory, so every restart signs everyone out.
+   The signed-in id is mirrored into a signed cookie so a deploy does not
+   throw people back to the sign-in screen. */
+const UID_COOKIE = 'verdant.uid';
+const COOKIE_OPTS = { httpOnly: true, sameSite: 'lax', secure: BASE_URL.startsWith('https'), maxAge: 1000 * 60 * 60 * 24 * 30, path: '/' };
+const signUid = id => `${id}.${crypto.createHmac('sha256', SECRET).update(String(id)).digest('base64url').slice(0, 24)}`;
+function uidFromCookie(req) {
+  const raw = String(req.headers.cookie || '');
+  const hit = raw.split(';').map(s => s.trim()).find(s => s.startsWith(UID_COOKIE + '='));
+  if (!hit) return null;
+  const value = decodeURIComponent(hit.slice(UID_COOKIE.length + 1));
+  const cut = value.lastIndexOf('.');
+  if (cut < 1) return null;
+  const id = value.slice(0, cut);
+  const sig = value.slice(cut + 1);
+  const expected = crypto.createHmac('sha256', SECRET).update(id).digest('base64url').slice(0, 24);
+  return sig === expected ? id : null;
+}
+const signedInId = req => req.session.uid || uidFromCookie(req) || null;
+function signIn(req, res, id) {
+  req.session.uid = String(id);
+  res.cookie(UID_COOKIE, signUid(id), COOKIE_OPTS);
+}
+
 const requireAuth = (req, res, next) => {
-  if (!req.session.uid) return res.status(401).json({ error: 'Sign in with Discord first.' });
-  req.user = q.get('SELECT * FROM users WHERE discord_id=?', String(req.session.uid));
+  const id = signedInId(req);
+  if (!id) return res.status(401).json({ error: 'Sign in with Discord first.' });
+  req.user = q.get('SELECT * FROM users WHERE discord_id=?', String(id));
   if (!req.user) return res.status(401).json({ error: 'Account not found.' });
   maybeRefreshRank(req.user, clientIp(req))
     .then(user => { req.user = user; next(); })
@@ -548,33 +573,56 @@ const requireDesigner = (req, res, next) => requireAuth(req, res, () => {
 
 /* ---------- auth ---------- */
 app.get('/api/me', async (req, res) => {
-  if (!req.session.uid) return res.json({ user: null });
-  let u = q.get('SELECT * FROM users WHERE discord_id=?', String(req.session.uid));
+  const id = signedInId(req);
+  if (!id) return res.json({ user: null });
+  let u = q.get('SELECT * FROM users WHERE discord_id=?', String(id));
   if (u) u = await maybeRefreshRank(u, clientIp(req));
   res.json({ user: u ? userOut(u) : null });
 });
 
+/* The state is signed instead of stored in the session: the free instance
+   restarts often and the in-memory session store empties with it, which used
+   to reject every login started before a restart. */
+const STATE_TTL = 15 * 60 * 1000;
+const signState = ts => crypto.createHmac('sha256', SECRET).update(String(ts)).digest('base64url').slice(0, 24);
+function newState() {
+  const ts = Date.now().toString(36);
+  return `${ts}.${signState(ts)}`;
+}
+function stateValid(state) {
+  if (typeof state !== 'string' || !state.includes('.')) return false;
+  const [ts, sig] = state.split('.');
+  if (!ts || !sig || sig !== signState(ts)) return false;
+  const at = parseInt(ts, 36);
+  return Number.isFinite(at) && Date.now() - at < STATE_TTL;
+}
+
 app.get('/api/auth/discord', (req, res) => {
   if (!D_CLIENT) return res.status(500).json({ error: 'Discord OAuth not configured. Paste DISCORD_CLIENT_ID / SECRET into .env' });
-  const state = crypto.randomBytes(16).toString('hex');
-  req.session.dstate = state;
   const scope = ['identify', D_GUILD ? 'guilds.members.read' : ''].filter(Boolean).join(' ');
   res.redirect('https://discord.com/oauth2/authorize?' + new URLSearchParams({
-    client_id: D_CLIENT, response_type: 'code', scope, redirect_uri: D_REDIRECT, state, prompt: 'consent',
+    client_id: D_CLIENT, response_type: 'code', scope, redirect_uri: D_REDIRECT, state: newState(), prompt: 'consent',
   }).toString());
 });
 
-/* Discord blocks this host's region for the token endpoint, so the exchange
-   can be relayed through a service in a region Discord allows. */
+/* Discord rate-limits this host's region on the token endpoint, so the
+   exchange is relayed through a service in a region Discord allows. The
+   direct call stays as a fallback in case the relay is asleep. */
 async function exchangeCode(code) {
   const bridge = env('OAUTH_BRIDGE_URL');
   if (bridge) {
-    return fetch(bridge, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-bridge-key': env('OAUTH_BRIDGE_KEY') },
-      body: JSON.stringify({ code, redirect_uri: D_REDIRECT }),
-      signal: AbortSignal.timeout(20000),
-    });
+    try {
+      const r = await fetch(bridge, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-bridge-key': env('OAUTH_BRIDGE_KEY') },
+        body: JSON.stringify({ code, redirect_uri: D_REDIRECT }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (r.ok || r.status === 400) return r;
+      console.error(`oauth bridge returned ${r.status}; trying Discord directly`);
+    } catch (e) {
+      console.error(`oauth bridge unreachable (${e.message}); trying Discord directly`);
+    }
   }
   return fetch('https://discord.com/api/oauth2/token', {
     method: 'POST',
@@ -589,9 +637,19 @@ async function exchangeCode(code) {
 
 app.get('/api/auth/discord/callback', async (req, res) => {
   try {
-    const { code, state } = req.query;
-    if (!code || state !== req.session.dstate) return res.redirect('/?auth=failed');
-    delete req.session.dstate;
+    const { code, state, error: denied } = req.query;
+    if (denied) {
+      console.error(`oauth denied by user: ${denied}`);
+      return res.redirect('/?auth=denied');
+    }
+    if (!code) {
+      console.error('oauth callback without a code');
+      return res.redirect('/?auth=failed');
+    }
+    if (!stateValid(state)) {
+      console.error(`oauth state rejected (${typeof state === 'string' ? state.slice(0, 40) : 'missing'})`);
+      return res.redirect('/?auth=failed');
+    }
     const tokenRes = await exchangeCode(code);
     if (!tokenRes.ok) {
       const detail = await tokenRes.text().catch(() => '');
@@ -611,12 +669,15 @@ app.get('/api/auth/discord/callback', async (req, res) => {
     const user = upsertUser({ id: me.id, username: me.global_name || me.username || me.id,
       avatar: me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=128` : '', verified });
     await syncRankFromDiscord(user, tok.access_token, clientIp(req));
-    req.session.uid = String(user.discord_id);
+    signIn(req, res, user.discord_id);
     res.redirect('/?auth=ok');
   } catch (e) { console.error('oauth error', e.message); res.redirect('/?auth=failed'); }
 });
 
-app.post('/api/auth/logout', (req, res) => req.session.destroy(() => res.json({ ok: true })));
+app.post('/api/auth/logout', (req, res) => {
+  res.clearCookie(UID_COOKIE, { path: '/', httpOnly: true, sameSite: 'lax', secure: BASE_URL.startsWith('https') });
+  req.session.destroy(() => res.json({ ok: true }));
+});
 
 app.post('/api/auth/dev', (req, res) => {
   if (!DEV_LOGIN) return res.status(403).json({ error: 'Dev login disabled.' });
@@ -628,7 +689,7 @@ app.post('/api/auth/dev', (req, res) => {
   const r = requested === 'member' ? 'member' : (granted || 'member');
   const u = upsertUser({ id: discord_id, username: username || `user_${discord_id}`, avatar: '', verified: 1, role: r });
   if (r === 'management') q.run(`UPDATE users SET is_staff=1 WHERE discord_id=?`, String(discord_id));
-  req.session.uid = String(u.discord_id);
+  signIn(req, res, u.discord_id);
   res.json({ user: userOut(q.get('SELECT * FROM users WHERE discord_id=?', String(discord_id))) });
 });
 
@@ -641,7 +702,15 @@ app.get('/api/diag/oauth', async (req, res) => {
   if (!env('DIAG_KEY') || String(req.query.key || '') !== env('DIAG_KEY')) return res.status(404).end();
   try {
     const r = await exchangeCode('diag-probe');
-    res.json({ via: env('OAUTH_BRIDGE_URL') ? 'bridge' : 'direct', status: r.status, body: (await r.text()).slice(0, 300) });
+    res.json({
+      via: env('OAUTH_BRIDGE_URL') ? 'bridge' : 'direct',
+      status: r.status,
+      body: (await r.text()).slice(0, 300),
+      stateOk: stateValid(newState()),
+      stateRejectsForgery: !stateValid('forged.sig'),
+      verifiedRole: D_VERIFIED_ROLE || '(unset)',
+      guild: D_GUILD || '(unset)',
+    });
   } catch (e) {
     res.json({ error: e.message });
   }
