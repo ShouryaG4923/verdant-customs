@@ -573,7 +573,11 @@ app.get('/api/auth/discord/callback', async (req, res) => {
       method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ client_id: D_CLIENT, client_secret: D_SECRET, grant_type: 'authorization_code', code, redirect_uri: D_REDIRECT }),
     });
-    if (!tokenRes.ok) throw new Error('token exchange failed');
+    if (!tokenRes.ok) {
+      const detail = await tokenRes.text().catch(() => '');
+      console.error(`oauth token exchange failed ${tokenRes.status}: ${detail.slice(0, 300)}`);
+      throw new Error('token exchange failed');
+    }
     const tok = await tokenRes.json();
     const me = await (await fetch('https://discord.com/api/users/@me', { headers: { authorization: `Bearer ${tok.access_token}` } })).json();
     if (!me.id) return res.redirect('/?auth=failed');
@@ -611,6 +615,25 @@ app.post('/api/auth/dev', (req, res) => {
 /* ---------- public ---------- */
 /* Cheap keep-alive target: no database access, no session, no rendering. */
 app.get('/api/ping', (req, res) => res.type('text/plain').send('pong'));
+
+/* Temporary: run the Discord token exchange from the host to test egress. */
+app.get('/api/diag/oauth', async (req, res) => {
+  if (!env('DIAG_KEY') || String(req.query.key || '') !== env('DIAG_KEY')) return res.status(404).end();
+  try {
+    const r = await fetch('https://discord.com/api/oauth2/token', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: D_CLIENT, client_secret: D_SECRET, grant_type: 'authorization_code',
+        code: 'diag-probe', redirect_uri: D_REDIRECT,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    res.json({ status: r.status, body: (await r.text()).slice(0, 300) });
+  } catch (e) {
+    res.json({ error: e.message });
+  }
+});
 app.get('/api/settings', (req, res) => res.json(publicSettings()));
 
 /*
