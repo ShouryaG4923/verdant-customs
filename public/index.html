@@ -1409,6 +1409,8 @@ PAGES['/'] = async () => {
     <div class="sec-head rv"><div><span class="kicker"><b>●</b> event · live</span><h2 class="h2">Server Revamp</h2>
       <p>The server is being rebuilt — new roles, fresh channels and upgraded systems. It all lands in:</p></div>
       <a class="link" href="#/news/revamp">Read the announcement →</a></div>
+    <img src="/assets/revamp-banner.png" alt="Verdant Customs — Server Revamp, 48 hours or less"
+      style="width:100%;height:auto;border-radius:18px;box-shadow:0 30px 70px -40px rgba(0,0,0,.85);margin:6px 0 18px">
     <div class="gv-strip" id="revampCountdown" data-ends="${REVAMP_ENDS}">
       ${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']]
         .map(([k, l], i) => `<div class="gv spot rv" style="--d:${i * .05}s"><b data-cd="${k}">00</b><span>${l}</span></div>`).join('')}
