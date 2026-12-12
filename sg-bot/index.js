@@ -253,6 +253,33 @@ function startServer() {
       return;
     }
 
+    // Banner downloads: force a save dialog instead of opening in the tab.
+    if (url.pathname.startsWith("/download/banners/")) {
+      const name = path.basename(decodeURIComponent(url.pathname));
+      if (!/^[a-z0-9-]+\.(png|jpg)$/i.test(name)) return sendText("Not found", 404);
+      const file = path.join(PUBLIC_DIR, "assets", "banners", name);
+      fs.readFile(file, (error, data) => {
+        if (error) return sendText("Not found", 404);
+        res.writeHead(200, {
+          "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+          "content-disposition": `attachment; filename="${name}"`,
+          "content-length": data.length,
+          "cache-control": "public, max-age=300",
+        });
+        res.end(data);
+      });
+      return;
+    }
+
+    // Banner gallery: previews from the JPGs, downloads from the 4K PNGs.
+    if (url.pathname === "/banners" || url.pathname === "/banners/") {
+      return fs.readFile(path.join(PUBLIC_DIR, "banners.html"), (error, data) => {
+        if (error) return sendText("Not found", 404);
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+        res.end(data);
+      });
+    }
+
     // Static Files
     let relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
     if (relative === "") relative = "index.html";
