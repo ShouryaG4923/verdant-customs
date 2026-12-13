@@ -29,7 +29,8 @@ async function execute(interaction) {
 
   try {
     await interaction.channel.send(verifyPanel());
-  } catch {
+  } catch (error) {
+    require("../logging").logError("verify-panel", error);
     return respondError(interaction, "The verification panel could not be posted. Check my channel permissions.");
   }
 

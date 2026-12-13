@@ -2,9 +2,10 @@
 
 const { MessageFlags } = require("discord.js");
 const { getSetting } = require("../config");
-const { COLORS, brandEmbed, respond, respondError, respondSuccess } = require("../ui");
+const { COLORS, brandEmbed, respond, respondError, respondSuccess, row, linkButton } = require("../ui");
 const { botCanManageRole } = require("../permissions");
 const { verificationLog, logError } = require("../logging");
+const dock = require("./dock");
 
 async function handleButton(interaction) {
   if (!interaction.inGuild() || !interaction.guild) {
@@ -55,6 +56,30 @@ async function handleButton(interaction) {
   }
 
   const member = interaction.member;
+
+  /*
+   * Dock, when configured, is the source of truth for verification. If Dock
+   * says the member is not verified we send them the link and stop. If Dock is
+   * unreachable we fall back to the local one-click flow so nobody is stuck.
+   */
+  if (!member.roles.cache.has(role.id) && dock.configured()) {
+    const result = await dock.status(member.id, member.user.username);
+    if (result.available && !result.verified) {
+      const url = result.url || `https://dock.gg/verify?pid=${encodeURIComponent(dock.PID || "")}`;
+      return respond(interaction, {
+        embeds: [
+          brandEmbed({
+            title: "Verify with Dock",
+            description:
+              "Finish verification through Dock, then press the button again.\n\nDock links your Roblox account to Discord and confirms you are a real customer.",
+            color: COLORS.deepGreen,
+          }),
+        ],
+        components: [row(linkButton("Open Dock", url))],
+      });
+    }
+  }
+
   if (!member.roles.cache.has(role.id)) {
     await member.roles.add(role, "Member verified through the verification panel").catch(error => {
       logError("verification/add-role", error);

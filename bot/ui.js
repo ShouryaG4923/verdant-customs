@@ -198,8 +198,10 @@ function infoEmbed(description, title) {
 }
 
 async function respond(interaction, embed, { ephemeral = true } = {}) {
-  const payload = { embeds: [embed] };
-  if (ephemeral) payload.flags = MessageFlags.Ephemeral;
+  const isPayload = embed && typeof embed === "object" && (embed.embeds || embed.components || embed.content);
+  const payload = isPayload ? { ...embed } : { embeds: [embed] };
+  if (ephemeral) payload.flags = (payload.flags || 0) | MessageFlags.Ephemeral;
+  if (!payload.allowedMentions) payload.allowedMentions = { parse: [] };
 
   if (interaction.deferred && !interaction.replied) return interaction.editReply(payload);
   if (interaction.replied) return interaction.followUp(payload);
