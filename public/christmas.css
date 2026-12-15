@@ -330,13 +330,40 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
 }
 .xi-orn-bow::before{right:12px;transform:rotate(-14deg)}
 .xi-orn-bow::after{left:12px;transform:rotate(14deg)}
+.xi-s5{gap:clamp(10px,1.8vh,18px)}
 .xi-merry{
-  margin:0;font-size:clamp(30px,4.2vw,54px);line-height:1;letter-spacing:-.04em;font-weight:600;
+  margin:0;max-width:920px;font-size:clamp(26px,3.7vw,48px);line-height:1.05;letter-spacing:-.04em;font-weight:600;
   background:linear-gradient(180deg,#fff3c8,#e0a52c);-webkit-background-clip:text;background-clip:text;color:transparent;
 }
+.xi-wish{
+  margin:0;font-size:clamp(13px,1.35vw,16px);line-height:1.4;letter-spacing:.01em;color:#c9dccf;
+  text-shadow:0 2px 18px rgba(0,0,0,.5);
+}
+.xi-wish em{font-style:normal;color:#ffe6a3}
+.xi-count{
+  margin-top:4px;display:grid;justify-items:center;gap:9px;padding:13px 18px 12px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(16,48,29,.8),rgba(6,23,13,.74));
+  border:1px solid rgba(233,185,73,.28);
+  box-shadow:0 26px 60px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.xi-count-k{font:500 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#ffd98a}
+.xi-count-grid{display:flex;align-items:stretch;gap:8px}
+.xi-cd{
+  min-width:62px;padding:8px 10px 7px;border-radius:12px;display:grid;gap:4px;justify-items:center;
+  background:rgba(4,18,11,.62);border:1px solid rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.xi-cd b{
+  font:600 clamp(20px,2.3vw,28px)/1 var(--body);letter-spacing:-.02em;color:#fff3c8;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.xi-cd i{font:500 8.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9fc0a8;font-style:normal}
 .xi-tag{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9fc0a8}
 .xi-s5.on .xi-merry{animation:xiFadeUp .9s .5s var(--ease) both}
-.xi-s5.on .xi-tag{animation:xiFadeUp .9s .8s var(--ease) both}
+.xi-s5.on .xi-wish{animation:xiFadeUp .9s .64s var(--ease) both}
+.xi-s5.on .xi-count{animation:xiFadeUp .9s .8s var(--ease) both}
+.xi-s5.on .xi-tag{animation:xiFadeUp .9s 1.02s var(--ease) both}
 
 /* ---------- controls ---------- */
 .xi-skip{
@@ -355,7 +382,7 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
   background:linear-gradient(90deg,#d9a12b,#ffe6a3);
   transform:scaleX(0);transform-origin:0 50%;
 }
-.xmas-intro.run .xi-prog i{animation:xiProg 21.6s linear forwards}
+.xmas-intro.run .xi-prog i{animation:xiProg 24.5s linear forwards}
 @keyframes xiProg{to{transform:scaleX(1)}}
 
 .xi-music{
@@ -421,6 +448,12 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
   .xi-music.playing .xm-eq{display:inline-flex}
   .xmas-music{width:min(300px,calc(100vw - 32px))}
   .xmas-music iframe{height:80px}
+  .xi-count{padding:11px 11px 10px;max-width:calc(100vw - 28px)}
+  .xi-count-grid{gap:6px}
+  .xi-cd{min-width:52px;padding:7px 7px 6px}
+  .xi-merry{font-size:clamp(23px,7vw,34px)}
+  .xi-orn{width:132px;margin-top:16px}
+  .xi-tag{font-size:9.5px;letter-spacing:.15em}
 }
 @media (max-width:380px){
   .xmas-music{width:calc(100vw - 32px)}

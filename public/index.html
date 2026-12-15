@@ -25,11 +25,11 @@
         (n.getMonth() === 11 || (n.getMonth() === 0 && n.getDate() <= 5));
       if (!on) return;
       document.documentElement.classList.add('xmas');
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/christmas.css?v=33'; l.dataset.xmas = '1'; document.head.appendChild(l);
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/christmas.css?v=34'; l.dataset.xmas = '1'; document.head.appendChild(l);
       var q = window.__vcSpotify = { api: null, cbs: [] };
       window.onSpotifyIframeApiReady = function (api) { q.api = api; var list = q.cbs.splice(0); for (var i = 0; i < list.length; i++) { try { list[i](api); } catch (e) {} } };
       var s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; document.head.appendChild(s);
-      var x = document.createElement('script'); x.src = '/christmas.js?v=33'; x.defer = true; document.head.appendChild(x);
+      var x = document.createElement('script'); x.src = '/christmas.js?v=34'; x.defer = true; document.head.appendChild(x);
     } catch (e) {}
   })();
 </script>

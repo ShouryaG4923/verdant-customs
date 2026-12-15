@@ -34,7 +34,7 @@
   }
 
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const TOTAL = 21600;
+  const TOTAL = 24500;
 
   /* ================= music ================= */
   // Swap MUSIC.uri for any Spotify track/album/playlist URI.
@@ -48,8 +48,11 @@
   let musicBar = null;
   let isPlaying = false;
   let unlocked = false;   // playback has started at least once
-  let tries = 0;
+  let ready = false;      // Spotify controller has fired its ready event
+  let dismissed = false;  // visitor pressed the hide-music button
+  let lastPlayAt = 0;
   let offTimer = 0;
+  let unbindGestures = () => {};
 
   function musicOn() {
     try { return localStorage.getItem(MUSIC.key) !== '0'; } catch (_) { return true; }
@@ -79,19 +82,16 @@
     liveWaiters.splice(0).forEach((cb) => { try { cb(); } catch (_) {} });
   }
 
-  // Ask for playback straight away, then keep nudging for a few seconds:
-  // the embed often needs a beat before it accepts the request. Once the
-  // track is rolling we never poke it again — a stray play() at the end of
-  // a song pins it on that track instead of letting the playlist advance.
-  function startMusic(fromStart, manual) {
-    if (!spotify) return;
-    if (unlocked && !manual) return;
-    tries++;
-    try {
-      if (fromStart) spotify.playFromStart();
-      else spotify.play();
-    } catch (_) {}
-    if (!isPlaying && !unlocked && tries < 40) setTimeout(() => startMusic(false), 400);
+  // Spotify's embed restarts the track if play() is fired repeatedly while it
+  // is still booting. Send one play() on ready, then only retry on a real user
+  // gesture, throttled - never loop or call playFromStart() automatically.
+  function requestPlay(force) {
+    if (!spotify || !ready || dismissed || !musicOn()) return;
+    if (!force && (unlocked || isPlaying)) return;
+    const nowTs = Date.now();
+    if (!force && nowTs - lastPlayAt < 800) return;
+    lastPlayAt = nowTs;
+    try { spotify.play(); } catch (_) {}
   }
 
   function mountMusic() {
@@ -106,8 +106,11 @@
     document.body.appendChild(musicBar);
 
     musicBar.querySelector('#xmClose').addEventListener('click', () => {
-      tries = 1e6;
+      dismissed = true;
+      unbindGestures();
       try { spotify && spotify.pause(); } catch (_) {}
+      isPlaying = false;
+      paintMusic();
       musicBar.classList.add('off');
     });
 
@@ -118,10 +121,11 @@
         (controller) => {
           spotify = controller;
 
-          // The embed drops early commands until it has booted, so start
-          // the track the moment it reports ready, not on page load.
+          // The embed drops early commands until it has booted, so ask it to
+          // play once when it reports ready - never before.
           controller.addListener('ready', () => {
-            if (musicOn() && !unlocked) startMusic(true);
+            ready = true;
+            if (musicOn() && !unlocked) requestPlay();
           });
 
           controller.addListener('playback_update', (e) => {
@@ -133,7 +137,7 @@
               clearTimeout(offTimer);
               isPlaying = true;
               unlocked = true;
-              tries = 1e6;   // kill any scheduled nudge for good
+              unbindGestures();
               markOn(true);
               paintMusic();
               // Sound is actually running, not merely requested.
@@ -147,8 +151,6 @@
               offTimer = setTimeout(() => { isPlaying = false; paintMusic(); }, 900);
             }
           });
-
-          if (musicOn()) startMusic();
         }
       );
     };
@@ -166,11 +168,17 @@
     }
 
     // Browsers hold audio back until the visitor touches the page, so the
-    // first gesture starts the track. After that we stay out of the way.
+    // first gesture retries play() once (throttled). After sound is live we
+    // remove the listeners entirely and stay out of the player's way.
     if (musicOn()) {
-      const kick = () => { if (!unlocked) startMusic(false); };
+      const onGesture = () => requestPlay();
+      unbindGestures = () => {
+        ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((t) =>
+          removeEventListener(t, onGesture, true)
+        );
+      };
       ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((t) =>
-        addEventListener(t, kick, { passive: true, capture: true })
+        addEventListener(t, onGesture, { passive: true, capture: true })
       );
     }
   }
@@ -287,6 +295,42 @@
   let introEl = null;
   let raf = 0;
   let closed = false;
+  let countdownTimer = 0;
+
+  function tickCountdown() {
+    const el = document.getElementById('xiCount');
+    if (!el) return;
+    const now = new Date();
+    const year = now.getFullYear();
+    const target = new Date(year, 11, 25, 0, 0, 0, 0);
+    const label = el.querySelector('.xi-count-k');
+    let end = target;
+    if (now.getMonth() === 11 && now.getDate() === 25) {
+      if (label) label.textContent = "It's Christmas Day — Merry Christmas!";
+      for (const k of ['d', 'h', 'm', 's']) {
+        const n = el.querySelector('[data-cd="' + k + '"]');
+        if (n) n.textContent = '00';
+      }
+      return;
+    }
+    if (now > target) {
+      end = new Date(year + 1, 11, 25, 0, 0, 0, 0);
+      if (label) label.textContent = 'Next Christmas arrives in';
+    } else if (label) {
+      label.textContent = 'Christmas arrives in';
+    }
+    const total = Math.max(0, Math.floor((end - now) / 1000));
+    const parts = {
+      d: Math.floor(total / 86400),
+      h: Math.floor((total % 86400) / 3600),
+      m: Math.floor((total % 3600) / 60),
+      s: total % 60,
+    };
+    for (const k of ['d', 'h', 'm', 's']) {
+      const n = el.querySelector('[data-cd="' + k + '"]');
+      if (n) n.textContent = String(parts[k]).padStart(2, '0');
+    }
+  }
 
   function stopTick() {
     if (raf) cancelAnimationFrame(raf);
@@ -366,7 +410,17 @@
           <span class="xi-orn-glass"><img src="/assets/logo-square.png" alt=""></span>
           <span class="xi-orn-shine"></span>
         </div>
-        <p class="xi-merry">Merry Christmas</p>
+        <p class="xi-merry">We wish you a Merry Christmas</p>
+        <p class="xi-wish">From all of us at Verdant Customs — may your holidays be <em>merry and bright.</em></p>
+        <div class="xi-count" id="xiCount">
+          <span class="xi-count-k">Christmas arrives in</span>
+          <div class="xi-count-grid" role="timer" aria-label="Countdown to Christmas Day">
+            <span class="xi-cd"><b data-cd="d">00</b><i>Days</i></span>
+            <span class="xi-cd"><b data-cd="h">00</b><i>Hours</i></span>
+            <span class="xi-cd"><b data-cd="m">00</b><i>Mins</i></span>
+            <span class="xi-cd"><b data-cd="s">00</b><i>Secs</i></span>
+          </div>
+        </div>
         <p class="xi-tag">Verdant Customs · Details that define style.</p>
       </section>
 
@@ -381,13 +435,18 @@
     document.documentElement.classList.add('xmas-lock');
     document.body.appendChild(introEl);
 
+    tickCountdown();
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(tickCountdown, 1000);
+
     introEl.querySelector('#xiSkip').addEventListener('click', closeIntro);
     const mbtn = introEl.querySelector('#xiMusic');
     if (mbtn) {
       mbtn.classList.toggle('playing', isPlaying);
       mbtn.addEventListener('click', () => {
         markOn(true);
-        if (!isPlaying) { tries = 0; startMusic(false, true); }
+        dismissed = false;
+        if (!isPlaying) requestPlay(true);
       });
     }
     document.addEventListener('keydown', onKey);
@@ -454,6 +513,8 @@
   function closeIntro() {
     if (!introEl || closed) return;
     closed = true;
+    clearInterval(countdownTimer);
+    countdownTimer = 0;
     stopTick();
     document.removeEventListener('keydown', onKey);
     if (params.has('intro')) {
@@ -535,7 +596,6 @@
     const open = () => {
       if (opened) return;
       opened = true;
-      if (musicOn() && !isPlaying) startMusic(true);
       if (introEl) {
         // Show frame one before dropping the hold, so the scene never
         // dips back to transparent between the two states.
