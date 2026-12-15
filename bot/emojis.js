@@ -26,7 +26,7 @@ const EMOJI = Object.freeze({
   people: "<:ui_people:1582282231291060366>",
   cart: "<:ui_cart:1582281822270652417>",
   warning: "<:warning:1582322535406772336>",
-  online: "<:online:1582322552536039426>",
+  online: "<:online:1582352450164367441>",
   events: "<:events:1582322202400002058>",
   announcements: "<:announcements:1582321954956775454>",
 });
