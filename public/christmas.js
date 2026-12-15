@@ -28,7 +28,7 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=33';
+    link.href = '/christmas.css?v=35';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
@@ -49,6 +49,7 @@
   let isPlaying = false;
   let unlocked = false;   // playback has started at least once
   let ready = false;      // Spotify controller has fired its ready event
+  let wantPlay = false;   // queued play request (e.g. click before embed ready)
   let dismissed = false;  // visitor pressed the hide-music button
   let lastPlayAt = 0;
   let offTimer = 0;
@@ -86,11 +87,16 @@
   // is still booting. Send one play() on ready, then only retry on a real user
   // gesture, throttled - never loop or call playFromStart() automatically.
   function requestPlay(force) {
-    if (!spotify || !ready || dismissed || !musicOn()) return;
+    if (dismissed || !musicOn()) return;
+    if (force) wantPlay = true;
+    // If the visitor clicks before the embed finishes booting, remember the
+    // request and send it the instant the controller is ready.
+    if (!spotify || !ready) return;
     if (!force && (unlocked || isPlaying)) return;
     const nowTs = Date.now();
-    if (!force && nowTs - lastPlayAt < 800) return;
+    if (nowTs - lastPlayAt < 700) return;
     lastPlayAt = nowTs;
+    wantPlay = false;
     try { spotify.play(); } catch (_) {}
   }
 
@@ -125,7 +131,7 @@
           // play once when it reports ready - never before.
           controller.addListener('ready', () => {
             ready = true;
-            if (musicOn() && !unlocked) requestPlay();
+            if (musicOn() && !unlocked) requestPlay(wantPlay);
           });
 
           controller.addListener('playback_update', (e) => {
@@ -171,7 +177,7 @@
     // first gesture retries play() once (throttled). After sound is live we
     // remove the listeners entirely and stay out of the player's way.
     if (musicOn()) {
-      const onGesture = () => requestPlay();
+      const onGesture = () => requestPlay(true);
       unbindGestures = () => {
         ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((t) =>
           removeEventListener(t, onGesture, true)
@@ -189,21 +195,21 @@
     <svg class="xi-car" viewBox="0 0 900 330" aria-hidden="true">
       <defs>
         <linearGradient id="vcBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#3a8f60"/>
-          <stop offset=".34" stop-color="#216345"/>
-          <stop offset=".72" stop-color="#123a27"/>
-          <stop offset="1" stop-color="#0a2418"/>
+          <stop offset="0" stop-color="#28e08a"/>
+          <stop offset=".34" stop-color="#129a63"/>
+          <stop offset=".72" stop-color="#0a5438"/>
+          <stop offset="1" stop-color="#062a1c"/>
         </linearGradient>
         <linearGradient id="vcGlass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#a9e6cb" stop-opacity=".5"/>
-          <stop offset=".45" stop-color="#153f31" stop-opacity=".92"/>
-          <stop offset="1" stop-color="#06120e" stop-opacity=".96"/>
+          <stop offset="0" stop-color="#c7ffd9" stop-opacity=".5"/>
+          <stop offset=".45" stop-color="#0f3d2b" stop-opacity=".92"/>
+          <stop offset="1" stop-color="#04120c" stop-opacity=".96"/>
         </linearGradient>
         <linearGradient id="vcGold" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#b07a18"/>
-          <stop offset=".42" stop-color="#ffe6a3"/>
-          <stop offset=".72" stop-color="#e6b64b"/>
-          <stop offset="1" stop-color="#b07a18"/>
+          <stop offset="0" stop-color="#5f8a00"/>
+          <stop offset=".42" stop-color="#eaff8a"/>
+          <stop offset=".72" stop-color="#c7fc00"/>
+          <stop offset="1" stop-color="#5f8a00"/>
         </linearGradient>
         <linearGradient id="vcSheen" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#fff" stop-opacity="0"/>
@@ -219,28 +225,28 @@
 
       <!-- wheels sit behind the body so the arches read as cut-outs -->
       <g class="xi-wheel" transform="translate(262 240)">
-        <circle r="66" fill="#040a07"/>
-        <circle r="55" fill="#0e1a14" stroke="#2b4a38" stroke-width="2.5"/>
+        <circle r="66" fill="#030805"/>
+        <circle r="55" fill="#08140d" stroke="#1d6a45" stroke-width="2.5"/>
         <g class="xi-spin">
-          <circle r="38" fill="#07110b" stroke="#3c6a4f" stroke-width="2"/>
-          <g stroke="#9ab7a5" stroke-width="4" stroke-linecap="round">
+          <circle r="38" fill="#051009" stroke="#26b873" stroke-width="2"/>
+          <g stroke="#bfe8c8" stroke-width="4" stroke-linecap="round">
             <line x1="0" y1="-30" x2="0" y2="30"/><line x1="-30" y1="0" x2="30" y2="0"/>
             <line x1="-21" y1="-21" x2="21" y2="21"/><line x1="-21" y1="21" x2="21" y2="-21"/>
           </g>
         </g>
-        <circle r="11" fill="#d9a12b"/><circle r="4.5" fill="#0b1a12"/>
+        <circle r="11" fill="#c7fc00"/><circle r="4.5" fill="#07130c"/>
       </g>
       <g class="xi-wheel" transform="translate(686 240)">
-        <circle r="66" fill="#040a07"/>
-        <circle r="55" fill="#0e1a14" stroke="#2b4a38" stroke-width="2.5"/>
+        <circle r="66" fill="#030805"/>
+        <circle r="55" fill="#08140d" stroke="#1d6a45" stroke-width="2.5"/>
         <g class="xi-spin">
-          <circle r="38" fill="#07110b" stroke="#3c6a4f" stroke-width="2"/>
-          <g stroke="#9ab7a5" stroke-width="4" stroke-linecap="round">
+          <circle r="38" fill="#051009" stroke="#26b873" stroke-width="2"/>
+          <g stroke="#bfe8c8" stroke-width="4" stroke-linecap="round">
             <line x1="0" y1="-30" x2="0" y2="30"/><line x1="-30" y1="0" x2="30" y2="0"/>
             <line x1="-21" y1="-21" x2="21" y2="21"/><line x1="-21" y1="21" x2="21" y2="-21"/>
           </g>
         </g>
-        <circle r="11" fill="#d9a12b"/><circle r="4.5" fill="#0b1a12"/>
+        <circle r="11" fill="#c7fc00"/><circle r="4.5" fill="#07130c"/>
       </g>
 
       <!-- body -->
@@ -250,35 +256,35 @@
       <path d="M186 244 L334 244 L758 244 L790 244 C806 244 818 238 822 226 L826 214 C826 228 820 240 806 244 L96 244 C96 244 96 232 96 216 L100 210 C104 228 118 238 136 244 Z" fill="#04120b" opacity=".6"/>
 
       <!-- shoulder highlight -->
-      <path d="M146 178 C300 160 560 156 782 172" stroke="#b6ebcf" stroke-opacity=".4" stroke-width="2" fill="none"/>
-      <path d="M410 96 L552 98" stroke="#c8f2dd" stroke-opacity=".3" stroke-width="2" fill="none"/>
+      <path d="M146 178 C300 160 560 156 782 172" stroke="#a8ffd0" stroke-opacity=".4" stroke-width="2" fill="none"/>
+      <path d="M410 96 L552 98" stroke="#d6ffb0" stroke-opacity=".3" stroke-width="2" fill="none"/>
 
       <!-- glass -->
       <path d="M318 150 L374 104 Q400 98 428 98 L428 150 Z" fill="url(#vcGlass)"/>
       <path d="M442 150 L442 98 L552 100 C592 108 624 126 648 148 Z" fill="url(#vcGlass)"/>
-      <path d="M455 106 L548 108 C578 115 602 128 620 142 L455 142 Z" fill="#a9e6cb" opacity=".07"/>
+      <path d="M455 106 L548 108 C578 115 602 128 620 142 L455 142 Z" fill="#c7ffd9" opacity=".07"/>
       <rect x="428" y="98" width="14" height="52" fill="#081a12"/>
-      <path d="M318 150 L374 104 Q400 98 428 98 L428 150 Z" fill="none" stroke="#7fbfa2" stroke-opacity=".35" stroke-width="1.6"/>
-      <path d="M442 150 L442 98 L552 100 C592 108 624 126 648 148 Z" fill="none" stroke="#7fbfa2" stroke-opacity=".35" stroke-width="1.6"/>
+      <path d="M318 150 L374 104 Q400 98 428 98 L428 150 Z" fill="none" stroke="#58e6a5" stroke-opacity=".35" stroke-width="1.6"/>
+      <path d="M442 150 L442 98 L552 100 C592 108 624 126 648 148 Z" fill="none" stroke="#58e6a5" stroke-opacity=".35" stroke-width="1.6"/>
 
       <!-- door seam + handle -->
-      <path d="M438 156 L438 232" stroke="#06160f" stroke-opacity=".55" stroke-width="2"/>
-      <rect x="462" y="166" width="30" height="6" rx="3" fill="#d9a12b" opacity=".85"/>
+      <path d="M438 156 L438 232" stroke="#04130b" stroke-opacity=".55" stroke-width="2"/>
+      <rect x="462" y="166" width="30" height="6" rx="3" fill="#c7fc00" opacity=".85"/>
 
       <!-- livery, wiped on in the studio scene -->
       <g class="xi-livery">
         <g clip-path="url(#vcBodyClip)">
-          <path d="M92 228 C260 208 560 204 830 216 L830 250 L92 250 Z" fill="#2f7f56" opacity=".55"/>
-          <path d="M92 222 C260 202 560 198 830 210" stroke="#9be3bd" stroke-width="1.3" fill="none" opacity=".35"/>
+          <path d="M92 228 C260 208 560 204 830 216 L830 250 L92 250 Z" fill="#1f9e5e" opacity=".55"/>
+          <path d="M92 222 C260 202 560 198 830 210" stroke="#c7fc00" stroke-width="1.3" fill="none" opacity=".35"/>
           <path d="M110 178 C330 162 560 162 812 176" stroke="url(#vcGold)" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-          <path d="M110 187 C342 173 566 173 812 185" stroke="#e6c061" stroke-width="1.1" fill="none" opacity=".6"/>
+          <path d="M110 187 C342 173 566 173 812 185" stroke="#b0e607" stroke-width="1.1" fill="none" opacity=".6"/>
           <text x="404" y="214" fill="url(#vcGold)" font-family="Outfit, ui-sans-serif, sans-serif" font-size="19" font-weight="700" letter-spacing="5">VERDANT</text>
-          <text x="406" y="227" fill="#cfe8d9" font-family="ui-monospace, monospace" font-size="6.8" letter-spacing="2.6" opacity=".72">CUSTOMS · EST. 2026</text>
+          <text x="406" y="227" fill="#d6f5c4" font-family="ui-monospace, monospace" font-size="6.8" letter-spacing="2.6" opacity=".72">CUSTOMS · EST. 2026</text>
           <g transform="translate(374 206)">
-            <circle r="17" fill="#0c2a1b" stroke="url(#vcGold)" stroke-width="2.1"/>
-            <path d="M-6.5 -7.5 L0 7.5 L6.5 -7.5" stroke="#ffe6a3" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle r="17" fill="#081a0c" stroke="url(#vcGold)" stroke-width="2.1"/>
+            <path d="M-6.5 -7.5 L0 7.5 L6.5 -7.5" stroke="#eaff8a" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <g transform="translate(748 200)" stroke="#ffe6a3" stroke-width="1.8" stroke-linecap="round" opacity=".85">
+          <g transform="translate(748 200)" stroke="#eaff8a" stroke-width="1.8" stroke-linecap="round" opacity=".85">
             <line x1="0" y1="-11" x2="0" y2="11"/><line x1="-9.5" y1="-6" x2="9.5" y2="6"/><line x1="-9.5" y1="6" x2="9.5" y2="-6"/>
             <path d="M0 -11 l3 4.5 M0 -11 l-3 4.5 M0 11 l3 -4.5 M0 11 l-3 -4.5" fill="none"/>
           </g>
@@ -286,8 +292,8 @@
       </g>
 
       <!-- lights -->
-      <path d="M806 180 q17 2 19 13 l-22 3 z" fill="#ffe6a3" opacity=".95"/>
-      <path d="M100 194 q-7 2 -6 11 l15 1 z" fill="#e05a4f" opacity=".9"/>
+      <path d="M806 180 q17 2 19 13 l-22 3 z" fill="#eaff8a" opacity=".95"/>
+      <path d="M100 194 q-7 2 -6 11 l15 1 z" fill="#ff4d6d" opacity=".9"/>
     </svg>`;
   }
 
@@ -371,11 +377,11 @@
             <span class="xi-pointer"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-3 1.6-3.9-7L4.6 19z" fill="#fff" stroke="#0b130f" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
           </div>
           <footer class="xi-layers">
-            <span class="on">Body</span><span>Gold</span><span>Snow</span><span>Decals</span>
+            <span class="on">Body</span><span>Lime</span><span>Snow</span><span>Decals</span>
             <span class="xi-zoom">100%</span>
           </footer>
         </div>
-        <p class="xi-cap">Pine. Gold. Snow. <em>Layer by layer.</em></p>
+        <p class="xi-cap">Pine. Neon. Snow. <em>Layer by layer.</em></p>
       </section>
 
       <section class="xi-sc xi-s3">
@@ -554,13 +560,14 @@
         s: 0.25 + Math.random() * 0.9,
         d: Math.random() * Math.PI * 2,
         o: 0.25 + Math.random() * 0.55,
+        lime: Math.random() < 0.22,
       }));
     }
 
     function frame() {
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#fff';
       for (const f of flakes) {
+        ctx.fillStyle = f.lime ? '#c7fc00' : '#f4f6ee';
         f.d += 0.006;
         f.y += f.s;
         f.x += Math.sin(f.d) * 0.35;
