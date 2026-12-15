@@ -1598,8 +1598,8 @@ PAGES['/orders'] = async () => {
 };
 
 /* ================= HOME ================= */
-/* Server revamp event — 48 hours from 12 Dec 2026 12:39 UTC. */
-const REVAMP_ENDS = '2026-12-14T12:39:40Z';
+/* Server revamp event - extended 36 hours from 15 Dec 2026 13:05 UTC. */
+const REVAMP_ENDS = '2026-12-17T01:05:00Z';
 let countdownTimer = null;
 function startCountdown() {
   if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
@@ -1710,7 +1710,7 @@ PAGES['/'] = async () => {
       ${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']]
         .map(([k, l], i) => `<div class="gv spot rv" style="--d:${i * .05}s"><b data-cd="${k}">00</b><span>${l}</span></div>`).join('')}
     </div>
-    <div class="gv-foot rv"><p id="revampEnded">The revamp ends <b>14 December 2026, 12:39 UTC</b>. The new roles are already connected to the website.</p>
+    <div class="gv-foot rv"><p id="revampEnded">The revamp has been extended by <b>36 hours</b> - it now ends <b>17 December 2026, 01:05 UTC</b>. The new neon-green roles are already live.</p>
       <a class="btn primary" href="https://discord.gg/verdantcustoms" target="_blank" rel="noopener">Join Now!</a></div>
   </section>
 
@@ -2160,7 +2160,7 @@ async function uploadFile(file) {
 }
 /* ================= NEWS ================= */
 const NEWS = [
-  { d: '12 Dec 2026', t: 'Server Revamp — ends in 48 hours', b: 'The server is being rebuilt: new roles, fresh channels and upgraded systems. The revamp finishes on 14 December 2026 at 12:39 UTC.', slug: 'revamp' },
+  { d: '15 Dec 2026', t: 'Server Revamp - extended for 36 more hours', b: 'The rebuild continues: the revamp now finishes on 17 December 2026 at 01:05 UTC. New neon-green roles and recoloured role icons are live, with the final channel and system updates landing before the extended deadline.', slug: 'revamp' },
   { d: '4 Dec 2026', t: "🎉 We're Officially Opening!", b: "After quite some time of planning, development and delays, we're finally ready to open our doors. Read the full opening announcement for what's next, Christmas orders and launch discounts.", slug: 'opening' },
   { d: '3 Dec 2026', t: 'The 12 Days of Winter — 14 to 25 December', b: 'Twelve servers. Twelve days. Twelve giveaways. Verdant Customs presents The 12 Days of Winter, running 14–25 December 2026. One giveaway every day, hosted by a different community — the full schedule is live in the Discord.' },
   { d: '3 Dec 2026', t: 'Operations begin this Friday', b: 'Verdant Customs starts operations on Friday, 4 December 2026. Orders open this weekend, with launch freebies and discounts for the first orders — join the Discord so you do not miss it.' },
@@ -2171,8 +2171,8 @@ const NEWS_ARTICLES = {
   revamp: {
     kicker: 'server revamp',
     blocks: [
-      { p: 'The Verdant Customs Discord is being rebuilt from the ground up. Roles, categories, channels and the systems behind them are all being replaced, and the revamp wraps up in 48 hours.' },
-      { h: '⏳ What happens in the next 48 hours' },
+      { p: 'The Verdant Customs Discord is being rebuilt from the ground up: roles, categories, channels and the systems behind them. The revamp has been extended by 36 more hours and now wraps up on 17 December 2026 at 01:05 UTC.' },
+      { h: '⏳ What happens during the extension' },
       { ul: [
         { b: 'New roles:', t: 'The full role tree is live — Executive and management ranks, oversight, support, the creative teams and course roles.' },
         { b: 'Fresh channels:', t: 'Every channel is being reorganised under the new structure, with the panels reposted in their final places.' },
@@ -2182,7 +2182,7 @@ const NEWS_ARTICLES = {
       { p: 'Signing in with Discord now syncs your new role to the website. Executives get the full staff panel, staff get the live order queue, designers get portfolio access, and everyone keeps their orders and courses.' },
       { p: 'If a rank looks wrong, sign in again or open a ticket — the site refreshes from Discord every few minutes.' },
       { h: '📌 Until it ends' },
-      { p: 'Some channels may move or briefly disappear while the rebuild finishes. Orders, support and verification stay open throughout. The revamp ends on 14 December 2026 at 12:39 UTC.' },
+      { p: 'Some channels may move or briefly disappear while the rebuild finishes. Orders, support and verification stay open throughout. The extended revamp ends on 17 December 2026 at 01:05 UTC.' },
       { signoff: 'Signed,\nVerdant Customs' },
     ],
   },
