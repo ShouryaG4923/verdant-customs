@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verdant Customs Branding — template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  2400 x 1350 branding-sheet template — recreates the "Verdant Customs Branding." sheet
+  supplied 15 December 2026. Use it as the source of truth for new banners.
+  Palette: lime #B0E607 · near-black #0E0F0A · deep forest #0A1408–#16250F · off-white #F4F6EE.
+  Render at --window-size=2400,1350 to export preview.png.
+-->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:2400px;height:1350px;overflow:hidden;background:#0E0F0A;font-family:"Outfit",sans-serif;color:#F4F6EE}
+.frame{position:absolute;inset:0;overflow:hidden;background:#0E0F0A}
+/* faint rounded tile grid on the black canvas */
+.tiles{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(244,246,238,.045) 1px, transparent 1px),linear-gradient(90deg, rgba(244,246,238,.045) 1px, transparent 1px);
+  background-size:96px 96px;-webkit-mask-image:radial-gradient(80% 80% at 50% 45%, #000 10%, transparent 82%);mask-image:radial-gradient(80% 80% at 50% 45%, #000 10%, transparent 82%)}
+.glow{position:absolute;border-radius:50%;pointer-events:none;filter:blur(60px)}
+.g1{width:900px;height:700px;left:-290px;top:-330px;background:radial-gradient(closest-side,rgba(176,230,7,.32),transparent 72%);opacity:.8}
+.g2{width:820px;height:660px;right:-280px;bottom:-380px;background:radial-gradient(closest-side,rgba(120,170,10,.28),transparent 74%);opacity:.8}
+
+.vtile{display:inline-grid;place-items:center;flex:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;line-height:1;background:linear-gradient(180deg,#c4f51f,#B0E607 55%,#9bd000);color:#0E0F0A;border-radius:28%;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18),0 12px 24px -12px rgba(0,0,0,.65)}
+.vtile.dark{background:linear-gradient(180deg,#151a11,#0E0F0A);color:#B0E607;box-shadow:inset 0 0 0 2px rgba(176,230,7,.5),0 12px 24px -12px rgba(0,0,0,.65)}
+.vtile.ghost{background:transparent;color:#B0E607;box-shadow:none}
+.vtile span{display:block;transform:translate(-2%,1%) skewX(-4deg)}
+
+/* title bar */
+.title{position:absolute;left:0;right:0;top:44px;display:flex;align-items:center;justify-content:center;gap:22px}
+.title .vtile{width:64px;height:64px;font-size:38px;border-radius:19px}
+.title b{font-size:50px;font-weight:700;letter-spacing:-.04em}
+.title b i{font-style:normal;color:#B0E607;font-weight:800}
+
+/* main layout */
+.main{position:absolute;left:84px;right:84px;top:156px;bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) 690px;gap:44px}
+.hero{position:relative;border-radius:40px;overflow:hidden;background:radial-gradient(120% 140% at 8% 0%, #14240c 0%, #0b1308 38%, #0E0F0A 68%);border:1.5px solid rgba(176,230,7,.24);box-shadow:inset 0 1px 0 rgba(244,246,238,.08),0 50px 90px -44px rgba(0,0,0,.9)}
+.hero .glow{filter:blur(52px)}
+.hero .h1{width:860px;height:720px;left:-300px;top:-330px;background:radial-gradient(closest-side,rgba(176,230,7,.52),rgba(60,110,10,.24) 48%,transparent 74%);opacity:.9}
+.hero .h2{width:760px;height:640px;right:-280px;bottom:-360px;background:radial-gradient(closest-side,rgba(120,170,10,.42),rgba(24,52,10,.28) 52%,transparent 76%);opacity:.9}
+.bokeh{position:absolute;border-radius:50%;filter:blur(18px);pointer-events:none;mix-blend-mode:screen}
+.hero .bk1{width:200px;height:200px;left:520px;top:60px;background:radial-gradient(closest-side,rgba(176,230,7,.32),transparent 72%)}
+.hero .bk2{width:110px;height:110px;left:980px;top:340px;background:radial-gradient(closest-side,rgba(210,255,80,.26),transparent 70%)}
+.hero .bk3{width:120px;height:120px;left:240px;bottom:70px;background:radial-gradient(closest-side,rgba(176,230,7,.22),transparent 72%)}
+.hero .branches{position:absolute;inset:0;width:100%;height:100%;opacity:.92;pointer-events:none}
+.hero .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.hero .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 130% at 50% 46%, transparent 40%, rgba(6,9,5,.58) 100%)}
+.hero .copy{position:absolute;left:74px;right:64px;bottom:74px;z-index:2}
+.hero .copy small{display:inline-flex;align-items:center;gap:11px;font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#c9dc93;margin-bottom:18px}
+.hero .copy small b{width:9px;height:9px;border-radius:50%;background:#B0E607;box-shadow:0 0 12px rgba(176,230,7,.9)}
+.hero h1{margin:0;font-size:236px;line-height:.8;letter-spacing:-.06em;font-weight:800;color:#F4F6EE;text-shadow:0 22px 52px rgba(0,0,0,.52)}
+.hero .sub{margin:16px 0 0;font-size:92px;line-height:1;font-weight:600;font-style:italic;letter-spacing:-.036em;color:#B0E607;filter:drop-shadow(0 12px 30px rgba(140,190,0,.24))}
+.hero .tag{margin-top:26px;display:flex;align-items:center;gap:16px;font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#a2b08b}
+.hero .tag em{display:inline-block;width:52px;height:1.5px;background:rgba(176,230,7,.65)}
+
+/* right column */
+.side{display:grid;gap:24px;align-content:start;min-width:0}
+.card{position:relative;border-radius:36px;padding:32px;overflow:hidden;background:radial-gradient(85% 100% at 88% 0%, rgba(176,230,7,.14), transparent 58%),linear-gradient(160deg,rgba(18,25,13,.9),rgba(8,11,6,.96) 64%);border:1.5px solid rgba(176,230,7,.3);box-shadow:inset 0 1px 0 rgba(244,246,238,.1),0 40px 80px -38px rgba(0,0,0,.95),0 0 70px -32px rgba(176,230,7,.32)}
+.chead{display:flex;align-items:center;gap:20px}
+.avatar{width:112px;height:112px;border-radius:50%;font-size:66px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 2.5px rgba(244,246,238,.12),0 16px 30px -12px rgba(0,0,0,.7)}
+.chead b{display:block;font-size:43px;font-weight:700;letter-spacing:-.035em;line-height:1.02;color:#F4F6EE}
+.chead b i{font-style:normal;color:#B0E607;font-weight:800}
+.chead .meta{display:flex;align-items:center;gap:12px;margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:14px;letter-spacing:.05em;color:#9baa85}
+.chead .meta .on{color:#c7e86a;display:inline-flex;align-items:center;gap:7px}
+.chead .meta .on i{width:8px;height:8px;border-radius:50%;background:#B0E607;box-shadow:0 0 9px rgba(176,230,7,.9)}
+.chead .verified{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:#B0E607;color:#0E0F0A;font-size:15px;font-weight:800;margin-left:8px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 20px}
+.stat{border-radius:18px;padding:16px 20px;background:rgba(5,8,4,.55);border:1px solid rgba(244,246,238,.08)}
+.stat b{display:block;font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1.05;color:#F4F6EE}
+.stat b i{font-style:normal;color:#B0E607;font-weight:800}
+.stat span{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8f9d78}
+.card p{margin:0 0 22px;font-size:24px;line-height:1.45;color:#c2cdb0;letter-spacing:-.01em}
+.card p b{color:#eef5df;font-weight:600}
+.cta{display:flex;align-items:center;justify-content:center;gap:14px;height:88px;border-radius:999px;background:linear-gradient(180deg,#c6f722 0%,#B0E607 58%,#9bd000 100%);color:#0E0F0A;font-size:38px;font-weight:800;letter-spacing:-.025em;border:1.5px solid rgba(244,255,190,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 22px 38px -16px rgba(176,230,7,.55)}
+.cta svg{width:30px;height:30px}
+.tiny{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#7f8c69}
+.tiny b{color:#B0E607;font-weight:500}
+
+/* logo tile treatments + palette strip */
+.kit{display:flex;gap:22px}
+.kit .box{flex:1;border-radius:30px;padding:22px 24px;background:linear-gradient(160deg,rgba(18,25,13,.82),rgba(8,11,6,.9));border:1px solid rgba(244,246,238,.08)}
+.kit .box>span{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8f9d78;margin-bottom:14px}
+.kit .tiles-row{display:flex;align-items:center;gap:16px}
+.kit .vtile{width:72px;height:72px;font-size:42px;border-radius:20px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:2px}
+.sw{border-radius:18px;padding:14px 12px 12px;background:linear-gradient(160deg,rgba(18,25,13,.82),rgba(8,11,6,.9));border:1px solid rgba(244,246,238,.08)}
+.sw i{display:block;height:36px;border-radius:11px;margin-bottom:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sw b{display:block;font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:500;letter-spacing:.04em;color:#e8eedc}
+.sw span{display:block;margin-top:2px;font-size:11px;color:#8f9d78}
+
+.credit{position:absolute;bottom:34px;font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,246,238,.42)}
+.credit.l{left:92px}
+.credit.r{right:92px}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="tiles"></div>
+  <div class="glow g1"></div><div class="glow g2"></div>
+
+  <header class="title">
+    <span class="vtile"><span>V</span></span>
+    <b>Verdant <i>Customs</i> Branding.</b>
+    <span class="vtile dark"><span>V</span></span>
+  </header>
+
+  <main class="main">
+    <!-- feature / welcome card -->
+    <section class="hero">
+      <div class="glow h1"></div><div class="glow h2"></div>
+      <div class="bokeh bk1"></div><div class="bokeh bk2"></div><div class="bokeh bk3"></div>
+      <svg class="branches" viewBox="0 0 1500 900" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.8"/></filter>
+          <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8bbd0a" stop-opacity=".55"/><stop offset="1" stop-color="#3d5a08" stop-opacity=".15"/>
+          </linearGradient>
+        </defs>
+        <g filter="url(#soft)">
+          <path d="M-50 150 C 140 122, 310 182, 520 86" fill="none" stroke="#060d05" stroke-width="26" stroke-linecap="round" opacity=".9"/>
+          <path d="M-50 143 C 140 115, 310 175, 520 79" fill="none" stroke="url(#rim)" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M120 162 C 212 236, 334 268, 482 290" fill="none" stroke="#060d05" stroke-width="13" stroke-linecap="round" opacity=".85"/>
+          <g fill="#0a1708" opacity=".92">
+            <path d="M164 140 C 126 88, 78 62, 8 52 C 60 106, 106 132, 164 140 Z"/>
+            <path d="M268 150 C 306 92, 364 62, 434 50 C 384 108, 332 140, 268 150 Z"/>
+            <path d="M362 158 C 340 104, 296 72, 230 56 C 274 112, 316 144, 362 158 Z"/>
+            <path d="M62 150 C 36 110, 0 88, -50 80 C -14 124, 24 146, 62 150 Z"/>
+            <path d="M216 212 C 172 198, 128 204, 80 228 C 130 242, 176 234, 216 212 Z"/>
+            <path d="M338 262 C 378 228, 432 216, 486 222 C 446 256, 388 270, 338 262 Z"/>
+          </g>
+          <path d="M1560 740 C 1390 770, 1220 700, 1040 800" fill="none" stroke="#060d05" stroke-width="26" stroke-linecap="round" opacity=".86"/>
+          <path d="M1560 734 C 1390 764, 1220 694, 1040 794" fill="none" stroke="url(#rim)" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+          <path d="M1380 752 C 1290 686, 1170 660, 1040 648" fill="none" stroke="#060d05" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+          <g fill="#081406" opacity=".9">
+            <path d="M1320 740 C 1352 792, 1400 820, 1466 832 C 1422 778, 1370 750, 1320 740 Z"/>
+            <path d="M1220 730 C 1182 682, 1122 660, 1052 650 C 1094 702, 1156 728, 1220 730 Z"/>
+            <path d="M1138 716 C 1164 676, 1206 652, 1264 638 C 1230 682, 1190 706, 1138 716 Z"/>
+          </g>
+        </g>
+      </svg>
+      <div class="vig"></div>
+      <div class="grain"></div>
+      <div class="copy">
+        <small><b></b> Mossy forest · lit by lime</small>
+        <h1>Welcome</h1>
+        <p class="sub">Your text goes here</p>
+        <div class="tag"><em></em><b>Details That Define Style.</b></div>
+      </div>
+    </section>
+
+    <!-- right rail -->
+    <aside class="side">
+      <section class="card">
+        <div class="chead">
+          <span class="vtile avatar"><span>V</span></span>
+          <div>
+            <b>Verdant <i>Customs</i><span class="verified">✓</span></b>
+            <div class="meta"><span class="on"><i></i> 17 online</span><span>· 121 members</span></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b><i>17</i> online</b><span>Community live</span></div>
+          <div class="stat"><b><i>121</i> members</b><span>Server stats</span></div>
+        </div>
+        <p>Short server description goes here — what your community is about and <b>why to join</b>.</p>
+        <div class="cta">Join server
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </div>
+        <div class="tiny"><span>discord.gg/<b>verdantcustoms</b></span><span>Details That Define Style.</span></div>
+      </section>
+
+      <section class="kit">
+        <div class="box">
+          <span>Logo tiles</span>
+          <div class="tiles-row">
+            <span class="vtile"><span>V</span></span>
+            <span class="vtile dark"><span>V</span></span>
+            <span class="vtile ghost"><span>V</span></span>
+          </div>
+        </div>
+        <div class="box">
+          <span>Logo lockup</span>
+          <div class="tiles-row">
+            <span class="vtile" style="width:56px;height:56px;font-size:32px;border-radius:15px"><span>V</span></span>
+            <b style="font-size:27px;font-weight:700;letter-spacing:-.035em;line-height:1.02">Verdant <i style="font-style:normal;color:#B0E607;font-weight:800">Customs</i><br><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:400;letter-spacing:.13em;text-transform:uppercase;color:#8f9d78;margin-top:6px">Branding template</small></b>
+          </div>
+        </div>
+      </section>
+
+      <section class="swatches">
+        <div class="sw"><i style="background:#B0E607"></i><b>#B0E607</b><span>Lime</span></div>
+        <div class="sw"><i style="background:#0E0F0A"></i><b>#0E0F0A</b><span>Near-black</span></div>
+        <div class="sw"><i style="background:linear-gradient(120deg,#16250F,#0A1408)"></i><b>#0A1408–#16250F</b><span>Forest</span></div>
+        <div class="sw"><i style="background:#F4F6EE"></i><b>#F4F6EE</b><span>Off-white</span></div>
+      </section>
+    </aside>
+  </main>
+
+  <span class="credit l">by @6scend</span>
+  <span class="credit r">HAVEN</span>
+</div>
+</body>
+</html>

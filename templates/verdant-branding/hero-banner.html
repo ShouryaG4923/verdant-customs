@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verdant Customs — hero banner (new branding)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  2000 x 600 hero banner — "Verdant Customs Branding." sheet (15 Dec 2026).
+  Palette: lime #B0E607 · near-black #0E0F0A · deep forest #0A1408–#16250F · off-white #F4F6EE.
+  Edit the copy below, then render at --window-size=2000,600 to export public/assets/theme-banner.png.
+-->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:2000px;height:600px;overflow:hidden;background:#0E0F0A;font-family:"Outfit",sans-serif;color:#F4F6EE}
+.frame{position:absolute;inset:0;overflow:hidden;background:
+  radial-gradient(120% 140% at 8% 0%, #14240c 0%, #0b1308 38%, #0E0F0A 68%);
+}
+/* dappled forest light / moss glow */
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+.g1{width:980px;height:700px;left:-280px;top:-260px;background:radial-gradient(closest-side,rgba(176,230,7,.5),rgba(60,110,10,.24) 48%,transparent 74%);filter:blur(46px);opacity:.85}
+.g2{width:820px;height:620px;right:-220px;bottom:-300px;background:radial-gradient(closest-side,rgba(120,170,10,.42),rgba(24,52,10,.28) 52%,transparent 76%);filter:blur(52px);opacity:.9}
+.g3{width:560px;height:520px;left:36%;top:-220px;background:radial-gradient(closest-side,rgba(176,230,7,.2),transparent 72%);filter:blur(40px)}
+.g4{width:420px;height:400px;left:58%;bottom:-200px;background:radial-gradient(closest-side,rgba(80,130,12,.34),transparent 72%);filter:blur(44px)}
+/* soft out-of-focus foliage / bokeh */
+.bokeh{position:absolute;border-radius:50%;filter:blur(16px);pointer-events:none;mix-blend-mode:screen}
+.bk1{width:150px;height:150px;left:430px;top:40px;background:radial-gradient(closest-side,rgba(176,230,7,.36),transparent 72%)}
+.bk2{width:92px;height:92px;left:330px;top:220px;background:radial-gradient(closest-side,rgba(210,255,80,.3),transparent 70%)}
+.bk3{width:210px;height:210px;left:1180px;bottom:-40px;background:radial-gradient(closest-side,rgba(120,180,10,.28),transparent 72%)}
+.bk4{width:120px;height:120px;right:520px;top:70px;background:radial-gradient(closest-side,rgba(176,230,7,.22),transparent 72%)}
+.bk5{width:80px;height:80px;left:860px;top:330px;background:radial-gradient(closest-side,rgba(190,240,40,.24),transparent 72%)}
+/* branch silhouettes, rim-lit by lime */
+.branches{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.92}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vignette{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(120% 130% at 50% 46%, transparent 42%, rgba(6,9,5,.58) 100%),
+  linear-gradient(180deg, rgba(6,9,5,.2), rgba(6,9,5,.42))}
+
+/* V tiles — three treatments from the branding sheet */
+.vtile{display:inline-grid;place-items:center;flex:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;line-height:1;background:linear-gradient(180deg,#c4f51f,#B0E607 55%,#9bd000);color:#0E0F0A;border-radius:28%;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 18px -8px rgba(0,0,0,.6)}
+.vtile.dark{background:linear-gradient(180deg,#141810,#0E0F0A);color:#B0E607;box-shadow:inset 0 0 0 1.5px rgba(176,230,7,.55),0 8px 18px -8px rgba(0,0,0,.6)}
+.vtile.ghost{background:transparent;color:#B0E607;box-shadow:none}
+.vtile span{display:block;transform:translate(-2%,1%) skewX(-4deg)}
+
+/* top bar */
+.top{position:absolute;left:64px;right:64px;top:32px;height:62px;border-radius:999px;padding:0 22px 0 12px;display:flex;align-items:center;gap:14px;
+  background:rgba(9,13,7,.62);border:1px solid rgba(244,246,238,.1);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 38px -24px rgba(0,0,0,.9)}
+.top .vtile{width:40px;height:40px;font-size:24px;border-radius:12px}
+.top b{font-size:24px;font-weight:600;letter-spacing:-.03em}
+.top b i{font-style:normal;color:#B0E607;font-weight:800}
+.top .dot{width:7px;height:7px;border-radius:50%;background:#B0E607;box-shadow:0 0 10px rgba(176,230,7,.9);margin-left:6px}
+.top .sep{flex:1}
+.top small{font-family:"JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.17em;text-transform:uppercase;color:rgba(244,246,238,.55);display:inline-flex;align-items:center;gap:9px}
+.top .pill{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#0E0F0A;background:linear-gradient(180deg,#c4f51f,#B0E607);padding:7px 13px;border-radius:999px;font-weight:600}
+
+/* copy */
+.main{position:absolute;left:64px;right:64px;top:126px;bottom:48px;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:52px;align-items:center}
+.copy{min-width:0;position:relative;padding-left:4px}
+.kick{display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#c9dc93;margin-bottom:14px}
+.kick b{width:8px;height:8px;border-radius:50%;background:#B0E607;box-shadow:0 0 12px rgba(176,230,7,.9)}
+h1{margin:0;font-size:150px;line-height:.84;letter-spacing:-.058em;font-weight:800;color:#F4F6EE;text-shadow:0 18px 44px rgba(0,0,0,.5)}
+.sub{margin:6px 0 0;font-size:56px;line-height:1;font-weight:600;font-style:italic;letter-spacing:-.032em;color:#B0E607;filter:drop-shadow(0 10px 26px rgba(140,190,0,.24))}
+.tag{margin-top:18px;display:flex;align-items:center;gap:13px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#a2b08b}
+.tag em{display:inline-block;width:44px;height:1.5px;background:rgba(176,230,7,.65)}
+.tag b{color:#d7ee88;font-weight:500}
+
+/* server info card */
+.card{position:relative;border-radius:30px;padding:22px 24px 20px;overflow:hidden;
+  background:radial-gradient(85% 100% at 88% 0%, rgba(176,230,7,.14), transparent 58%),linear-gradient(160deg,rgba(18,25,13,.88),rgba(8,11,6,.94) 64%);
+  border:1.5px solid rgba(176,230,7,.3);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:inset 0 1px 0 rgba(244,246,238,.1),0 36px 70px -34px rgba(0,0,0,.95),0 0 60px -30px rgba(176,230,7,.35)}
+.card>*{position:relative;z-index:1}
+.chead{display:flex;align-items:center;gap:15px}
+.avatar{width:78px;height:78px;border-radius:50%;font-size:46px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 2px rgba(244,246,238,.12),0 12px 24px -10px rgba(0,0,0,.7)}
+.chead .nm{min-width:0}
+.chead b{display:block;font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1.05;color:#F4F6EE;white-space:nowrap}
+.chead b i{font-style:normal;color:#B0E607;font-weight:800}
+.meta{display:flex;align-items:center;gap:14px;margin-top:6px;font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.04em;color:#9baa85;white-space:nowrap}
+.meta .on{color:#c7e86a;display:inline-flex;align-items:center;gap:6px}
+.meta .on i{width:7px;height:7px;border-radius:50%;background:#B0E607;box-shadow:0 0 8px rgba(176,230,7,.9)}
+.card p{margin:15px 0 16px;font-size:19px;line-height:1.42;color:#c2cdb0;letter-spacing:-.01em}
+.card p b{color:#eef5df;font-weight:600}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:999px;
+  background:linear-gradient(180deg,#c6f722 0%,#B0E607 58%,#9bd000 100%);color:#0E0F0A;font-size:25px;font-weight:800;letter-spacing:-.025em;
+  border:1.5px solid rgba(244,255,190,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 18px 32px -14px rgba(176,230,7,.55)}
+.cta svg{width:21px;height:21px}
+.tiny{display:flex;justify-content:space-between;gap:10px;margin-top:11px;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:#7f8c69}
+.tiny b{color:#B0E607;font-weight:500}
+
+/* sheet credits */
+.credit{position:absolute;bottom:14px;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,246,238,.36);pointer-events:none}
+.credit.l{left:70px}
+.credit.r{right:70px}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="glow g4"></div>
+  <div class="bokeh bk1"></div><div class="bokeh bk2"></div><div class="bokeh bk3"></div><div class="bokeh bk4"></div><div class="bokeh bk5"></div>
+
+  <!-- mossy forest branches, lit by lime light -->
+  <svg class="branches" viewBox="0 0 2000 600" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8bbd0a" stop-opacity=".55"/><stop offset="1" stop-color="#3d5a08" stop-opacity=".15"/>
+      </linearGradient>
+    </defs>
+    <g filter="url(#soft)">
+      <!-- left canopy -->
+      <path d="M-60 70 C 130 50, 300 110, 470 40" fill="none" stroke="#060d05" stroke-width="22" stroke-linecap="round" opacity=".9"/>
+      <path d="M-60 64 C 130 44, 300 104, 470 34" fill="none" stroke="url(#rim)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M110 78 C 190 140, 300 170, 430 196" fill="none" stroke="#060d05" stroke-width="12" stroke-linecap="round" opacity=".85"/>
+      <g fill="#0a1708" opacity=".92">
+        <path d="M150 52 C 120 6, 80 -12, 22 -16 C 66 26, 104 48, 150 52 Z"/>
+        <path d="M236 70 C 268 22, 320 2, 378 -6 C 336 40, 290 64, 236 70 Z"/>
+        <path d="M330 78 C 312 34, 276 8, 222 -4 C 258 42, 294 68, 330 78 Z"/>
+        <path d="M60 74 C 38 40, 8 22, -34 18 C -4 54, 26 72, 60 74 Z"/>
+        <path d="M190 128 C 154 116, 118 122, 78 142 C 120 154, 158 148, 190 128 Z"/>
+        <path d="M300 162 C 332 132, 378 122, 424 128 C 390 158, 342 170, 300 162 Z"/>
+      </g>
+      <g fill="none" stroke="#b0e607" stroke-opacity=".3" stroke-width="1.4">
+        <path d="M150 52 C 120 6, 80 -12, 22 -16"/><path d="M236 70 C 268 22, 320 2, 378 -6"/>
+        <path d="M330 78 C 312 34, 276 8, 222 -4"/><path d="M300 162 C 332 132, 378 122, 424 128"/>
+      </g>
+
+      <!-- bottom-right canopy behind the server card -->
+      <path d="M2060 470 C 1870 500, 1700 430, 1510 520" fill="none" stroke="#060d05" stroke-width="24" stroke-linecap="round" opacity=".85"/>
+      <path d="M2060 464 C 1870 494, 1700 424, 1510 514" fill="none" stroke="url(#rim)" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      <path d="M1880 484 C 1790 420, 1670 392, 1540 380" fill="none" stroke="#060d05" stroke-width="11" stroke-linecap="round" opacity=".8"/>
+      <g fill="#081406" opacity=".9">
+        <path d="M1820 472 C 1852 520, 1898 546, 1960 558 C 1918 506, 1868 480, 1820 472 Z"/>
+        <path d="M1720 462 C 1684 416, 1626 394, 1560 386 C 1600 436, 1660 460, 1720 462 Z"/>
+        <path d="M1640 448 C 1664 410, 1704 386, 1760 372 C 1728 414, 1690 438, 1640 448 Z"/>
+        <path d="M1680 422 C 1640 412, 1600 418, 1558 438 C 1600 450, 1646 444, 1680 422 Z"/>
+      </g>
+    </g>
+  </svg>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <header class="top">
+    <span class="vtile"><span>V</span></span>
+    <b>Verdant <i>Customs</i></b>
+    <span class="dot"></span>
+    <span class="sep"></span>
+    <small>Details That Define Style.</small>
+    <span class="pill">Branding · 2026</span>
+  </header>
+
+  <main class="main">
+    <section class="copy">
+      <span class="kick"><b></b> Roblox design studio · open for commissions</span>
+      <h1>Welcome</h1>
+      <p class="sub">to Verdant Customs.</p>
+      <div class="tag"><em></em><b>Details That Define Style.</b></div>
+    </section>
+
+    <aside class="card">
+      <div class="chead">
+        <span class="vtile avatar"><span>V</span></span>
+        <div class="nm">
+          <b>Verdant <i>Customs</i></b>
+          <div class="meta"><span class="on"><i></i> 17 online</span><span>· 121 members</span><span>· Roblox design</span></div>
+        </div>
+      </div>
+      <p>Liveries, clothing, GFX and <b>Discord builds</b> for Roblox groups that care about the details.</p>
+      <div class="cta">Join server
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </div>
+      <div class="tiny"><span>discord.gg/<b>verdantcustoms</b></span><span>Courses · Giveaways · Support</span></div>
+    </aside>
+  </main>
+
+  <span class="credit l">by @6scend</span>
+  <span class="credit r">HAVEN</span>
+</div>
+</body>
+</html>

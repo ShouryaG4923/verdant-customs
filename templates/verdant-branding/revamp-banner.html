@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verdant Customs — Server Revamp banner (new branding)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  1600 x 900 Server Revamp banner — "Verdant Customs Branding." sheet (15 Dec 2026).
+  Palette: lime #B0E607 · near-black #0E0F0A · deep forest #0A1408–#16250F · off-white #F4F6EE.
+  Edit the copy below, then render at --window-size=1600,900 to export public/assets/revamp-banner-lime.png.
+-->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#0E0F0A;font-family:"Outfit",sans-serif;color:#F4F6EE}
+.frame{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 140% at 8% 0%, #14240c 0%, #0b1308 38%, #0E0F0A 68%)}
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+.g1{width:940px;height:760px;left:-320px;top:-330px;background:radial-gradient(closest-side,rgba(176,230,7,.5),rgba(60,110,10,.24) 48%,transparent 74%);filter:blur(50px);opacity:.85}
+.g2{width:860px;height:700px;right:-300px;bottom:-360px;background:radial-gradient(closest-side,rgba(120,170,10,.42),rgba(24,52,10,.28) 52%,transparent 76%);filter:blur(54px);opacity:.9}
+.g3{width:520px;height:520px;left:40%;top:-260px;background:radial-gradient(closest-side,rgba(176,230,7,.18),transparent 72%);filter:blur(44px)}
+.bokeh{position:absolute;border-radius:50%;filter:blur(18px);pointer-events:none;mix-blend-mode:screen}
+.bk1{width:170px;height:170px;left:330px;top:130px;background:radial-gradient(closest-side,rgba(176,230,7,.32),transparent 72%)}
+.bk2{width:96px;height:96px;left:560px;top:690px;background:radial-gradient(closest-side,rgba(210,255,80,.26),transparent 70%)}
+.bk3{width:230px;height:230px;right:60px;bottom:-60px;background:radial-gradient(closest-side,rgba(120,180,10,.28),transparent 72%)}
+.bk4{width:110px;height:110px;left:1020px;top:160px;background:radial-gradient(closest-side,rgba(176,230,7,.2),transparent 72%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vignette{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(120% 130% at 50% 46%, transparent 40%, rgba(6,9,5,.6) 100%),
+  linear-gradient(180deg, rgba(6,9,5,.18), rgba(6,9,5,.46))}
+
+/* V tiles — three treatments from the branding sheet */
+.vtile{display:inline-grid;place-items:center;flex:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;line-height:1;background:linear-gradient(180deg,#c4f51f,#B0E607 55%,#9bd000);color:#0E0F0A;border-radius:28%;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18),0 10px 22px -10px rgba(0,0,0,.65)}
+.vtile.dark{background:linear-gradient(180deg,#141810,#0E0F0A);color:#B0E607;box-shadow:inset 0 0 0 1.5px rgba(176,230,7,.55),0 10px 22px -10px rgba(0,0,0,.65)}
+.vtile.ghost{background:transparent;color:#B0E607;box-shadow:none}
+.vtile span{display:block;transform:translate(-2%,1%) skewX(-4deg)}
+
+/* top bar */
+.top{position:absolute;left:56px;right:56px;top:40px;height:66px;border-radius:999px;padding:0 24px 0 13px;display:flex;align-items:center;gap:14px;
+  background:rgba(9,13,7,.62);border:1px solid rgba(244,246,238,.1);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 38px -24px rgba(0,0,0,.9)}
+.top .vtile{width:42px;height:42px;font-size:25px;border-radius:13px}
+.top b{font-size:25px;font-weight:600;letter-spacing:-.03em}
+.top b i{font-style:normal;color:#B0E607;font-weight:800}
+.top .sep{flex:1}
+.top small{font-family:"JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.17em;text-transform:uppercase;color:rgba(244,246,238,.55);display:inline-flex;align-items:center;gap:9px}
+.top small i{width:7px;height:7px;border-radius:50%;background:#B0E607;box-shadow:0 0 10px rgba(176,230,7,.9)}
+.top .pill{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#0E0F0A;background:linear-gradient(180deg,#c4f51f,#B0E607);padding:8px 14px;border-radius:999px;font-weight:600}
+
+/* main */
+.main{position:absolute;left:56px;right:56px;top:146px;bottom:62px;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.8fr);gap:44px;align-items:center}
+.copy{min-width:0;position:relative}
+.kick{display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#c9dc93;margin-bottom:18px}
+.kick b{width:8px;height:8px;border-radius:50%;background:#B0E607;box-shadow:0 0 12px rgba(176,230,7,.9)}
+h1{margin:0;font-weight:800;font-size:178px;line-height:.8;letter-spacing:-.06em;color:#F4F6EE;text-shadow:0 20px 48px rgba(0,0,0,.52)}
+h1 span{display:block}
+.sub{margin:14px 0 0;font-size:60px;line-height:1;font-weight:600;font-style:italic;letter-spacing:-.034em;color:#B0E607;filter:drop-shadow(0 10px 28px rgba(140,190,0,.24))}
+.tag{margin-top:20px;display:flex;align-items:center;gap:13px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#a2b08b}
+.tag em{display:inline-block;width:44px;height:1.5px;background:rgba(176,230,7,.65)}
+.tag b{color:#d7ee88;font-weight:500}
+
+/* right column: checks + server card */
+.side{display:grid;gap:14px;align-content:center;min-width:0}
+.checks{display:grid;gap:8px;padding:0 6px}
+.check{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:500;color:#dfe9cc;letter-spacing:-.01em}
+.check i{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;background:rgba(176,230,7,.14);border:1px solid rgba(176,230,7,.36);color:#B0E607;font-style:normal;font-size:13px;font-weight:800}
+.card{position:relative;border-radius:32px;padding:24px 26px 20px;overflow:hidden;
+  background:radial-gradient(85% 100% at 88% 0%, rgba(176,230,7,.14), transparent 58%),linear-gradient(160deg,rgba(18,25,13,.89),rgba(8,11,6,.95) 64%);
+  border:1.5px solid rgba(176,230,7,.3);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:inset 0 1px 0 rgba(244,246,238,.1),0 38px 74px -34px rgba(0,0,0,.95),0 0 64px -30px rgba(176,230,7,.35)}
+.card>*{position:relative;z-index:1}
+.chead{display:flex;align-items:center;gap:16px}
+.avatar{width:86px;height:86px;border-radius:50%;font-size:51px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 2px rgba(244,246,238,.12),0 12px 24px -10px rgba(0,0,0,.7)}
+.chead b{display:block;font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.04;color:#F4F6EE;white-space:nowrap}
+.chead b i{font-style:normal;color:#B0E607;font-weight:800}
+.chead small{display:block;margin-top:6px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#93a27c;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 14px}
+.stat{border-radius:15px;padding:11px 14px;background:rgba(5,8,4,.55);border:1px solid rgba(244,246,238,.08)}
+.stat b{display:block;font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.05;color:#F4F6EE}
+.stat b i{font-style:normal;color:#B0E607;font-weight:800}
+.stat span{display:block;margin-top:3px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#8f9d78}
+.card p{margin:0 0 15px;font-size:18px;line-height:1.42;color:#c2cdb0;letter-spacing:-.01em}
+.card p b{color:#eef5df;font-weight:600}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;height:62px;border-radius:999px;
+  background:linear-gradient(180deg,#c6f722 0%,#B0E607 58%,#9bd000 100%);color:#0E0F0A;font-size:27px;font-weight:800;letter-spacing:-.025em;
+  border:1.5px solid rgba(244,255,190,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 18px 32px -14px rgba(176,230,7,.55)}
+.cta svg{width:22px;height:22px}
+.tiny{display:flex;justify-content:space-between;gap:10px;margin-top:11px;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:#7f8c69}
+.tiny b{color:#B0E607;font-weight:500}
+
+.credit{position:absolute;bottom:15px;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,246,238,.36);pointer-events:none}
+.credit.l{left:62px}
+.credit.r{right:62px}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="bokeh bk1"></div><div class="bokeh bk2"></div><div class="bokeh bk3"></div><div class="bokeh bk4"></div>
+
+  <!-- mossy forest branches, lit by lime light -->
+  <svg class="branches" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.92">
+    <defs>
+      <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.6"/></filter>
+      <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8bbd0a" stop-opacity=".55"/><stop offset="1" stop-color="#3d5a08" stop-opacity=".15"/>
+      </linearGradient>
+    </defs>
+    <g filter="url(#soft)">
+      <!-- top-left canopy -->
+      <path d="M-50 190 C 130 160, 300 220, 500 120" fill="none" stroke="#060d05" stroke-width="26" stroke-linecap="round" opacity=".9"/>
+      <path d="M-50 183 C 130 153, 300 213, 500 113" fill="none" stroke="url(#rim)" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M120 195 C 210 270, 330 300, 470 320" fill="none" stroke="#060d05" stroke-width="13" stroke-linecap="round" opacity=".85"/>
+      <g fill="#0a1708" opacity=".92">
+        <path d="M160 178 C 124 126, 78 102, 10 92 C 60 144, 104 170, 160 178 Z"/>
+        <path d="M260 188 C 296 130, 352 102, 420 90 C 372 148, 320 178, 260 188 Z"/>
+        <path d="M350 194 C 330 142, 288 110, 224 94 C 266 150, 306 180, 350 194 Z"/>
+        <path d="M64 192 C 38 152, 2 130, -46 122 C -12 166, 24 188, 64 192 Z"/>
+        <path d="M214 244 C 172 230, 128 236, 82 260 C 130 274, 176 266, 214 244 Z"/>
+        <path d="M330 292 C 368 258, 420 246, 474 252 C 434 286, 378 300, 330 292 Z"/>
+      </g>
+      <g fill="none" stroke="#b0e607" stroke-opacity=".28" stroke-width="1.5">
+        <path d="M160 178 C 124 126, 78 102, 10 92"/><path d="M260 188 C 296 130, 352 102, 420 90"/>
+        <path d="M350 194 C 330 142, 288 110, 224 94"/><path d="M330 292 C 368 258, 420 246, 474 252"/>
+      </g>
+
+      <!-- bottom-right canopy -->
+      <path d="M1660 740 C 1490 770, 1320 700, 1140 800" fill="none" stroke="#060d05" stroke-width="26" stroke-linecap="round" opacity=".86"/>
+      <path d="M1660 734 C 1490 764, 1320 694, 1140 794" fill="none" stroke="url(#rim)" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+      <path d="M1480 752 C 1390 686, 1270 660, 1140 648" fill="none" stroke="#060d05" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+      <g fill="#081406" opacity=".9">
+        <path d="M1420 740 C 1452 792, 1500 820, 1566 832 C 1522 778, 1470 750, 1420 740 Z"/>
+        <path d="M1320 730 C 1282 682, 1222 660, 1152 650 C 1194 702, 1256 728, 1320 730 Z"/>
+        <path d="M1238 716 C 1264 676, 1306 652, 1364 638 C 1330 682, 1290 706, 1238 716 Z"/>
+      </g>
+    </g>
+  </svg>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <header class="top">
+    <span class="vtile"><span>V</span></span>
+    <b>Verdant <i>Customs</i></b>
+    <span class="sep"></span>
+    <small><i></i> Server revamp · live now</small>
+    <span class="pill">Event · 2026</span>
+  </header>
+
+  <main class="main">
+    <section class="copy">
+      <span class="kick"><b></b> Event · live now</span>
+      <h1><span>Server</span><span>Revamp</span></h1>
+      <p class="sub">The new server is live.</p>
+      <div class="tag"><em></em><b>Details That Define Style.</b></div>
+    </section>
+
+    <div class="side">
+      <div class="checks">
+        <span class="check"><i>✓</i> New roles &amp; gradients</span>
+        <span class="check"><i>✓</i> Fresh channel layout</span>
+        <span class="check"><i>✓</i> Upgraded systems</span>
+      </div>
+      <aside class="card">
+        <div class="chead">
+          <span class="vtile avatar"><span>V</span></span>
+          <div>
+            <b>Verdant <i>Customs</i></b>
+            <small>Roblox design studio · verified</small>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b><i>17</i> online</b><span>Community live</span></div>
+          <div class="stat"><b><i>121</i> members</b><span>And growing</span></div>
+        </div>
+        <p>Orders, support and verification are open with <b>fresh roles and channels</b>.</p>
+        <div class="cta">Join server
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </div>
+        <div class="tiny"><span>discord.gg/<b>verdantcustoms</b></span><span>Details That Define Style.</span></div>
+      </aside>
+    </div>
+  </main>
+
+  <span class="credit l">by @6scend</span>
+  <span class="credit r">HAVEN</span>
+</div>
+</body>
+</html>
