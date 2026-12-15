@@ -37,7 +37,7 @@ const E = Object.freeze({
   snowflakeBullet: "<:xmas_snowflake_bullet:1577935438331510934>",
   bell: "<:xmas_bell:1577577760581353515>",
   sparkle: "<:xmas_sparkle:1577577976474763264>",
-  member: "<:member:1577592952883253270>",
+  member: "<:member:1582322298180997190>",
   calendar: "<:xmas_calendar:1577577775144116224>",
   wreath: "<:xmas_wreath:1577577998117507082>",
 });
