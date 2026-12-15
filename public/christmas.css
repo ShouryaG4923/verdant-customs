@@ -392,38 +392,20 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
 .xmas-intro.run .xi-prog i{animation:xiProg 24.5s linear forwards}
 @keyframes xiProg{to{transform:scaleX(1)}}
 
-.xi-music{
-  position:absolute;z-index:8;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));
-  height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(199,252,0,.4);
-  background:rgba(199,252,0,.1);color:#dcff6a;font:500 12px/1 var(--mono);letter-spacing:.04em;
-  cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:9px;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-}
-.xi-music:hover{background:rgba(199,252,0,.2)}
-.xi-music:not(.playing){animation:xmPrompt 2.6s ease-in-out infinite}
-@keyframes xmPrompt{0%,100%{box-shadow:0 0 0 0 rgba(199,252,0,0)}50%{box-shadow:0 0 0 5px rgba(199,252,0,.15)}}
-.xi-music .b{display:none}
-.xi-music.playing .a{display:none}
-.xi-music.playing .b{display:inline}
-.xm-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
-.xm-eq i{width:2.5px;height:6px;border-radius:2px;background:currentColor}
-.xi-music.playing .xm-eq i{animation:xmEq .95s ease-in-out infinite}
-.xi-music.playing .xm-eq i:nth-child(2){animation-delay:.18s}
-.xi-music.playing .xm-eq i:nth-child(3){animation-delay:.36s}
-@keyframes xmEq{0%,100%{height:4px}50%{height:12px}}
-
-/* persistent compact Spotify bar — sits under the intro until it ends */
+/* Native Spotify bar — sits above the intro so its own play/pause/next
+   controls are always clickable and never driven by page scripts. */
 .xmas-music{
   position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));
-  z-index:6000;width:300px;max-width:calc(100vw - 32px);
+  z-index:6600;width:300px;max-width:calc(100vw - 32px);
 }
 .xmas-music.off{display:none}
+.xmas-music .xm-embed{position:relative;z-index:1}
 .xmas-music iframe{
-  display:block;width:100%!important;height:80px;border:0;border-radius:12px;
+  display:block;width:100%!important;height:80px;border:0;border-radius:12px;background:#121212;
   box-shadow:0 18px 40px -18px rgba(0,0,0,.85),0 0 0 1px rgba(199,252,0,.28),0 0 36px -16px rgba(199,252,0,.45);
 }
 .xm-close{
-  position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;
+  position:absolute;z-index:2;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;
   border:1px solid rgba(199,252,0,.25);background:#0c1b0a;color:#d3e6c2;
   font:600 13px/1 var(--body);display:grid;place-items:center;cursor:pointer;
   box-shadow:0 6px 14px rgba(0,0,0,.5);
@@ -448,12 +430,8 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
   .xi-cap{display:none}
 }
 @media (max-width:520px){
-  /* keep the two intro buttons from colliding on phones */
-  .xi-music{width:36px;padding:0;justify-content:center;gap:0}
-  .xi-music .a,.xi-music .b{display:none}
-  .xi-music.playing .b{display:none}
-  .xi-music.playing .xm-eq{display:inline-flex}
-  .xmas-music{width:min(300px,calc(100vw - 32px))}
+  /* keep the Spotify bar clear of the Skip intro button on phones */
+  .xmas-music{left:16px;right:16px;bottom:70px;width:auto;max-width:none}
   .xmas-music iframe{height:80px}
   .xi-count{padding:11px 11px 10px;max-width:calc(100vw - 28px)}
   .xi-count-grid{gap:6px}
@@ -461,9 +439,6 @@ html.xmas-lock,html.xmas-lock body{overflow:hidden!important}
   .xi-merry{font-size:clamp(23px,7vw,34px)}
   .xi-orn{width:132px;margin-top:16px}
   .xi-tag{font-size:9.5px;letter-spacing:.15em}
-}
-@media (max-width:380px){
-  .xmas-music{width:calc(100vw - 32px)}
 }
 @media (prefers-reduced-motion:reduce){
   .xmas-intro{display:none}

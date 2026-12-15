@@ -28,7 +28,7 @@
   if (!document.querySelector('link[data-xmas]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/christmas.css?v=35';
+    link.href = '/christmas.css?v=36';
     link.dataset.xmas = '1';
     document.head.appendChild(link);
   }
@@ -37,68 +37,14 @@
   const TOTAL = 24500;
 
   /* ================= music ================= */
-  // Swap MUSIC.uri for any Spotify track/album/playlist URI.
+  // Native Spotify embed — no Iframe API driving or restarting playback.
+  // The visitor controls it directly with Spotify's own play button.
   const MUSIC = {
-    uri: 'spotify:playlist:37i9dQZF1DX0Yxoavh5qJV', // Christmas Hits
-    key: 'verdant-xmas-music',
+    embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX0Yxoavh5qJV?utm_source=generator&theme=0',
     width: 300,
     height: 80,
   };
-  let spotify = null;
   let musicBar = null;
-  let isPlaying = false;
-  let unlocked = false;   // playback has started at least once
-  let ready = false;      // Spotify controller has fired its ready event
-  let wantPlay = false;   // queued play request (e.g. click before embed ready)
-  let dismissed = false;  // visitor pressed the hide-music button
-  let lastPlayAt = 0;
-  let offTimer = 0;
-  let unbindGestures = () => {};
-
-  function musicOn() {
-    try { return localStorage.getItem(MUSIC.key) !== '0'; } catch (_) { return true; }
-  }
-
-  function markOn(on) {
-    try { localStorage.setItem(MUSIC.key, on ? '1' : '0'); } catch (_) {}
-  }
-
-  function paintMusic() {
-    if (musicBar) musicBar.classList.toggle('playing', isPlaying);
-    const btn = document.getElementById('xiMusic');
-    if (btn) btn.classList.toggle('playing', isPlaying);
-  }
-
-  // The intro waits for this so picture and sound start together instead of
-  // the music crawling in a second or two behind the first frame.
-  let musicLive = false;
-  const liveWaiters = [];
-  function whenMusicLive(cb) {
-    if (musicLive) cb();
-    else liveWaiters.push(cb);
-  }
-  function musicLiveNow() {
-    if (musicLive) return;
-    musicLive = true;
-    liveWaiters.splice(0).forEach((cb) => { try { cb(); } catch (_) {} });
-  }
-
-  // Spotify's embed restarts the track if play() is fired repeatedly while it
-  // is still booting. Send one play() on ready, then only retry on a real user
-  // gesture, throttled - never loop or call playFromStart() automatically.
-  function requestPlay(force) {
-    if (dismissed || !musicOn()) return;
-    if (force) wantPlay = true;
-    // If the visitor clicks before the embed finishes booting, remember the
-    // request and send it the instant the controller is ready.
-    if (!spotify || !ready) return;
-    if (!force && (unlocked || isPlaying)) return;
-    const nowTs = Date.now();
-    if (nowTs - lastPlayAt < 700) return;
-    lastPlayAt = nowTs;
-    wantPlay = false;
-    try { spotify.play(); } catch (_) {}
-  }
 
   function mountMusic() {
     if (document.getElementById('xmasMusic')) return;
@@ -111,82 +57,22 @@
       <button class="xm-close" id="xmClose" type="button" aria-label="Hide music" title="Hide music">×</button>`;
     document.body.appendChild(musicBar);
 
+    const frame = document.createElement('iframe');
+    frame.src = MUSIC.embed;
+    frame.width = String(MUSIC.width);
+    frame.height = String(MUSIC.height);
+    frame.title = 'Verdant Customs Christmas playlist on Spotify';
+    frame.setAttribute('frameborder', '0');
+    frame.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+    frame.setAttribute('loading', 'eager');
+    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    musicBar.querySelector('#xmEmbed').appendChild(frame);
+
     musicBar.querySelector('#xmClose').addEventListener('click', () => {
-      dismissed = true;
-      unbindGestures();
-      try { spotify && spotify.pause(); } catch (_) {}
-      isPlaying = false;
-      paintMusic();
-      musicBar.classList.add('off');
+      // Removing the iframe stops playback cleanly (no hidden audio).
+      if (musicBar) musicBar.remove();
+      musicBar = null;
     });
-
-    const attach = (IFrameAPI) => {
-      IFrameAPI.createController(
-        musicBar.querySelector('#xmEmbed'),
-        { uri: MUSIC.uri, width: String(MUSIC.width), height: String(MUSIC.height) },
-        (controller) => {
-          spotify = controller;
-
-          // The embed drops early commands until it has booted, so ask it to
-          // play once when it reports ready - never before.
-          controller.addListener('ready', () => {
-            ready = true;
-            if (musicOn() && !unlocked) requestPlay(wantPlay);
-          });
-
-          controller.addListener('playback_update', (e) => {
-            const d = e && e.data;
-            if (!d) return;
-            window.__vcMusic = d;
-
-            if (!d.isPaused) {
-              clearTimeout(offTimer);
-              isPlaying = true;
-              unlocked = true;
-              unbindGestures();
-              markOn(true);
-              paintMusic();
-              // Sound is actually running, not merely requested.
-              if (!d.isBuffering && d.position > 0.12) {
-                musicLiveNow();
-              }
-            } else {
-              // A playlist pauses for a moment between tracks, so wait a
-              // beat before flipping the controls back to "Play music".
-              clearTimeout(offTimer);
-              offTimer = setTimeout(() => { isPlaying = false; paintMusic(); }, 900);
-            }
-          });
-        }
-      );
-    };
-
-    // index.html kicks the API off in <head>, so it is usually already here.
-    const q = window.__vcSpotify;
-    if (q && q.api) attach(q.api);
-    else if (q) q.cbs.push(attach);
-    else {
-      window.onSpotifyIframeApiReady = attach;
-      const s = document.createElement('script');
-      s.src = 'https://open.spotify.com/embed/iframe-api/v1';
-      s.async = true;
-      document.body.appendChild(s);
-    }
-
-    // Browsers hold audio back until the visitor touches the page, so the
-    // first gesture retries play() once (throttled). After sound is live we
-    // remove the listeners entirely and stay out of the player's way.
-    if (musicOn()) {
-      const onGesture = () => requestPlay(true);
-      unbindGestures = () => {
-        ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((t) =>
-          removeEventListener(t, onGesture, true)
-        );
-      };
-      ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((t) =>
-        addEventListener(t, onGesture, { passive: true, capture: true })
-      );
-    }
   }
 
   /* ================= the car ================= */
@@ -430,11 +316,6 @@
         <p class="xi-tag">Verdant Customs · Details that define style.</p>
       </section>
 
-      <button class="xi-music" id="xiMusic" type="button">
-        <span class="xm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="a">Play music</span>
-        <span class="b">Playing</span>
-      </button>
       <button class="xi-skip" id="xiSkip" type="button">Skip intro <span>Esc</span></button>
       <div class="xi-prog" aria-hidden="true"><i></i></div>`;
 
@@ -446,15 +327,6 @@
     countdownTimer = setInterval(tickCountdown, 1000);
 
     introEl.querySelector('#xiSkip').addEventListener('click', closeIntro);
-    const mbtn = introEl.querySelector('#xiMusic');
-    if (mbtn) {
-      mbtn.classList.toggle('playing', isPlaying);
-      mbtn.addEventListener('click', () => {
-        markOn(true);
-        dismissed = false;
-        if (!isPlaying) requestPlay(true);
-      });
-    }
     document.addEventListener('keydown', onKey);
   }
 
@@ -595,10 +467,6 @@
   // Plays on every visit, not just the first one.
   if (!reduced) {
     buildIntro();
-
-    // Hold on the brand mark until the track is genuinely running, then
-    // start the film on the same beat so picture and sound stay together.
-    // Falls through after 3.2s if the browser is blocking audio.
     let opened = false;
     const open = () => {
       if (opened) return;
@@ -611,15 +479,10 @@
         introEl.classList.remove('hold');
         introEl.classList.add('run');
       }
-      // Start the clock now, in the same frame the track goes live, so the
-      // film cannot drift behind the music if paint is delayed.
       play();
     };
-    if (musicOn()) {
-      whenMusicLive(open);
-      setTimeout(open, 3200);
-    } else {
-      open();
-    }
+    // Brief logo hold, then the film starts. Music is controlled by the
+    // native Spotify bar sitting above the intro (bottom-left).
+    setTimeout(open, 1500);
   }
 })();
