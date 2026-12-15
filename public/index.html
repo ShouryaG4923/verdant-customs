@@ -16,10 +16,14 @@
 <link rel="preconnect" href="https://embed-cdn.spotifycdn.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
-  /* The green/gold Christmas site theme is archived. Load it only with ?xmas=1. */
+  /* Christmas season runs 1 Dec - 5 Jan (or ?xmas=1 / ?xmas=0): theme, intro, snowfall, Spotify music. */
   (function () {
     try {
-      if (new URLSearchParams(location.search).get('xmas') !== '1') return;
+      var p = new URLSearchParams(location.search).get('xmas');
+      var n = new Date();
+      var on = p === '1' ? true : p === '0' ? false :
+        (n.getMonth() === 11 || (n.getMonth() === 0 && n.getDate() <= 5));
+      if (!on) return;
       document.documentElement.classList.add('xmas');
       var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/christmas.css?v=33'; l.dataset.xmas = '1'; document.head.appendChild(l);
       var q = window.__vcSpotify = { api: null, cbs: [] };
