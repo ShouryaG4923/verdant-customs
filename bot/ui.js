@@ -700,16 +700,16 @@ function discountSpinPanel() {
   const divider = () => new SeparatorBuilder().setSpacing(2).setDivider(true);
 
   const e = {
-    tree: "<:xmas_tree:1577577994052968560>",
-    gift: "<:xmas_gift:1577577812989050900>",
+    tree: "<:xmas_tree:1582337674079899698>",
+    gift: "<:xmas_gift:1582337134113587280>",
     giftBullet: "<:xmas_gift_bullet:1577935375911882893>",
     starBullet: "<:xmas_star_bullet:1577935447307591803>",
-    snowflake: "<:xmas_snowflake:1577577962755072102>",
+    snowflake: "<:xmas_snowflake:1582337566777155705>",
     snowflakeBullet: "<:xmas_snowflake_bullet:1577935438331510934>",
-    sparkle: "<:xmas_sparkle:1577577976474763264>",
+    sparkle: "<:xmas_sparkle:1582337609823289425>",
     member: "<:member:1582322298180997190>",
-    calendar: "<:xmas_calendar:1577577775144116224>",
-    wreath: "<:xmas_wreath:1577577998117507082>",
+    calendar: "<:xmas_calendar:1582336988273446912>",
+    wreath: "<:xmas_wreath:1582352035125395477>",
   };
 
   container.addTextDisplayComponents(

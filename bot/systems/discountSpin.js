@@ -26,20 +26,20 @@ const { resolveRole, FALLBACK } = require("./joinroles");
 const { logError } = require("../logging");
 
 const E = Object.freeze({
-  tree: "<:xmas_tree:1577577994052968560>",
-  gift: "<:xmas_gift:1577577812989050900>",
+  tree: "<:xmas_tree:1582337674079899698>",
+  gift: "<:xmas_gift:1582337134113587280>",
   giftBullet: "<:xmas_gift_bullet:1577935375911882893>",
-  star: "<:xmas_star:1577577981251944508>",
+  star: "<:xmas_star:1582337624633380894>",
   starBullet: "<:xmas_star_bullet:1577935447307591803>",
-  candy: "<:xmas_candy:1577577784040103936>",
-  ornament: "<:xmas_ornament:1577577915749638204>",
-  snowflake: "<:xmas_snowflake:1577577962755072102>",
+  candy: "<:xmas_candy:1582337026278039693>",
+  ornament: "<:xmas_ornament:1582337407490072647>",
+  snowflake: "<:xmas_snowflake:1582337566777155705>",
   snowflakeBullet: "<:xmas_snowflake_bullet:1577935438331510934>",
-  bell: "<:xmas_bell:1577577760581353515>",
-  sparkle: "<:xmas_sparkle:1577577976474763264>",
+  bell: "<:xmas_bell:1582336940496126022>",
+  sparkle: "<:xmas_sparkle:1582337609823289425>",
   member: "<:member:1582322298180997190>",
-  calendar: "<:xmas_calendar:1577577775144116224>",
-  wreath: "<:xmas_wreath:1577577998117507082>",
+  calendar: "<:xmas_calendar:1582336988273446912>",
+  wreath: "<:xmas_wreath:1582352035125395477>",
 });
 
 const OUTCOMES = Object.freeze([
