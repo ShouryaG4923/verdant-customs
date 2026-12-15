@@ -79,8 +79,54 @@ if (process.env.RENDER === "true" && process.env.PORT) {
         });
         return;
       }
-      if (req.url === "/api/health") {
-        return res.end(
+      /*
+       * Generic Discord API relay. This host can reach discord.com; the
+       * Singapore web service cannot, so admin work (emoji uploads) goes
+       * through here. Guarded by the same bridge key as the OAuth relay.
+       */
+      if (req.url === "/bridge/discord") {
+        const key = (process.env.BRIDGE_KEY || "").trim();
+        if (!key || req.headers["x-bridge-key"] !== key) {
+          res.statusCode = 401;
+          return res.end(JSON.stringify({ error: "unauthorized" }));
+        }
+        let raw = "";
+        req.on("data", chunk => {
+          if (raw.length + chunk.length > 200_000) {
+            res.statusCode = 413;
+            res.end(JSON.stringify({ error: "too large" }));
+            req.destroy();
+            return;
+          }
+          raw += chunk;
+        });
+        req.on("end", async () => {
+          try {
+            const { method = "GET", path: apiPath = "", body = null } = JSON.parse(raw || "{}");
+            if (!apiPath.startsWith("/")) {
+              res.statusCode = 400;
+              return res.end(JSON.stringify({ error: "path must start with /" }));
+            }
+            const upstream = await fetch(`https://discord.com/api/v10${apiPath}`, {
+              method,
+              headers: {
+                Authorization: `Bot ${process.env.DISCORD_TOKEN || ""}`,
+                "content-type": "application/json",
+              },
+              body: body ? JSON.stringify(body) : undefined,
+              signal: AbortSignal.timeout(20000),
+            });
+            const text = await upstream.text();
+            res.statusCode = upstream.status;
+            res.end(text);
+          } catch (error) {
+            res.statusCode = 502;
+            res.end(JSON.stringify({ error: error.message }));
+          }
+        });
+        return;
+      }
+      if (req.url === "/api/health") {        return res.end(
           JSON.stringify({
             ok: true,
             bot: bot.client.isReady(),
