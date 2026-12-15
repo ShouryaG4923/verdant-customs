@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verdant Giveaways — lime theme template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<!--
+  Saved "Verdant Giveaways" lime template (reference supplied 15 Dec 2026).
+  Canvas: 1600 x 900 (16:9). Edit the copy below, then screenshot at
+  --window-size=1600,900 to export a PNG.
+  Logo path is relative to this file: ../../public/assets/logo-square.png
+-->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#040603;font-family:"Outfit",sans-serif;color:#fff}
+.frame{position:absolute;inset:0;overflow:hidden;background:#040603}
+.blob{position:absolute;filter:blur(82px);border-radius:50%}
+.b1{width:960px;height:560px;left:-330px;top:-290px;background:radial-gradient(closest-side,#d9ff2e 0%,rgba(160,225,0,.65) 45%,transparent 74%)}
+.b2{width:900px;height:520px;left:-120px;top:520px;background:radial-gradient(closest-side,rgba(150,220,0,.8) 0%,rgba(75,115,0,.42) 50%,transparent 76%)}
+.b3{width:720px;height:480px;right:-180px;top:330px;background:radial-gradient(closest-side,rgba(140,205,0,.5) 0%,rgba(60,95,0,.25) 52%,transparent 76%)}
+.beams{position:absolute;inset:-14%;
+  background:repeating-linear-gradient(112deg,rgba(223,255,80,.16) 0 3px,rgba(223,255,80,0) 3px 92px);
+  -webkit-mask-image:radial-gradient(70% 86% at 16% 10%,#000 0%,transparent 82%);
+  mask-image:radial-gradient(70% 86% at 16% 10%,#000 0%,transparent 82%);
+  filter:blur(1.5px)}
+.vignette{position:absolute;inset:0;background:radial-gradient(120% 110% at 50% 50%, transparent 42%, rgba(0,0,0,.52) 100%)}
+
+/* glossy top pill */
+.bar{
+  position:absolute;left:92px;right:92px;top:62px;height:78px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(180deg,rgba(141,182,12,.96) 0%,rgba(70,96,5,.95) 48%,rgba(22,32,2,.97) 100%);
+  border:1.5px solid rgba(214,255,70,.55);
+  box-shadow:inset 0 2px 0 rgba(248,255,190,.6),inset 0 -3px 0 rgba(0,0,0,.55),0 26px 46px -24px rgba(0,0,0,.95),0 0 46px -16px rgba(199,252,0,.5);
+}
+.bar span{font-size:39px;font-weight:600;letter-spacing:-.025em;line-height:1}
+.bar i{font-style:normal;font-weight:800;color:#c7fc00}
+.bar .vmark{position:absolute;right:30px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:13px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(230,255,110,.5)}
+.bar .vmark img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* left glass panel */
+.panel{
+  position:absolute;left:92px;top:186px;width:990px;height:628px;border-radius:38px;overflow:hidden;
+  background:radial-gradient(80% 100% at 6% 4%, rgba(199,252,0,.18), transparent 58%),linear-gradient(145deg,rgba(20,29,8,.82),rgba(6,9,4,.9) 62%);
+  border:1.5px solid rgba(199,252,0,.26);
+  box-shadow:inset 0 1px 0 rgba(230,255,120,.16),0 42px 80px -40px rgba(0,0,0,.95);
+  padding:52px 56px;
+}
+.panel::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(114deg,rgba(214,255,60,.06) 0 2px,transparent 2px 64px);
+  -webkit-mask-image:radial-gradient(70% 76% at 10% 6%,#000,transparent 76%);mask-image:radial-gradient(70% 76% at 10% 6%,#000,transparent 76%)}
+.panel>*{position:relative;z-index:1}
+.big{margin:0;font-weight:800;line-height:.84;letter-spacing:-.055em}
+.big .row1{display:flex;align-items:baseline;gap:8px;font-size:146px}
+.big .row1 .num{color:#f1f6e6;text-shadow:0 14px 34px rgba(0,0,0,.45)}
+.big .row1 .cur{font-size:118px;color:#c7fc00;filter:drop-shadow(0 12px 30px rgba(180,240,0,.35))}
+.big .row2{display:block;font-size:146px;color:#f1f6e6;text-shadow:0 14px 34px rgba(0,0,0,.45);margin-top:4px}
+.big .row3{display:flex;align-items:baseline;gap:18px;margin-top:18px;font-size:112px}
+.big .row3 .n{color:#f1f6e6;text-shadow:0 14px 34px rgba(0,0,0,.45)}
+.big .row3 .t{background:linear-gradient(180deg,#e7ff55 0%,#c7fc00 55%,#9ed400 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 12px 30px rgba(170,235,0,.28))}
+.panel .foot{position:absolute;left:56px;bottom:40px;right:56px;display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:#93a27c}
+.panel .foot b{color:#c7fc00;font-weight:500}
+
+/* right join card */
+.card{
+  position:absolute;right:92px;top:236px;width:540px;border-radius:32px;padding:26px;overflow:hidden;
+  background:radial-gradient(85% 100% at 86% 0%, rgba(199,252,0,.2), transparent 58%),linear-gradient(160deg,rgba(23,32,9,.97),rgba(7,10,4,.99) 62%);
+  border:1.5px solid rgba(199,252,0,.34);
+  box-shadow:inset 0 1px 0 rgba(230,255,120,.2),0 44px 84px -34px rgba(0,0,0,.96),0 0 70px -30px rgba(180,240,0,.42);
+}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(114deg,rgba(214,255,60,.055) 0 2px,transparent 2px 58px);
+  -webkit-mask-image:radial-gradient(70% 70% at 12% 8%,#000,transparent 78%);mask-image:radial-gradient(70% 70% at 12% 8%,#000,transparent 78%)}
+.card>*{position:relative;z-index:1}
+.card-head{display:flex;align-items:center;gap:16px}
+.tile{width:86px;height:86px;border-radius:23px;overflow:hidden;flex:none;box-shadow:0 0 0 2px rgba(199,252,0,.45),0 18px 34px -12px rgba(199,252,0,.45)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.card-head b{display:block;font-size:31px;font-weight:800;letter-spacing:-.035em;line-height:1.02}
+.card-head b i{font-style:normal;color:#c7fc00}
+.card-head span{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9eae83}
+.card p{margin:20px 0 22px;font-size:21px;line-height:1.42;color:#c8d5b1;letter-spacing:-.01em}
+.card p b{color:#efffd0;font-weight:600}
+.cta{display:flex;align-items:center;justify-content:center;gap:12px;height:76px;border-radius:18px;
+  background:linear-gradient(180deg,#e0ff42 0%,#c7fc00 55%,#b4ee00 100%);color:#0a0f00;font-size:36px;font-weight:800;letter-spacing:-.03em;
+  border:1.5px solid rgba(244,255,190,.65);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 22px 38px -16px rgba(199,252,0,.65)}
+.cta svg{width:27px;height:27px}
+.tiny{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7f8e68}
+.tiny b{color:#c7fc00;font-weight:500}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="beams"></div><div class="vignette"></div>
+
+  <div class="bar">
+    <span>Verdant <i>Giveaways</i></span>
+    <span class="vmark"><img src="../../public/assets/logo-square.png" alt="Verdant"></span>
+  </div>
+
+  <div class="panel">
+    <h1 class="big">
+      <span class="row1"><span class="num">20,000</span><span class="cur">R$</span></span>
+      <span class="row2">NITRO</span>
+      <span class="row3"><span class="n">5</span><span class="t">Courses</span></span>
+    </h1>
+    <div class="foot"><span>Details That <b>Defines Style.</b></span><span>Verdant Customs</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="tile"><img src="../../public/assets/logo-square.png" alt="Verdant"></span>
+      <div><b>Verdant <i>Customs</i></b><span>Giveaways · Courses · Commissions</span></div>
+    </div>
+    <p>You have to be in <b>gg/verdantcustoms</b> to be eligible to participate in the giveaways.</p>
+    <div class="cta">Join Now!
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </div>
+    <div class="tiny"><span>discord.gg/<b>verdantcustoms</b></span><span>Details That Defines Style.</span></div>
+  </div>
+</div>
+</body>
+</html>
