@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Verdant Customs — custom liveries, clothing, GFX and Discord builds for Roblox groups. Details That Defines Style.">
-<meta property="og:title" content="Verdant Customs">
+<meta name="description" content="Verdant Customs — a Roblox design portfolio. Custom liveries, clothing, GFX and Discord builds. Details That Defines Style.">
+<meta property="og:title" content="Verdant Customs — Portfolio">
 <meta property="og:description" content="Details That Defines Style.">
-<meta property="og:image" content="/assets/banner-small.png">
-<meta name="theme-color" content="#050704">
-<title>Verdant Customs</title>
-<link rel="icon" href="/assets/logo-square.png">
+<meta property="og:image" content="/assets/banner-small-v.jpg">
+<meta name="theme-color" content="#0a1408">
+<title>Verdant Customs — Portfolio</title>
+<link rel="icon" href="/assets/logo-v.png">
+<link rel="apple-touch-icon" href="/assets/logo-v.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://open.spotify.com" crossorigin>
 <link rel="preconnect" href="https://embed-cdn.spotifycdn.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Great+Vibes&display=swap" rel="stylesheet">
 <script>
   /* Christmas season runs 1 Dec - 5 Jan (or ?xmas=1 / ?xmas=0): theme, intro, snowfall, Spotify music. */
   (function () {
@@ -941,6 +942,132 @@ footer .fnav a:hover{color:#d9ff5a}
   .auth b,.auth .rank{display:none}
   .auth{padding:0 5px;height:38px}
 }
+
+/* ============================================================
+   Verdant "brush V" identity — Dec 2026
+   Dark foliage field, lime-gradient serif "Verdant", white
+   brush-script "Customs", thin silver "Portfolio" overline.
+   ============================================================ */
+:root{
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --script:"Great Vibes","Segoe Script","Brush Script MT",cursive;
+  --disp:var(--serif);
+  --bg:#070c04; --deep:#040703; --card:#0b1206; --card-2:#121a08;
+  --fg:#f6f9ee; --fg-2:#b7c5a1; --muted:#84936d;
+  --lime-deep:#7cb800;
+}
+html{background:#060b03}
+body{
+  background:
+    radial-gradient(62vw 62vw at 90% -16%,rgba(166,226,0,.15),transparent 66%),
+    radial-gradient(46vw 46vw at -10% 20%,rgba(78,128,0,.17),transparent 68%),
+    radial-gradient(72vw 52vw at 52% 116%,rgba(20,46,5,.55),transparent 72%),
+    linear-gradient(180deg,#0a1206 0%,#060a03 48%,#040702 100%);
+  background-attachment:fixed;
+}
+html.xmas body{
+  background:
+    radial-gradient(62vw 62vw at 90% -16%,rgba(166,226,0,.16),transparent 66%),
+    radial-gradient(46vw 46vw at -10% 20%,rgba(78,128,0,.18),transparent 68%),
+    radial-gradient(72vw 52vw at 52% 116%,rgba(20,46,5,.55),transparent 72%),
+    linear-gradient(180deg,#0a1206 0%,#060a03 48%,#040702 100%);
+  background-attachment:fixed;
+}
+.aurora{
+  background:
+    radial-gradient(58vw 58vw at 86% -14%,rgba(164,224,0,.20),transparent 66%),
+    radial-gradient(44vw 44vw at -10% 24%,rgba(82,132,0,.20),transparent 68%),
+    radial-gradient(38vw 38vw at 72% 56%,rgba(34,72,9,.26),transparent 70%),
+    radial-gradient(50vw 50vw at 4% 94%,rgba(104,160,0,.14),transparent 70%),
+    radial-gradient(34vw 34vw at 98% 98%,rgba(20,44,4,.5),transparent 70%);
+}
+html.xmas .aurora{
+  background:
+    radial-gradient(58vw 58vw at 86% -14%,rgba(164,224,0,.20),transparent 66%),
+    radial-gradient(44vw 44vw at -10% 24%,rgba(82,132,0,.20),transparent 68%),
+    radial-gradient(38vw 38vw at 72% 56%,rgba(34,72,9,.26),transparent 70%),
+    radial-gradient(50vw 50vw at 4% 94%,rgba(104,160,0,.14),transparent 70%),
+    radial-gradient(34vw 34vw at 98% 98%,rgba(20,44,4,.5),transparent 70%);
+}
+.aurora::before,.aurora::after{content:"";position:absolute;border-radius:50%;filter:blur(48px);pointer-events:none}
+.aurora::before{width:46vw;height:34vw;left:-14vw;top:4vh;background:radial-gradient(closest-side,rgba(94,150,0,.32),transparent)}
+.aurora::after{width:40vw;height:30vw;right:-10vw;bottom:-8vh;background:radial-gradient(closest-side,rgba(150,210,0,.2),transparent)}
+
+/* brand lockup: mark + serif Verdant + script Customs */
+.brand{gap:10px}
+.brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 0 0 1px rgba(199,252,0,.35),0 6px 16px -6px rgba(120,190,0,.55)}
+.brand .brand-wm{display:inline-flex;align-items:baseline;gap:7px;line-height:1;min-width:0;overflow:hidden}
+.brand .brand-wm .bv{
+  font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:-.025em;
+  background:linear-gradient(180deg,#edffa6 0%,#cbfa25 42%,#a6e000 72%,#82bf00 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.45));
+}
+.brand .brand-wm .bc{font-family:var(--script);font-size:22px;color:#f6f9ee;transform:translateY(1px)}
+@media (max-width:520px){
+  .brand img{width:32px;height:32px;border-radius:9px}
+  .brand .brand-wm .bv{font-size:18px}
+  .brand .brand-wm .bc{font-size:19px}
+}
+
+/* hero: foliage slab + V watermark + wordmark typography */
+.hero{
+  background:
+    radial-gradient(48% 70% at 86% 8%,rgba(170,228,0,.16),transparent 60%),
+    radial-gradient(54% 84% at 2% 98%,rgba(72,132,0,.22),transparent 64%),
+    radial-gradient(36% 44% at 48% -6%,rgba(24,48,7,.5),transparent 72%),
+    linear-gradient(135deg,#101a07 0%,#080d04 48%,#040703 100%);
+  border-color:rgba(199,252,0,.24);
+}
+/* keep the foliage field clean — the wordmark and banner carry the mark */
+.hero .wm-top{
+  display:block;font-family:var(--body);font-weight:200;
+  font-size:clamp(14px,1.35vw,19px);line-height:1;letter-spacing:.46em;
+  text-transform:uppercase;color:#d3dbca;opacity:.9;margin-bottom:14px;padding-left:.2em;
+}
+.hero h1.wm{
+  font-family:var(--serif);font-weight:600;letter-spacing:-.035em;
+  font-size:clamp(62px,8.6vw,116px);line-height:.8;display:block;
+}
+.hero h1.wm .wm-verdant{
+  display:block;
+  background:linear-gradient(180deg,#f2ffb8 0%,#d2fb33 30%,#a9e300 62%,#7fbe00 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 16px 34px rgba(140,210,0,.28));
+}
+.hero h1.wm .wm-customs{
+  display:block;font-family:var(--script);font-weight:400;font-size:.8em;line-height:.86;
+  color:#f8fbf2;margin-top:-.02em;margin-left:1.05em;
+  text-shadow:0 14px 34px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.28);
+  transform:rotate(-1.5deg);
+}
+.hero .sub{margin-top:26px}
+.hero .sub b{color:#e8ffab;font-weight:600}
+.hero-meta .seal img{width:24px;height:24px;border-radius:7px}
+.hero-meta>span{background:rgba(0,0,0,.32);border-color:rgba(199,252,0,.16)}
+.hero-visual .stage img{aspect-ratio:16/9}
+.hero-bar{padding:0 18px;gap:8px;height:52px}
+.hero-bar .hb-v{
+  font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#efffa8,#c9f922 44%,#9ad800 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-bar .hb-c{font-family:var(--script);font-size:24px;color:#f8fbf2}
+.hero-bar img{width:30px;height:30px;border-radius:9px}
+
+/* serif section headings to match the wordmark */
+.h2{font-family:var(--serif);font-weight:600;letter-spacing:-.02em}
+.cspot h2,.server-text b{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+.footer-brand .bv{font-family:var(--serif);color:#e6ff9a}
+@media (max-width:900px){
+  .hero h1.wm{font-size:clamp(58px,11.5vw,92px)}
+  .hero .wm-top{letter-spacing:.38em}
+}
+@media (max-width:520px){
+  .hero h1.wm{font-size:clamp(54px,14vw,68px)}
+  .hero .wm-top{font-size:12.5px;margin-bottom:10px}
+  .hero .sub{margin-top:20px}
+}
 </style>
 </head>
 <body>
@@ -951,8 +1078,8 @@ footer .fnav a:hover{color:#d9ff5a}
 <div class="cur-dot" id="curDot"></div>
 <nav class="top" id="nav">
   <a class="brand" href="#/">
-    <img src="/assets/logo-square.png" alt="Verdant Customs">
-    <span>Verdant <i>Customs</i></span>
+    <img src="/assets/logo-v.png" alt="Verdant Customs">
+    <span class="brand-wm"><span class="bv">Verdant</span><span class="bc">Customs</span></span>
   </a>
   <div class="links" id="navlinks">
     <a href="#/" data-r="/">Home</a>
@@ -1641,25 +1768,26 @@ PAGES['/'] = async () => {
   <section class="hero">
     <div class="hero-copy">
       <span class="kicker"><b>●</b> open for commissions</span>
-      <h1>Details That<br><span class="shine">Defines Style.</span></h1>
-      <p class="sub">Verdant Customs builds liveries, clothing, GFX and Discord servers for Roblox groups — clean work, fast turnaround, no filler.</p>
+      <span class="wm-top">Portfolio</span>
+      <h1 class="wm"><span class="wm-verdant">Verdant</span><span class="wm-customs">Customs</span></h1>
+      <p class="sub"><b>Details That Defines Style.</b> Verdant Customs builds liveries, clothing, GFX and Discord servers for Roblox groups — clean work, fast turnaround, no filler.</p>
       <div class="row">
         <a class="btn primary magnet" href="#/courses">${ICON.book} Browse courses</a>
         <a class="btn magnet" href="#/portfolios">See portfolios</a>
         <a class="btn ghost" href="https://discord.gg/verdantcustoms" target="_blank" rel="noopener">Join Discord ↗</a>
       </div>
       <div class="hero-meta stats-row">
-        <span class="seal"><img src="/assets/logo-square.png" alt=""> ${esc(S.site_name || 'Verdant Customs')}</span>
+        <span class="seal"><img src="/assets/logo-v.png" alt=""> ${esc(S.site_name || 'Verdant Customs')}</span>
         <span><i class="dot on"></i> <b class="num" data-count="${state.courses.length}">0</b> courses live</span>
         <span><i class="dot on"></i> <b class="num" data-count="${state.portfolio.length}">0</b> portfolio pieces</span>
         <span><i class="dot on"></i> orders open</span>
       </div>
     </div>
     <div class="hero-visual">
-      <div class="hero-bar"><img src="/assets/logo-square.png" alt=""><span>Verdant <i>Customs</i></span></div>
+      <div class="hero-bar"><img src="/assets/logo-v.png" alt=""><span class="hb-v">Verdant</span><span class="hb-c">Customs</span></div>
       <div class="stage tilt">
         <a class="stage-link" href="https://discord.gg/verdantcustoms" target="_blank" rel="noopener">
-          <img src="/assets/theme-banner.png" alt="Verdant Customs - Details That Defines Style.">
+          <img src="/assets/theme-banner-v.png" alt="Verdant Customs — Portfolio. Details That Defines Style.">
         </a>
       </div>
       <div class="hero-cap"><span><i class="dot on"></i> Roblox design studio · open for commissions</span><a class="join" href="https://discord.gg/verdantcustoms" target="_blank" rel="noopener">Join Discord ↗</a></div>
@@ -1716,7 +1844,7 @@ PAGES['/'] = async () => {
   </section>
 
   <section class="server rv">
-    <img src="/assets/logo-square.png" alt="">
+    <img src="/assets/logo-v.png" alt="">
     <div class="server-text"><b>Verdant Customs Discord</b>
       <span class="sub">Orders, course access, giveaways and support — all in one place.</span></div>
     <div class="row"><a class="btn primary" href="https://discord.gg/verdantcustoms" target="_blank" rel="noopener">Join Discord ↗</a></div>
@@ -1921,7 +2049,7 @@ PAGES['/portfolios'] = async () => {
       <div class="pf rv tilt" style="--d:${Math.min(i, 8) * .05}s">
         <a class="pf-shot" href="#/portfolio/${encodeURIComponent(p.slug || p.id)}">
           ${(p.image || (p.gallery && p.gallery[0])) ? `<img src="${esc(p.image || p.gallery[0])}" alt="${esc(p.title)}">`
-            : `<div class="pf-empty"><img src="/assets/logo-square.png" alt=""><span class="mono">no image yet</span></div>`}
+            : `<div class="pf-empty"><img src="/assets/logo-v.png" alt=""><span class="mono">no image yet</span></div>`}
           <span class="tag" style="position:absolute;top:10px;left:10px;margin:0">${esc(p.category || 'Other')}</span>
           ${p.gallery && p.gallery.length ? `<span class="pf-shots">${(p.image ? 1 : 0) + p.gallery.length} shots</span>` : ''}
         </a>
@@ -1996,7 +2124,7 @@ PAGES['/portfolio'] = async () => {
     </div>
   </div>` : `<div class="pf-hero rv-s" style="margin-top:22px">
     ${item.image ? `<img src="${esc(item.image)}" alt="${esc(item.title)}">`
-      : `<div class="pf-empty"><img src="/assets/logo-square.png" alt=""><span class="mono">no image yet</span></div>`}
+      : `<div class="pf-empty"><img src="/assets/logo-v.png" alt=""><span class="mono">no image yet</span></div>`}
   </div>`}
 
   <div class="pf-head">
