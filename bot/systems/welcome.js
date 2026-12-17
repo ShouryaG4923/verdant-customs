@@ -1,53 +1,81 @@
 "use strict";
 
-const { getSetting, isEnabled } = require("../config");
-const { COLORS, brandEmbed, joinEmbed } = require("../ui");
+const { ContainerBuilder } = require("discord.js");
+const { env, getSetting, isEnabled, brandFooter } = require("../config");
+const { COLORS, brandEmbed, divider, text, v2 } = require("../ui");
 const { generalLog, logError } = require("../logging");
 
-function fillTemplate(template, member) {
+function fillTemplate(template, member, { rulesMention = "" } = {}) {
   return String(template || "")
     .replaceAll("{user}", `<@${member.id}>`)
     .replaceAll("{server}", member.guild.name)
-    .replaceAll("{membercount}", String(member.guild.memberCount));
+    .replaceAll("{membercount}", String(member.guild.memberCount))
+    .replaceAll("{rules}", rulesMention || "the rules channel");
 }
 
-async function fetchWelcomeChannel(guild) {
-  const id = getSetting("welcome_channel", "");
+async function fetchTextChannel(guild, settingKey, envChannelId) {
+  const id = getSetting(settingKey, "") || envChannelId || "";
   if (!id) return null;
   const channel =
     guild.channels.cache.get(id) || (await guild.channels.fetch(id).catch(() => null));
   return channel && channel.isTextBased() ? channel : null;
 }
 
+async function fetchWelcomeChannel(guild) {
+  return fetchTextChannel(guild, "welcome_channel", env.welcomeChannelId);
+}
+
+async function fetchRulesChannel(guild) {
+  return fetchTextChannel(guild, "rules_channel", env.rulesChannelId);
+}
+
+function welcomePayload(member, message, rulesMention) {
+  const container = new ContainerBuilder().setAccentColor(COLORS.brightGreen);
+  const lines = [
+    `**Member:** ${member} (${member.user.tag})`,
+    `**Member count:** #${member.guild.memberCount}`,
+    `**Account created:** <t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`,
+  ];
+  if (rulesMention) lines.push(`**Rules:** ${rulesMention}`);
+
+  container.addTextDisplayComponents(text(`## Welcome to ${member.guild.name}`));
+  container.addTextDisplayComponents(text(message));
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(text(lines.join("\n")));
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
+
+  return v2(container, {
+    allowedMentions: { users: [member.id], parse: [] },
+  });
+}
+
 async function handleMemberAdd(member) {
   if (!member || member.user.bot) return;
 
-  const channel = await fetchWelcomeChannel(member.guild);
-  const message = fillTemplate(
-    getSetting("welcome_message", "Welcome {user} to **{server}**!"),
-    member
-  );
+  const [channel, rulesChannel] = await Promise.all([
+    fetchWelcomeChannel(member.guild),
+    fetchRulesChannel(member.guild),
+  ]);
+  const rulesMention = rulesChannel ? `<#${rulesChannel.id}>` : "";
+  const template = getSetting("welcome_message", "Welcome {user} to **{server}**!");
+  let message = fillTemplate(template, member, { rulesMention });
+
+  if (rulesMention && !message.includes(rulesMention)) {
+    message += `\n\nPlease take a moment to read the rules in ${rulesMention}.`;
+  }
 
   if (channel) {
     await channel
-      .send({
-        embeds: [
-          joinEmbed({
-            user: member.user,
-            guild: member.guild,
-            message,
-            memberCount: member.guild.memberCount,
-          }),
-        ],
-        allowedMentions: { users: [member.id], parse: [] },
-      })
+      .send(welcomePayload(member, message, rulesMention))
       .catch(error => logError("welcome/channel", error));
   }
 
   if (isEnabled("welcome_dm_enabled", true)) {
     const dmMessage = fillTemplate(
       getSetting("welcome_dm_message", "Thanks for joining **{server}**, {user}!"),
-      member
+      member,
+      { rulesMention }
     );
     await member
       .send({

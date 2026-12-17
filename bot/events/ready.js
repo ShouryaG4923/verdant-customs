@@ -5,6 +5,7 @@ const { env, BRAND } = require("../config");
 const { applyPresence } = require("../systems/customisation");
 const giveaways = require("../systems/giveaways");
 const activity = require("../systems/activity");
+const reminders = require("../systems/reminders");
 const { logError } = require("../logging");
 
 async function registerCommands(client) {
@@ -54,6 +55,12 @@ async function execute(client) {
     await giveaways.restore(client);
   } catch (error) {
     logError("ready/restore-giveaways", error);
+  }
+
+  try {
+    reminders.restore(client);
+  } catch (error) {
+    logError("ready/restore-reminders", error);
   }
 
   activity.backfill(client).catch(error => logError("ready/activity-backfill", error));

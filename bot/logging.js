@@ -1,6 +1,13 @@
 "use strict";
 
-const { getSetting, isEnabled } = require("./config");
+const { env, getSetting, isEnabled } = require("./config");
+
+async function fetchTextChannel(guild, id) {
+  if (!guild || !id) return null;
+  const channel =
+    guild.channels.cache.get(id) || (await guild.channels.fetch(id).catch(() => null));
+  return channel && channel.isTextBased() ? channel : null;
+}
 
 /**
  * Fetch a configured log channel. Returns null when the setting is missing,
@@ -12,9 +19,8 @@ async function resolveLogChannel(guild, settingKey, fallbackSettingKey = null) {
   for (const key of candidates) {
     const id = getSetting(key, "");
     if (!id) continue;
-    const channel =
-      guild.channels.cache.get(id) || (await guild.channels.fetch(id).catch(() => null));
-    if (channel && channel.isTextBased()) return channel;
+    const channel = await fetchTextChannel(guild, id);
+    if (channel) return channel;
   }
   return null;
 }
@@ -63,6 +69,26 @@ async function verificationLog(guild, embed) {
   return sendTo(guild, "verify_log_channel", embed, "log_channel");
 }
 
+/*
+ * Purge logs use the dedicated purge log channel when set, then the
+ * LOG_CHANNEL_ID env fallback, then the general / infraction log channels.
+ */
+async function purgeLog(guild, payload) {
+  if (!guild) return null;
+  const candidates = [
+    getSetting("purge_log_channel", ""),
+    env.logChannelId,
+    getSetting("log_channel", ""),
+    getSetting("infraction_log_channel", ""),
+  ].filter(Boolean);
+
+  for (const id of candidates) {
+    const channel = await fetchTextChannel(guild, id);
+    if (channel) return safeSend(channel, payload);
+  }
+  return null;
+}
+
 function logError(context, error) {
   const message = error && error.stack ? error.stack : String(error);
   console.error(`[${context}] ${message}`);
@@ -79,5 +105,6 @@ module.exports = {
   promotionLog,
   blacklistLog,
   verificationLog,
+  purgeLog,
   logError,
 };

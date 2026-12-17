@@ -1,14 +1,19 @@
 "use strict";
 
-const { MessageFlags, PermissionFlagsBits } = require("discord.js");
+const { ContainerBuilder, MessageFlags, PermissionFlagsBits } = require("discord.js");
 const db = require("../db");
+const { brandFooter } = require("../config");
 const {
   COLORS,
   brandEmbed,
+  divider,
   infractionLogEmbed,
   parseDuration,
   respondError,
   respondSuccess,
+  text,
+  truncate,
+  v2Ephemeral,
 } = require("../ui");
 const { isAdmin, isStaff } = require("../permissions");
 const { infractionLog, logError } = require("../logging");
@@ -144,4 +149,105 @@ async function runInfraction(interaction, { user, type, reason, duration }) {
   );
 }
 
-module.exports = { runInfraction };
+async function showWarnings(interaction, user) {
+  const guild = interaction.guild;
+  if (!guild) return respondError(interaction, "Warnings can only be viewed inside a server.");
+  if (!user) return respondError(interaction, "Choose a member to check.");
+
+  const self = user.id === interaction.user.id;
+  if (!self && !isStaff(interaction.member)) {
+    return respondError(interaction, "You need the configured staff role to view another member's warnings.");
+  }
+
+  const warnings = db.infractions.warningsFor(guild.id, user.id, 10);
+  const container = new ContainerBuilder().setAccentColor(
+    warnings.length ? COLORS.deepGreen : COLORS.brightGreen
+  );
+  container.addTextDisplayComponents(text(`## Warnings for ${truncate(user.tag, 100)}`));
+  container.addTextDisplayComponents(
+    text(`**Member:** ${user} (${user.id})\n**Showing:** ${warnings.length} latest warning${warnings.length === 1 ? "" : "s"}`)
+  );
+  container.addSeparatorComponents(divider());
+
+  if (!warnings.length) {
+    container.addTextDisplayComponents(text("No warnings are recorded for this member."));
+  } else {
+    for (const warning of warnings) {
+      const seconds = Math.floor(warning.created_at / 1000);
+      container.addTextDisplayComponents(
+        text(
+          [
+            `**Warning #${warning.id}** • <t:${seconds}:F> (<t:${seconds}:R>)`,
+            `**Moderator:** <@${warning.moderator_id}>`,
+            `**Reason:** ${truncate(warning.reason, 500)}`,
+          ].join("\n")
+        )
+      );
+    }
+  }
+
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
+  return interaction.reply(v2Ephemeral(container));
+}
+
+async function showTimeouts(interaction) {
+  const guild = interaction.guild;
+  if (!guild) return respondError(interaction, "Timeouts can only be viewed inside a server.");
+  if (!isStaff(interaction.member)) {
+    return respondError(interaction, "You need the configured staff role to view active timeouts.");
+  }
+
+  let members;
+  try {
+    members = await guild.members.fetch({ time: 15_000 });
+  } catch (error) {
+    logError("infractions/timeouts-fetch", error);
+    members = guild.members.cache;
+  }
+
+  const now = Date.now();
+  const timedOut = [...members.values()]
+    .filter(member => {
+      if (typeof member.isCommunicationDisabled === "function") {
+        return member.isCommunicationDisabled();
+      }
+      const until = member.communicationDisabledUntilTimestamp;
+      return Boolean(until && until > now);
+    })
+    .sort(
+      (a, b) =>
+        (a.communicationDisabledUntilTimestamp || 0) -
+        (b.communicationDisabledUntilTimestamp || 0)
+    );
+
+  const shown = timedOut.slice(0, 25);
+  const container = new ContainerBuilder().setAccentColor(
+    timedOut.length ? COLORS.deepGreen : COLORS.brightGreen
+  );
+  container.addTextDisplayComponents(text("## Active Timeouts"));
+  container.addTextDisplayComponents(
+    text(
+      timedOut.length
+        ? `**Members timed out:** ${timedOut.length}${timedOut.length > shown.length ? ` (showing ${shown.length})` : ""}`
+        : "No members are currently timed out."
+    )
+  );
+  container.addSeparatorComponents(divider());
+
+  for (const member of shown) {
+    const until = member.communicationDisabledUntilTimestamp || null;
+    const untilText = until
+      ? `until <t:${Math.floor(until / 1000)}:F> (<t:${Math.floor(until / 1000)}:R>)`
+      : "until an unknown time";
+    container.addTextDisplayComponents(
+      text(`**${member.user.tag}** (${member}) ${untilText}`)
+    );
+  }
+
+  container.addSeparatorComponents(divider());
+  container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
+  return interaction.reply(v2Ephemeral(container));
+}
+
+module.exports = { runInfraction, showWarnings, showTimeouts };

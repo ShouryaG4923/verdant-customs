@@ -202,6 +202,40 @@ db.exec(`
     created_at        INTEGER NOT NULL,
     decided_at        INTEGER
   );
+
+  CREATE TABLE IF NOT EXISTS reminders (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id   TEXT NOT NULL,
+    channel_id TEXT,
+    user_id    TEXT NOT NULL,
+    message    TEXT NOT NULL,
+    remind_at  INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    delivered  INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS idx_reminders_pending
+    ON reminders (delivered, remind_at);
+
+  CREATE TABLE IF NOT EXISTS polls (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id   TEXT NOT NULL,
+    channel_id TEXT NOT NULL,
+    message_id TEXT,
+    author_id  TEXT NOT NULL,
+    question   TEXT NOT NULL,
+    options    TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS poll_votes (
+    poll_id      INTEGER NOT NULL REFERENCES polls (id) ON DELETE CASCADE,
+    user_id      TEXT NOT NULL,
+    option_index INTEGER NOT NULL,
+    created_at   INTEGER NOT NULL,
+    PRIMARY KEY (poll_id, user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_poll_votes_poll
+    ON poll_votes (poll_id);
 `);
 
 /*
@@ -257,6 +291,7 @@ const DEFAULT_SETTINGS = {
   status_text: "over Verdant Customs",
 
   welcome_channel: "",
+  rules_channel: "",
   welcome_message:
     "Welcome {user} to **{server}**! You are member **#{membercount}**.\n\nTake a look around, check out our portfolio and open a ticket if you need anything.",
   welcome_dm_enabled: "1",
@@ -272,6 +307,7 @@ const DEFAULT_SETTINGS = {
   blacklist_log_channel: "",
   verify_log_channel: "",
   log_channel: "",
+  purge_log_channel: "",
   activity_channel: "",
   logging_enabled: "1",
   feedback_channel: "",
@@ -725,6 +761,11 @@ const stmtInsertInfraction = db.prepare(`
 const stmtInfractionsFor = db.prepare(`
   SELECT * FROM infractions WHERE guild_id = ? AND user_id = ? ORDER BY created_at DESC LIMIT ?
 `);
+const stmtWarningsFor = db.prepare(`
+  SELECT * FROM infractions
+  WHERE guild_id = ? AND user_id = ? AND type IN ('warn', 'warning')
+  ORDER BY created_at DESC LIMIT ?
+`);
 
 const infractions = {
   add({ guildId, userId, moderatorId, type, reason }) {
@@ -732,6 +773,9 @@ const infractions = {
   },
   forUser(guildId, userId, limit = 10) {
     return stmtInfractionsFor.all(guildId, userId, limit);
+  },
+  warningsFor(guildId, userId, limit = 10) {
+    return stmtWarningsFor.all(guildId, userId, limit);
   },
 };
 
@@ -974,6 +1018,151 @@ const discountSpins = {
   },
 };
 
+/* ---------------------------------------------------------------- reminders */
+
+const stmtInsertReminder = db.prepare(`
+  INSERT INTO reminders (guild_id, channel_id, user_id, message, remind_at, created_at)
+  VALUES (?, ?, ?, ?, ?, ?)
+`);
+const stmtPendingReminders = db.prepare(
+  "SELECT * FROM reminders WHERE delivered = 0 ORDER BY remind_at ASC"
+);
+const stmtMarkReminderDelivered = db.prepare("UPDATE reminders SET delivered = 1 WHERE id = ?");
+
+const reminders = {
+  add({ guildId, channelId, userId, message, remindAt }) {
+    const createdAt = Date.now();
+    const info = stmtInsertReminder.run(
+      guildId,
+      channelId || null,
+      userId,
+      message,
+      remindAt,
+      createdAt
+    );
+    return {
+      id: info.lastInsertRowid,
+      guildId,
+      channelId: channelId || null,
+      userId,
+      message,
+      remindAt,
+      createdAt,
+    };
+  },
+  pending() {
+    return stmtPendingReminders.all().map(row => ({
+      id: row.id,
+      guildId: row.guild_id,
+      channelId: row.channel_id,
+      userId: row.user_id,
+      message: row.message,
+      remindAt: row.remind_at,
+      createdAt: row.created_at,
+    }));
+  },
+  markDelivered(id) {
+    stmtMarkReminderDelivered.run(id);
+  },
+};
+
+/* -------------------------------------------------------------------- polls */
+
+const stmtInsertPoll = db.prepare(`
+  INSERT INTO polls (guild_id, channel_id, author_id, question, options, created_at)
+  VALUES (?, ?, ?, ?, ?, ?)
+`);
+const stmtPollSetMessage = db.prepare("UPDATE polls SET message_id = ? WHERE id = ?");
+const stmtPollGet = db.prepare("SELECT * FROM polls WHERE id = ?");
+const stmtPollVoteGet = db.prepare(
+  "SELECT option_index FROM poll_votes WHERE poll_id = ? AND user_id = ?"
+);
+const stmtPollVoteSet = db.prepare(`
+  INSERT INTO poll_votes (poll_id, user_id, option_index, created_at)
+  VALUES (?, ?, ?, ?)
+  ON CONFLICT(poll_id, user_id) DO UPDATE SET
+    option_index = excluded.option_index,
+    created_at = excluded.created_at
+`);
+const stmtPollVoteRemove = db.prepare(
+  "DELETE FROM poll_votes WHERE poll_id = ? AND user_id = ?"
+);
+const stmtPollCounts = db.prepare(`
+  SELECT option_index, COUNT(*) AS count
+  FROM poll_votes WHERE poll_id = ?
+  GROUP BY option_index
+`);
+
+const polls = {
+  create({ guildId, channelId, authorId, question, options }) {
+    const createdAt = Date.now();
+    const info = stmtInsertPoll.run(
+      guildId,
+      channelId,
+      authorId,
+      question,
+      JSON.stringify(options),
+      createdAt
+    );
+    return {
+      id: info.lastInsertRowid,
+      guildId,
+      channelId,
+      messageId: null,
+      authorId,
+      question,
+      options,
+      createdAt,
+    };
+  },
+  setMessage(id, messageId) {
+    stmtPollSetMessage.run(messageId, id);
+  },
+  get(id) {
+    const row = stmtPollGet.get(id);
+    if (!row) return null;
+    let options = [];
+    try {
+      const parsed = JSON.parse(row.options);
+      if (Array.isArray(parsed)) options = parsed.map(String);
+    } catch {
+      options = [];
+    }
+    return {
+      id: row.id,
+      guildId: row.guild_id,
+      channelId: row.channel_id,
+      messageId: row.message_id,
+      authorId: row.author_id,
+      question: row.question,
+      options,
+      createdAt: row.created_at,
+    };
+  },
+  vote(pollId, userId, optionIndex) {
+    const existing = stmtPollVoteGet.get(pollId, userId);
+    if (existing && Number(existing.option_index) === optionIndex) {
+      stmtPollVoteRemove.run(pollId, userId);
+      return "removed";
+    }
+    stmtPollVoteSet.run(pollId, userId, optionIndex, Date.now());
+    return existing ? "changed" : "added";
+  },
+  results(pollId, userId = null) {
+    const counts = {};
+    for (const row of stmtPollCounts.all(pollId)) {
+      counts[row.option_index] = Number(row.count);
+    }
+    const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+    const vote = userId ? stmtPollVoteGet.get(pollId, userId) : null;
+    return {
+      counts,
+      total,
+      userChoice: vote ? Number(vote.option_index) : null,
+    };
+  },
+};
+
 module.exports = {
   db,
   DB_PATH,
@@ -992,4 +1181,6 @@ module.exports = {
   qc,
   showcase,
   discountSpins,
+  reminders,
+  polls,
 };

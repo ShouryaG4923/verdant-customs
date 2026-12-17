@@ -17,16 +17,24 @@ const env = {
   // Prefer the explicit server id; fall back to the legacy GUILD_ID name.
   guildId: (process.env.DISCORD_GUILD_ID || process.env.GUILD_ID || "").trim(),
   port: Number.parseInt(process.env.PORT || "3000", 10) || 3000,
+  // Optional env fallbacks for channel IDs. /setup settings take priority.
+  welcomeChannelId: (process.env.WELCOME_CHANNEL_ID || "").trim(),
+  rulesChannelId: (process.env.RULES_CHANNEL_ID || "").trim(),
+  logChannelId: (process.env.LOG_CHANNEL_ID || "").trim(),
+  spotifyClientId: (process.env.SPOTIFY_CLIENT_ID || "").trim(),
+  spotifyClientSecret: (process.env.SPOTIFY_CLIENT_SECRET || "").trim(),
 };
 
 const CHANNEL_SETTINGS = Object.freeze({
   join: { key: "welcome_channel", label: "Join / welcome" },
+  rules: { key: "rules_channel", label: "Rules" },
   "ticket-log": { key: "ticket_log_channel", label: "Ticket log" },
   "order-log": { key: "order_log_channel", label: "Order log" },
   "infraction-log": { key: "infraction_log_channel", label: "Infraction log" },
   "promotion-log": { key: "promotion_log_channel", label: "Promotion log" },
   "blacklist-log": { key: "blacklist_log_channel", label: "Blacklist log" },
   "general-log": { key: "log_channel", label: "General event log" },
+  "purge-log": { key: "purge_log_channel", label: "Purge log" },
   "verify-log": { key: "verify_log_channel", label: "Verification log" },
   feedback: { key: "feedback_channel", label: "Feedback" },
   suggestions: { key: "suggestions_channel", label: "Suggestions" },
