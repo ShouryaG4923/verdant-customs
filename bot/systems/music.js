@@ -121,6 +121,9 @@ function playNext(session) {
   session.current = next;
   clearIdle(session);
   killFfmpeg(session);
+  console.log(
+    `[music] Playing "${next.title} — ${next.artist}" in guild ${session.guildId} (channel ${session.channelId}).`
+  );
 
   const ffmpeg = spawnPcm(next.previewUrl);
   session.ffmpeg = ffmpeg;
@@ -161,6 +164,11 @@ function attachSessionEvents(session) {
   player.on(AudioPlayerStatus.Idle, () => {
     if (session.destroyed) return;
     if (session.ffmpeg) killFfmpeg(session);
+    if (session.current) {
+      console.log(
+        `[music] Finished "${session.current.title} — ${session.current.artist}" in guild ${session.guildId}.`
+      );
+    }
     session.current = null;
     if (session.queue.length > 0) playNext(session);
     else scheduleIdleLeave(session);
@@ -304,6 +312,7 @@ async function handlePlay(interaction, token) {
       destroyed: false,
     };
     attachSessionEvents(session);
+    connection.subscribe(player);
     sessions.set(guild.id, session);
 
     try {

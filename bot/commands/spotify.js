@@ -10,9 +10,9 @@ const data = new SlashCommandBuilder()
   .addStringOption(option =>
     option
       .setName("query")
-      .setDescription("Song, artist or album to search for")
+      .setDescription("Song, artist, album or a pasted Spotify link")
       .setRequired(false)
-      .setMaxLength(200)
+      .setMaxLength(500)
   )
   .addUserOption(option =>
     option
