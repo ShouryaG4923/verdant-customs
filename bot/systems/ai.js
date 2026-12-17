@@ -17,7 +17,7 @@ const PROVIDERS = Object.freeze({
     models: () =>
       env.aiModel
         ? [env.aiModel]
-        : ["gemini-2.5-flash", "gemini-2.0-flash"],
+        : ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"],
   },
   groq: {
     key: () => env.groqApiKey,
@@ -81,30 +81,42 @@ async function geminiChat(apiKey, models, system, messages) {
   let lastError = null;
   for (let index = 0; index < models.length; index += 1) {
     const model = models[index];
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: system }] },
-          contents,
-          generationConfig: { temperature: 0.8, maxOutputTokens: 900 },
-        }),
-        signal: AbortSignal.timeout(30_000),
-      }
-    );
+    const hasFallback = index < models.length - 1;
+    let response;
+    try {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: system }] },
+            contents,
+            generationConfig: { temperature: 0.8, maxOutputTokens: 900 },
+          }),
+          signal: AbortSignal.timeout(30_000),
+        }
+      );
+    } catch (error) {
+      lastError = error;
+      if (hasFallback) continue;
+      throw error;
+    }
 
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
       lastError = new Error(
         `Gemini request failed (HTTP ${response.status}): ${detail.slice(0, 300)}`
       );
-      const hasFallback = index < models.length - 1;
-      if (hasFallback && (response.status === 400 || response.status === 404)) continue;
+      const retryable =
+        response.status === 400 ||
+        response.status === 404 ||
+        response.status === 429 ||
+        response.status >= 500;
+      if (hasFallback && retryable) continue;
       throw lastError;
     }
 
@@ -118,7 +130,9 @@ async function geminiChat(apiKey, models, system, messages) {
         payload.candidates?.[0]?.finishReason ||
         payload.promptFeedback?.blockReason ||
         "empty response";
-      throw new Error(`Gemini returned no text (${reason}).`);
+      lastError = new Error(`Gemini returned no text (${reason}).`);
+      if (hasFallback) continue;
+      throw lastError;
     }
     return text;
   }
