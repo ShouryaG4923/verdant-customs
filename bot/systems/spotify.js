@@ -2,6 +2,8 @@
 
 const {
   ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   ContainerBuilder,
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
@@ -17,6 +19,7 @@ const {
   v2,
 } = require("../ui");
 const { logError } = require("../logging");
+const musicPending = require("./musicPending");
 
 const SPOTIFY_ACCENT = 0x1db954;
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
@@ -207,8 +210,21 @@ function trackContainer(track, query, { note = "" } = {}) {
   if (trackUrl && searchUrl(query) !== trackUrl) {
     row.addComponents(linkButton("Search more", searchUrl(query)));
   }
-  if (track.catalog && track.preview_url) {
-    row.addComponents(linkButton("30s preview", track.preview_url));
+  if (
+    track.preview_url &&
+    /^https?:\/\//i.test(track.preview_url)
+  ) {
+    const token = musicPending.add({
+      title: truncate(track.name || "Spotify Track", 150),
+      artist: truncate(artists || "Unknown artist", 150),
+      previewUrl: track.preview_url,
+    });
+    row.addComponents(
+      new ButtonBuilder()
+        .setCustomId(`music:play:${token}`)
+        .setLabel("Play in VC")
+        .setStyle(ButtonStyle.Success)
+    );
   }
   container.addActionRowComponents(row);
   container.addTextDisplayComponents(text(`-# ${brandFooter()}`));

@@ -17,6 +17,7 @@ const showcase = require("../systems/showcase");
 const eventApplications = require("../systems/eventApplications");
 const discountSpin = require("../systems/discountSpin");
 const polls = require("../systems/polls");
+const music = require("../systems/music");
 
 /*
  * After a gateway resume Discord can replay INTERACTION_CREATE, and discord.js
@@ -71,6 +72,7 @@ async function route(interaction, client) {
     if (scope === "event") return eventApplications.handleButton(interaction);
     if (scope === "spin") return discountSpin.handleButton(interaction);
     if (scope === "poll") return polls.handleButton(interaction);
+    if (scope === "music") return music.handleButton(interaction);
     return undefined;
   }
 
