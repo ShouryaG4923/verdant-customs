@@ -23,6 +23,13 @@ const env = {
   logChannelId: (process.env.LOG_CHANNEL_ID || "").trim(),
   spotifyClientId: (process.env.SPOTIFY_CLIENT_ID || "").trim(),
   spotifyClientSecret: (process.env.SPOTIFY_CLIENT_SECRET || "").trim(),
+  // Optional AI chat provider. Any one key enables /ai and @mention replies.
+  aiProvider: (process.env.AI_PROVIDER || "").trim().toLowerCase(),
+  geminiApiKey: (process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "").trim(),
+  groqApiKey: (process.env.GROQ_API_KEY || "").trim(),
+  openrouterApiKey: (process.env.OPENROUTER_API_KEY || "").trim(),
+  openaiApiKey: (process.env.OPENAI_API_KEY || "").trim(),
+  aiModel: (process.env.AI_MODEL || "").trim(),
 };
 
 const CHANNEL_SETTINGS = Object.freeze({

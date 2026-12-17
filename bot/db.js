@@ -236,6 +236,19 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_poll_votes_poll
     ON poll_votes (poll_id);
+
+  CREATE TABLE IF NOT EXISTS ai_messages (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id   TEXT NOT NULL,
+    channel_id TEXT NOT NULL,
+    role       TEXT NOT NULL,
+    user_id    TEXT,
+    user_name  TEXT,
+    content    TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_ai_messages_channel
+    ON ai_messages (guild_id, channel_id, id);
 `);
 
 /*
@@ -1163,6 +1176,67 @@ const polls = {
   },
 };
 
+/* --------------------------------------------------------------- ai memory */
+
+const stmtAiInsert = db.prepare(`
+  INSERT INTO ai_messages (guild_id, channel_id, role, user_id, user_name, content, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?)
+`);
+const stmtAiHistory = db.prepare(`
+  SELECT * FROM ai_messages
+  WHERE guild_id = ? AND channel_id = ?
+  ORDER BY id DESC
+  LIMIT ?
+`);
+const stmtAiPrune = db.prepare(`
+  DELETE FROM ai_messages
+  WHERE guild_id = ? AND channel_id = ?
+    AND id NOT IN (
+      SELECT id FROM ai_messages
+      WHERE guild_id = ? AND channel_id = ?
+      ORDER BY id DESC
+      LIMIT ?
+    )
+`);
+const stmtAiClear = db.prepare(
+  "DELETE FROM ai_messages WHERE guild_id = ? AND channel_id = ?"
+);
+
+const ai = {
+  history(guildId, channelId, limit = 20) {
+    return stmtAiHistory
+      .all(guildId, channelId, Math.max(1, Math.min(100, limit)))
+      .reverse()
+      .map(row => ({
+        id: row.id,
+        guildId: row.guild_id,
+        channelId: row.channel_id,
+        role: row.role,
+        userId: row.user_id,
+        userName: row.user_name,
+        content: row.content,
+        createdAt: row.created_at,
+      }));
+  },
+  add(guildId, channelId, { role, userId = null, userName = null, content }) {
+    stmtAiInsert.run(
+      guildId,
+      channelId,
+      role,
+      userId,
+      userName,
+      content,
+      Date.now()
+    );
+  },
+  prune(guildId, channelId, keep = 60) {
+    stmtAiPrune.run(guildId, channelId, guildId, channelId, keep);
+  },
+  clear(guildId, channelId) {
+    stmtAiClear.run(guildId, channelId);
+  },
+};
+
 module.exports = {
   db,
   DB_PATH,
@@ -1183,4 +1257,5 @@ module.exports = {
   discountSpins,
   reminders,
   polls,
+  ai,
 };
