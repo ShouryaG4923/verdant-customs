@@ -86,10 +86,12 @@ function scheduleIdleLeave(session) {
 }
 
 /*
- * Decode the 30-second preview clip (AAC/m4a) into raw stereo 48kHz PCM.
- * @discordjs/voice then encodes it to Opus and paces it to the voice channel.
+ * Decode the 30-second preview clip and encode it to Ogg/Opus with ffmpeg's
+ * native libopus encoder. Doing the encoding in ffmpeg (instead of the
+ * JavaScript opusscript encoder) keeps up on Render's limited CPU, which
+ * otherwise starves the audio player and makes it stop after a few frames.
  */
-function spawnPcm(previewUrl) {
+function spawnOggOpus(previewUrl) {
   return spawn(
     ffmpegPath,
     [
@@ -101,9 +103,11 @@ function spawnPcm(previewUrl) {
       "-i", previewUrl,
       "-vn",
       "-analyzeduration", "0",
-      "-f", "s16le",
+      "-acodec", "libopus",
+      "-b:a", "96k",
       "-ar", "48000",
       "-ac", "2",
+      "-f", "ogg",
       "pipe:1",
     ],
     { stdio: ["ignore", "pipe", "pipe"], windowsHide: true }
@@ -125,7 +129,7 @@ function playNext(session) {
     `[music] Playing "${next.title} — ${next.artist}" in guild ${session.guildId} (channel ${session.channelId}).`
   );
 
-  const ffmpeg = spawnPcm(next.previewUrl);
+  const ffmpeg = spawnOggOpus(next.previewUrl);
   session.ffmpeg = ffmpeg;
   let stderr = "";
   if (ffmpeg.stderr) {
@@ -145,7 +149,7 @@ function playNext(session) {
 
   try {
     const resource = createAudioResource(ffmpeg.stdout, {
-      inputType: StreamType.Raw,
+      inputType: StreamType.OggOpus,
       metadata: { title: next.title, artist: next.artist },
     });
     session.player.play(resource);
@@ -161,12 +165,13 @@ function playNext(session) {
 function attachSessionEvents(session) {
   const { player, connection } = session;
 
-  player.on(AudioPlayerStatus.Idle, () => {
+  player.on(AudioPlayerStatus.Idle, oldState => {
     if (session.destroyed) return;
     if (session.ffmpeg) killFfmpeg(session);
     if (session.current) {
+      const playedSeconds = ((Number(oldState?.playbackDuration) || 0) / 1000).toFixed(1);
       console.log(
-        `[music] Finished "${session.current.title} — ${session.current.artist}" in guild ${session.guildId}.`
+        `[music] Finished "${session.current.title} — ${session.current.artist}" in guild ${session.guildId} after ${playedSeconds}s.`
       );
     }
     session.current = null;
@@ -298,7 +303,12 @@ async function handlePlay(interaction, token) {
       selfMute: false,
     });
     const player = createAudioPlayer({
-      behaviors: { noSubscriber: NoSubscriberBehavior.Pause },
+      behaviors: {
+        noSubscriber: NoSubscriberBehavior.Pause,
+        // Tolerate up to ~5s of packet gaps (slow first fetch on Render) instead
+        // of stopping playback after the default 5 missed 20ms frames.
+        maxMissedFrames: 250,
+      },
     });
     session = {
       guildId: guild.id,
