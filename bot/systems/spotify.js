@@ -21,6 +21,7 @@ const { logError } = require("../logging");
 const SPOTIFY_ACCENT = 0x1db954;
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const SEARCH_URL = "https://api.spotify.com/v1/search";
+const CATALOG_URL = "https://itunes.apple.com/search";
 
 let tokenCache = { value: "", expiresAt: 0 };
 
@@ -84,11 +85,63 @@ async function searchTrack(query, retried = false) {
     return searchTrack(query, true);
   }
   if (!response.ok) {
-    throw new Error(`Spotify search failed (HTTP ${response.status}).`);
+    const error = new Error(`Spotify search failed (HTTP ${response.status}).`);
+    error.status = response.status;
+    throw error;
   }
 
   const payload = await response.json();
   return { configured: true, track: payload?.tracks?.items?.[0] || null };
+}
+
+/*
+ * Public catalog fallback: used when Spotify search is unavailable (for
+ * example, when the app owner's account cannot use Web API search). Returns
+ * the best matching track with artwork and a short preview clip, plus a
+ * one-click Spotify search link for the exact title and artist.
+ */
+async function searchCatalog(query) {
+  const url = new URL(CATALOG_URL);
+  url.searchParams.set("term", query);
+  url.searchParams.set("media", "music");
+  url.searchParams.set("entity", "song");
+  url.searchParams.set("limit", "1");
+
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Catalog search failed (HTTP ${response.status}).`);
+  }
+
+  const payload = await response.json();
+  const item = Array.isArray(payload?.results) ? payload.results[0] : null;
+  if (!item || !item.trackName) return null;
+
+  const artwork =
+    typeof item.artworkUrl100 === "string" && /^https?:\/\//i.test(item.artworkUrl100)
+      ? item.artworkUrl100.replace(/\/\d+x\d+bb\.(jpg|png)$/i, "/600x600bb.$1")
+      : null;
+
+  return {
+    name: item.trackName,
+    artists: [{ name: item.artistName || "Unknown artist" }],
+    album: {
+      name: item.collectionName || "Unknown album",
+      release_date:
+        typeof item.releaseDate === "string"
+          ? item.releaseDate.slice(0, 10)
+          : "Unknown",
+      images: artwork ? [{ url: artwork }] : [],
+    },
+    external_urls: {},
+    preview_url:
+      typeof item.previewUrl === "string" && /^https?:\/\//i.test(item.previewUrl)
+        ? item.previewUrl
+        : null,
+    catalog: true,
+  };
 }
 
 function baseContainer() {
@@ -110,15 +163,19 @@ function fallbackContainer(query, note) {
   return v2(container);
 }
 
-function trackContainer(track, query) {
+function trackContainer(track, query, { note = "" } = {}) {
   const artists = (track.artists || []).map(artist => artist.name).filter(Boolean).join(", ");
   const album = track.album || {};
   const image = (album.images || []).find(item => item?.url)?.url || null;
-  const link = track.external_urls?.spotify || searchUrl(query);
   const releaseDate = album.release_date || "Unknown";
   const trackUrl = track.external_urls?.spotify || null;
+  const exactSearch = searchUrl(`${track.name || ""} ${artists}`.trim() || query);
+  const link = trackUrl || exactSearch;
 
   const container = baseContainer();
+  if (note) {
+    container.addTextDisplayComponents(text(note));
+  }
   container.addTextDisplayComponents(
     text(`## ${truncate(track.name || "Spotify Track", 200)}`)
   );
@@ -140,17 +197,33 @@ function trackContainer(track, query) {
   }
   container.addSeparatorComponents(divider());
   container.addTextDisplayComponents(
-    text(`-# Top Spotify result for “${truncate(query, 200)}”`)
+    text(
+      `-# Top ${track.catalog ? "catalog match" : "Spotify result"} for “${truncate(query, 200)}”`
+    )
   );
   const row = new ActionRowBuilder().addComponents(
-    linkButton("Open in Spotify", link)
+    linkButton(track.catalog ? "Search on Spotify" : "Open in Spotify", link)
   );
   if (trackUrl && searchUrl(query) !== trackUrl) {
     row.addComponents(linkButton("Search more", searchUrl(query)));
   }
+  if (track.catalog && track.preview_url) {
+    row.addComponents(linkButton("30s preview", track.preview_url));
+  }
   container.addActionRowComponents(row);
   container.addTextDisplayComponents(text(`-# ${brandFooter()}`));
   return v2(container);
+}
+
+async function catalogReply(query, note) {
+  let match = null;
+  try {
+    match = await searchCatalog(query);
+  } catch (error) {
+    logError("spotify/catalog", error);
+  }
+  if (match) return trackContainer(match, query, { note });
+  return fallbackContainer(query, note);
 }
 
 function spotifyActivity(member) {
@@ -248,9 +321,9 @@ async function runSpotify(interaction, { query: rawQuery = "", user = null } = {
 
   if (!isConfigured()) {
     return interaction.editReply(
-      fallbackContainer(
+      await catalogReply(
         query,
-        "Spotify API credentials are not configured on this bot, so here is a direct search link."
+        "Spotify search isn't connected right now, so here's the closest public match with a direct Spotify search."
       )
     );
   }
@@ -259,16 +332,21 @@ async function runSpotify(interaction, { query: rawQuery = "", user = null } = {
     const result = await searchTrack(query);
     if (!result.track) {
       return interaction.editReply(
-        fallbackContainer(query, "No matching track was found on Spotify.")
+        await catalogReply(
+          query,
+          "No exact Spotify track matched, so here's the closest public match with a direct Spotify search."
+        )
       );
     }
     return interaction.editReply(trackContainer(result.track, query));
   } catch (error) {
     logError("spotify/search", error);
-    return interaction.editReply(
-      fallbackContainer(query, "Spotify search is unavailable right now, so here is a direct search link.")
-    );
+    const note =
+      error.status === 403
+        ? "Spotify search is unavailable for this app, so here's the closest public match with a direct Spotify search."
+        : "Spotify search is unavailable right now, so here's the closest public match with a direct Spotify search.";
+    return interaction.editReply(await catalogReply(query, note));
   }
 }
 
-module.exports = { runSpotify, isConfigured, searchTrack };
+module.exports = { runSpotify, isConfigured, searchTrack, searchCatalog };
