@@ -14,6 +14,7 @@ function hasAnyRole(member, roleIds) {
 
 function isAdmin(member) {
   if (!member) return false;
+  if (member.guild?.ownerId === member.id) return true;
   if (
     member.permissions?.has(PermissionFlagsBits.Administrator) ||
     member.permissions?.has(PermissionFlagsBits.ManageGuild)
@@ -45,6 +46,7 @@ const EXECUTIVE_ROLE_PATTERN = /^(co-|assistant )?executive( board)?$/i;
 
 function isExecutive(member) {
   if (!member) return false;
+  if (member.guild?.ownerId === member.id) return true;
   if (isAdmin(member)) return true;
   if (hasRole(member, getSetting("executive_role", ""))) return true;
   return Boolean(
