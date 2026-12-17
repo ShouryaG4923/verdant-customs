@@ -1,6 +1,5 @@
 "use strict";
 
-const { MessageFlags } = require("discord.js");
 const { env, BRAND } = require("../config");
 const db = require("../db");
 const { respondError } = require("../ui");
@@ -430,7 +429,8 @@ async function runAICommand(interaction, prompt, { reset = false } = {}) {
     }
   }
 
-  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  // Public reply so the whole channel can see the AI's answer.
+  await interaction.deferReply();
 
   try {
     const system = buildSystemPrompt({
@@ -449,10 +449,12 @@ async function runAICommand(interaction, prompt, { reset = false } = {}) {
     });
   } catch (error) {
     logError("ai/command", error);
-    return respondError(
-      interaction,
-      "The AI couldn't answer right now. Please try again in a moment."
-    );
+    return interaction
+      .editReply({
+        content: "The AI couldn't answer right now. Please try again in a moment.",
+        allowedMentions: { parse: [] },
+      })
+      .catch(() => null);
   }
 }
 
