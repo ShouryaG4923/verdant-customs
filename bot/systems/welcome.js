@@ -51,45 +51,8 @@ function welcomePayload(member, message, rulesMention) {
 }
 
 async function handleMemberAdd(member) {
+  // Welcome messages and DMs are disabled.
   if (!member || member.user.bot) return;
-
-  const [channel, rulesChannel] = await Promise.all([
-    fetchWelcomeChannel(member.guild),
-    fetchRulesChannel(member.guild),
-  ]);
-  const rulesMention = rulesChannel ? `<#${rulesChannel.id}>` : "";
-  const template = getSetting("welcome_message", "Welcome {user} to **{server}**!");
-  let message = fillTemplate(template, member, { rulesMention });
-
-  if (rulesMention && !message.includes(rulesMention)) {
-    message += `\n\nPlease take a moment to read the rules in ${rulesMention}.`;
-  }
-
-  if (channel) {
-    await channel
-      .send(welcomePayload(member, message, rulesMention))
-      .catch(error => logError("welcome/channel", error));
-  }
-
-  if (isEnabled("welcome_dm_enabled", true)) {
-    const dmMessage = fillTemplate(
-      getSetting("welcome_dm_message", "Thanks for joining **{server}**, {user}!"),
-      member,
-      { rulesMention }
-    );
-    await member
-      .send({
-        embeds: [
-          brandEmbed({
-            title: `Welcome to ${member.guild.name}`,
-            description: dmMessage,
-            color: COLORS.brightGreen,
-            thumbnail: member.user.displayAvatarURL({ size: 256 }),
-          }),
-        ],
-      })
-      .catch(() => null);
-  }
 
   await generalLog(
     member.guild,
