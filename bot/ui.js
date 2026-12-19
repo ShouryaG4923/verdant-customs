@@ -695,7 +695,7 @@ function noticePayload(title, description, options = {}) {
 
 /* ------------------------------------------------------- discount spin panel */
 
-function discountSpinPanel() {
+function discountSpinPanel(roleName = "Community Member") {
   const container = new ContainerBuilder().setAccentColor(COLORS.deepGreen);
   const divider = () => new SeparatorBuilder().setSpacing(2).setDivider(true);
 
@@ -739,7 +739,7 @@ function discountSpinPanel() {
     new TextDisplayBuilder().setContent(
       [
         `### ${e.calendar} How it works`,
-        "**01** Make sure you have the **Community Member** role.",
+        `**01** Make sure you have the **${roleName}** role.`,
         "**02** Tap **Spin the Wheel** — one try per member.",
         "**03** Your discount is applied to your **current order**.",
         "**04** You will also be given a **freebie at the end of the order**.",
@@ -751,7 +751,7 @@ function discountSpinPanel() {
     new TextDisplayBuilder().setContent(
       [
         `### ${e.member} Eligibility`,
-        `${e.snowflakeBullet} Community members only`,
+        `${e.snowflakeBullet} ${roleName} members only`,
         `${e.snowflakeBullet} One spin per member`,
         `${e.snowflakeBullet} Staff post this panel with \`/spin panel\``,
         "",

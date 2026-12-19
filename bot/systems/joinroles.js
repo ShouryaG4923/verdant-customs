@@ -9,7 +9,9 @@
  * Verified and leaves Community Member in place.
  *
  * Both roles fall back to their names when the setup command has not stored
- * an id, so this works on a fresh database after a Render redeploy.
+ * an id, so this works on a fresh database after a Render redeploy. The
+ * server's community role is currently named **Member**, so the community
+ * lookup accepts either **Community Member** or **Member**.
  */
 
 const { getSetting } = require("../config");
@@ -21,13 +23,28 @@ const FALLBACK = {
   community: "Community Member",
 };
 
+const ROLE_NAME_ALIASES = Object.freeze({
+  community_role: ["Community Member", "Member"],
+});
+
 function resolveRole(guild, settingKey, fallbackName) {
+  if (!guild) return null;
   const id = getSetting(settingKey, "");
   if (id) {
     const byId = guild.roles.cache.get(id);
     if (byId) return byId;
   }
-  return guild.roles.cache.find(role => role.name === fallbackName) || null;
+  const names = [...new Set([fallbackName, ...(ROLE_NAME_ALIASES[settingKey] || [])].filter(Boolean))];
+  for (const name of names) {
+    const exact = guild.roles.cache.find(role => role.name === name);
+    if (exact) return exact;
+  }
+  for (const name of names) {
+    const lower = name.toLowerCase();
+    const found = guild.roles.cache.find(role => role.name.trim().toLowerCase() === lower);
+    if (found) return found;
+  }
+  return null;
 }
 
 async function applyJoinRoles(member) {

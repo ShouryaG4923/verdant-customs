@@ -114,9 +114,17 @@ async function postPanel(interaction) {
     return respondError(interaction, "Use this in a text channel.");
   }
 
+  const role = communityRole(interaction.guild);
+  if (!role) {
+    return respondError(
+      interaction,
+      "The Community Member role could not be found. Ask an administrator to run `/setup role community` with your community role."
+    );
+  }
+
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   try {
-    await interaction.channel.send(discountSpinPanel());
+    await interaction.channel.send(discountSpinPanel(role.name));
   } catch (error) {
     logError("discount-spin/panel", error);
     return respondError(interaction, "The panel could not be posted. Check my channel permissions.");
@@ -133,7 +141,7 @@ async function handleSpin(interaction) {
   if (!role) {
     return respondError(
       interaction,
-      "The Community Member role could not be found. Ask an administrator to set it up."
+      "The Community Member role could not be found. Ask an administrator to run `/setup role community` with your community role."
     );
   }
   if (!hasRole(interaction.member, role.id)) {
